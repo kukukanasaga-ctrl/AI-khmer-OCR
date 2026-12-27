@@ -44,6 +44,11 @@ class Settings(BaseSettings):
     coarena_base_url: str = "https://coarena.ai/api/v1"
     coarena_model: str = "gpt-6-luna"
 
+    # --- NVIDIA NIM (OpenAI-compatible API) ---
+    nvidia_api_key: str = ""
+    nvidia_base_url: str = "https://integrate.api.nvidia.com/v1"
+    nvidia_model: str = "nvidia/nvidia-nemotron"
+
     # --- App ---
     app_name: str = "SASTRA AI Assistant"
     app_version: str = "0.2.0"

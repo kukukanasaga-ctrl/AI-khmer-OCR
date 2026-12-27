@@ -10,6 +10,7 @@ from providers.base import BaseProvider
 from providers.gemini_provider import GeminiProvider
 from providers.ollama_provider import OllamaProvider
 from providers.coarena_provider import CoarenaProvider
+from providers.nvidia_provider import NvidiaProvider
 from services.gemini_config import gemini_display_name
 
 logger = logging.getLogger("cambo.providers.factory")
@@ -24,6 +25,7 @@ class ProviderFactory:
         """Initializes default built-in providers."""
         self._registry["gemini"] = GeminiProvider()
         self._registry["coarena"] = CoarenaProvider()
+        self._registry["nvidia"] = NvidiaProvider()
 
         self._registry["ollama"] = OllamaProvider(
             base_url=settings.ollama_base_url,
@@ -48,6 +50,8 @@ class ProviderFactory:
             return self._registry.get("gemini") or GeminiProvider()
         if target_lower == "coarena":
             return self._registry["coarena"]
+        if target_lower == "nvidia":
+            return self._registry["nvidia"]
 
         # 2. Extract model name if compound syntax e.g. "ollama:gemma3:4b" or "ollama-cloud:minimax-m3:cloud"
         resolved_model = model
@@ -104,22 +108,41 @@ class ProviderFactory:
     async def discover_all_models(self) -> List[Dict[str, Any]]:
         """Returns only the Google Gemini model."""
         gemini_configured = bool(settings.gemini_key_list)
-        return [{
-            "id": "gemini",
-            "provider": "gemini",
-            "model": settings.gemini_model,
-            "name": gemini_display_name(settings.gemini_model),
-            "type": "cloud",
-            "category": "Google Cloud",
-            "badge": "Recommended · Multimodal" if gemini_configured else "API key required",
-            "badge_color": "border-gold/50 bg-gold/15 text-gold",
-            "size_formatted": "Cloud Hosted",
-            "param_size": "1M Context",
-            "description": "High-speed sovereign multimodal AI with deep Khmer NLP reasoning, image understanding, and live web research.",
-            "tags": ["Khmer NLP", "Multimodal Vision", "Web Grounding", "Ultra Fast"],
-            "recommended": True,
-            "status": "online" if gemini_configured else "unconfigured",
-        }]
+        nvidia_configured = bool(settings.nvidia_api_key)
+        return [
+            {
+                "id": "gemini",
+                "provider": "gemini",
+                "model": settings.gemini_model,
+                "name": gemini_display_name(settings.gemini_model),
+                "type": "cloud",
+                "category": "Google Cloud",
+                "badge": "Recommended · Multimodal" if gemini_configured else "API key required",
+                "badge_color": "border-gold/50 bg-gold/15 text-gold",
+                "size_formatted": "Cloud Hosted",
+                "param_size": "1M Context",
+                "description": "High-speed sovereign multimodal AI with deep Khmer NLP reasoning, image understanding, and live web research.",
+                "tags": ["Khmer NLP", "Multimodal Vision", "Web Grounding", "Ultra Fast"],
+                "recommended": True,
+                "status": "online" if gemini_configured else "unconfigured",
+            },
+            {
+                "id": "nvidia",
+                "provider": "nvidia",
+                "model": settings.nvidia_model,
+                "name": f"NVIDIA {settings.nvidia_model.split('/')[-1] if '/' in settings.nvidia_model else settings.nvidia_model}",
+                "type": "cloud",
+                "category": "NVIDIA NIM",
+                "badge": "NVIDIA NIM" if nvidia_configured else "API key required",
+                "badge_color": "border-green-500/50 bg-green-500/15 text-green-500",
+                "size_formatted": "Cloud Hosted",
+                "param_size": "NIM",
+                "description": "NVIDIA NIM-hosted model (OpenAI-compatible), suitable for reasoning and general chat.",
+                "tags": ["NVIDIA", "NIM", "OpenAI-Compatible"],
+                "recommended": False,
+                "status": "online" if nvidia_configured else "unconfigured",
+            },
+        ]
 
     def register_custom_provider(self, name: str, provider: BaseProvider):
         """Allows runtime dynamic registration of custom AI engines."""
