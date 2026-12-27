@@ -444,10 +444,29 @@ async def transcribe_band(
         return await _coarena_transcribe_band(
             part, page_no, page_total, model or settings.coarena_transcription_model_name, band
         )
-    if settings.transcribes_with_nvidia:
+    if settings.transcribes_with_nvidia and (model is None or model == settings.nvidia_model or model == settings.nvidia_transcription_model_name or "nvidia" in (model or "").lower() or "nemotron" in (model or "").lower()):
         return await _nvidia_transcribe_band(
             part, page_no, page_total, model or settings.nvidia_transcription_model_name, band
         )
+    if settings.transcribes_with_nvidia:
+        # Fallback to Gemini when the model is not an NVIDIA model (e.g. Gemini fallback)
+        target_model = model or settings.transcription_model_name
+        resp = await _generate_content(
+            model=target_model,
+            contents=[
+                types.Part.from_bytes(data=part.data, mime_type=part.mime_type),
+                transcription_prompt(page_no, page_total, band),
+            ],
+            config=build_generate_config(
+                target_model,
+                response_mime_type="application/json",
+                response_schema=PAGE_SCHEMA,
+                temperature=0,
+                max_output_tokens=TRANSCRIPTION_MAX_OUTPUT_TOKENS,
+                thinking_level="low",
+            ),
+        )
+        return parse_transcription(resp, page_no)
     target_model = model or settings.transcription_model_name
     resp = await _generate_content(
         model=target_model,
@@ -512,6 +531,11 @@ def attempt_plan() -> List[tuple]:
         primary, fallback = settings.nvidia_transcription_model_name, settings.nvidia_model
     else:
         primary, fallback = settings.transcription_model_name, settings.gemini_model
+    # For NVIDIA, fall back to Gemini if the NVIDIA model can't process images (e.g. text-only).
+    if settings.transcribes_with_nvidia and settings.gemini_key_list:
+        if fallback and fallback != primary:
+            return [(primary, PRIMARY_TIMEOUT_SECONDS), (fallback, PAGE_TIMEOUT_SECONDS), (settings.gemini_model, PAGE_TIMEOUT_SECONDS)]
+        return [(primary, PRIMARY_TIMEOUT_SECONDS), (settings.gemini_model, PAGE_TIMEOUT_SECONDS)]
     if fallback and fallback != primary:
         return [(primary, PRIMARY_TIMEOUT_SECONDS), (fallback, PAGE_TIMEOUT_SECONDS)]
     return [(primary, PAGE_TIMEOUT_SECONDS), (primary, PAGE_TIMEOUT_SECONDS)]
