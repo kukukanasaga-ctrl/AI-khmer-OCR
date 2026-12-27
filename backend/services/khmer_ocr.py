@@ -11,9 +11,13 @@ import logging
 from typing import Optional
 
 from PIL import Image
-import pytesseract
 
 from services.khmer_text import normalize_khmer
+
+try:
+    import pytesseract
+except ImportError:  # pragma: no cover - optional dependency
+    pytesseract = None
 
 logger = logging.getLogger("cambo.services.khmer_ocr")
 
@@ -41,6 +45,8 @@ def run_ocr(image: bytes | str, lang: str = DEFAULT_LANG, psm: int = 6) -> str:
       7 = single text line
       11 = sparse text (find as much as possible)
     """
+    if pytesseract is None:
+        raise RuntimeError("pytesseract is not installed on this server.")
     img = _decode_image(image)
     # Convert to RGB if needed (Tesseract prefers RGB).
     if img.mode not in ("RGB", "L"):
@@ -55,6 +61,8 @@ def run_ocr(image: bytes | str, lang: str = DEFAULT_LANG, psm: int = 6) -> str:
 
 def is_available() -> bool:
     """Check whether the tesseract binary is installed and runnable."""
+    if pytesseract is None:
+        return False
     try:
         pytesseract.get_tesseract_version()
         return True
