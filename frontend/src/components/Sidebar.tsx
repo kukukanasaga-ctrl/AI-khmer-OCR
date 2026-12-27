@@ -40,6 +40,7 @@ interface SidebarProps {
   onToggleCollapse: () => void;
   onNewChat?: () => void;
   onOpenSettings?: (tab?: SettingsTab) => void;
+  onOpenSearch?: () => void;
 }
 
 const NAV_ITEM =
@@ -56,6 +57,7 @@ export default memo(function Sidebar({
   onToggleCollapse,
   onNewChat,
   onOpenSettings,
+  onOpenSearch,
 }: SidebarProps) {
   const { t, locale } = useTranslation();
   const dispatch = useDispatch();
@@ -170,11 +172,8 @@ export default memo(function Sidebar({
           {/* ── Brand: lives here and nowhere else ── */}
           <div className="flex shrink-0 items-center justify-between pb-3">
             <div className="flex min-w-0 items-center gap-2.5">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-700/20">
-                <svg viewBox="0 0 24 24" className="h-5 w-5 text-amber-800 dark:text-gold" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2z" />
-                  <path d="M12 6c-2.2 0-4 1.8-4 4 0 3 4 8 4 8s4-5 4-8c0-2.2-1.8-4-4-4z" />
-                </svg>
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-amber-700/20 p-1">
+                <img src="/images/khmer-assets/khmer-medallion-lotus-4.webp" alt="" className="h-full w-full object-contain" />
               </div>
               <div className="flex min-w-0 flex-col">
                 <span className="truncate font-heading text-[15px] font-bold leading-none text-amber-700 dark:text-gold">
@@ -208,15 +207,17 @@ export default memo(function Sidebar({
               <Plus className="h-4 w-4 text-white" />
               New conversation
             </button>
-            <div className="flex w-full items-center justify-between gap-2 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[13px] text-stone-600 dark:text-stone-400">
-              <Search className="h-3.5 w-3.5 shrink-0" />
-              <input
-                type="text"
-                placeholder="Search"
-                className="flex-1 bg-transparent text-[13px] text-stone-900 outline-none placeholder:text-stone-500 dark:text-stone-100"
-              />
+            <button
+              type="button"
+              onClick={() => onOpenSearch?.()}
+              className="flex w-full items-center justify-between gap-2 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[13px] text-stone-600 transition-colors hover:border-gold/50 hover:bg-raised dark:text-stone-400 cursor-pointer"
+            >
+              <span className="flex items-center gap-2">
+                <Search className="h-3.5 w-3.5" />
+                Search
+              </span>
               <span className="text-[11px] text-stone-500 dark:text-stone-400">⌘K</span>
-            </div>
+            </button>
           </div>
 
           {/* ── Destinations: every one of them is a route ── */}
@@ -224,8 +225,7 @@ export default memo(function Sidebar({
             <button
               type="button"
               onClick={() => go({ name: "chat" })}
-              aria-current={route.name === "chat" ? "page" : undefined}
-              className={cn(NAV_ITEM, route.name === "chat" && NAV_ITEM_ACTIVE)}
+              className={NAV_ITEM}
             >
               <span className="h-4 w-4 shrink-0 text-center">☷</span>
               <span className="truncate">Dashboard</span>
