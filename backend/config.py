@@ -44,15 +44,6 @@ class Settings(BaseSettings):
     coarena_base_url: str = "https://coarena.ai/api/v1"
     coarena_model: str = "gpt-6-luna"
 
-    # --- NVIDIA NIM (OpenAI-compatible API) ---
-    nvidia_api_key: str = ""
-    nvidia_base_url: str = "https://integrate.api.nvidia.com/v1"
-    nvidia_model: str = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
-
-    # --- NVIDIA transcription ---
-    # Uses NVIDIA NIM OpenAI-compatible /chat/completions endpoint for PDF page transcription
-    nvidia_transcription_model: str = ""
-
     # --- App ---
     app_name: str = "SASTRA AI Assistant"
     app_version: str = "0.2.0"
@@ -139,9 +130,8 @@ class Settings(BaseSettings):
     transcription_model: str = ""
     # Where Files transcription runs: "gemini" (Google's API with GEMINI_API_KEY, TRANSCRIPTION_MODEL)
     # or "coarena" (COARENA_API_KEY; PDF pages are sent as images, since Coarena only reads images)
-    # or "nvidia" (NVIDIA_API_KEY; PDF pages are sent as images, since NVIDIA NIM only reads images).
-    # Default to nvidia when available, since the Gemini free tier has a daily quota.
-    transcription_provider: str = "nvidia"
+    # Default to gemini.
+    transcription_provider: str = "gemini"
     # Coarena model that transcribes pages. Empty = COARENA_MODEL, which is also the one pages are
     # retried on when this model fails.
     coarena_transcription_model: str = ""
@@ -204,16 +194,8 @@ class Settings(BaseSettings):
         return self.transcription_provider.strip().lower() == "coarena"
 
     @property
-    def transcribes_with_nvidia(self) -> bool:
-        return self.transcription_provider.strip().lower() == "nvidia"
-
-    @property
     def coarena_transcription_model_name(self) -> str:
         return self.coarena_transcription_model or self.coarena_model
-
-    @property
-    def nvidia_transcription_model_name(self) -> str:
-        return self.nvidia_transcription_model or self.nvidia_model
 
     @property
     def max_image_bytes(self) -> int:

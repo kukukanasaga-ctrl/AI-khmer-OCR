@@ -57,7 +57,6 @@ STALE_PROCESSING_SECONDS = 15 * 60
 
 NO_KEY = "No GEMINI_API_KEY is configured."
 NO_COARENA_KEY = "No COARENA_API_KEY is configured."
-NO_NVIDIA_KEY = "No NVIDIA_API_KEY is configured."
 FAILED = "Transcription failed: "
 
 
@@ -404,38 +403,6 @@ async def _coarena_transcribe_band(
     return parse_coarena_transcription(body, page_no)
 
 
-async def _nvidia_transcribe_band(
-    part: PagePart, page_no: int, page_total: int, model: str, band: Optional[Tuple[int, int]]
-) -> Dict[str, Any]:
-    """Like transcribe_band, through NVIDIA NIM's OpenAI-compatible API. NVIDIA reads images only,
-    so a PDF page is drawn as an image first."""
-    if part.mime_type == "application/pdf":
-        part = await run_in_threadpool(render_pdf_page, part.data)
-    image = "data:%s;base64,%s" % (part.mime_type, base64.b64encode(part.data).decode("ascii"))
-    payload = {
-        "model": model,
-        "temperature": 0,
-        "max_tokens": TRANSCRIPTION_MAX_OUTPUT_TOKENS,
-        "response_format": {"type": "json_schema", "json_schema": {"name": "page", "schema": PAGE_JSON_SCHEMA}},
-        "messages": [{"role": "user", "content": [
-            {"type": "text", "text": transcription_prompt(page_no, page_total, band)},
-            {"type": "image_url", "image_url": {"url": image}},
-        ]}],
-    }
-    async with _coarena_http() as client:
-        response = await client.post(
-            f"{settings.nvidia_base_url.rstrip('/')}/chat/completions",
-            headers={"Authorization": f"Bearer {settings.nvidia_api_key}"},
-            json=payload,
-        )
-        response.raise_for_status()
-        try:
-            body = response.json()
-        except ValueError:
-            raise AIError(f"the AI returned an unreadable result for page {page_no}.")
-    return parse_coarena_transcription(body, page_no)
-
-
 async def transcribe_band(
     part: PagePart, page_no: int, page_total: int, model: Optional[str] = None, band: Optional[Tuple[int, int]] = None
 ) -> Dict[str, Any]:
@@ -444,29 +411,6 @@ async def transcribe_band(
         return await _coarena_transcribe_band(
             part, page_no, page_total, model or settings.coarena_transcription_model_name, band
         )
-    if settings.transcribes_with_nvidia and (model is None or model == settings.nvidia_model or model == settings.nvidia_transcription_model_name or "nvidia" in (model or "").lower() or "nemotron" in (model or "").lower()):
-        return await _nvidia_transcribe_band(
-            part, page_no, page_total, model or settings.nvidia_transcription_model_name, band
-        )
-    if settings.transcribes_with_nvidia:
-        # Fallback to Gemini when the model is not an NVIDIA model (e.g. Gemini fallback)
-        target_model = model or settings.transcription_model_name
-        resp = await _generate_content(
-            model=target_model,
-            contents=[
-                types.Part.from_bytes(data=part.data, mime_type=part.mime_type),
-                transcription_prompt(page_no, page_total, band),
-            ],
-            config=build_generate_config(
-                target_model,
-                response_mime_type="application/json",
-                response_schema=PAGE_SCHEMA,
-                temperature=0,
-                max_output_tokens=TRANSCRIPTION_MAX_OUTPUT_TOKENS,
-                thinking_level="low",
-            ),
-        )
-        return parse_transcription(resp, page_no)
     target_model = model or settings.transcription_model_name
     resp = await _generate_content(
         model=target_model,
@@ -522,20 +466,12 @@ def attempt_plan() -> List[tuple]:
     GEMINI_MODEL, a page that fails or is too slow on it is retried once on
     GEMINI_MODEL, so a busy or misconfigured model never makes an upload fail.
     With a single model, the page is simply retried once. Through Coarena, the same goes for
-    COARENA_TRANSCRIPTION_MODEL and COARENA_MODEL. Through NVIDIA, the same goes for
-    NVIDIA_TRANSCRIPTION_MODEL.
+    COARENA_TRANSCRIPTION_MODEL and COARENA_MODEL.
     """
     if settings.transcribes_with_coarena:
         primary, fallback = settings.coarena_transcription_model_name, settings.coarena_model
-    elif settings.transcribes_with_nvidia:
-        primary, fallback = settings.nvidia_transcription_model_name, settings.nvidia_model
     else:
         primary, fallback = settings.transcription_model_name, settings.gemini_model
-    # For NVIDIA, fall back to Gemini if the NVIDIA model can't process images (e.g. text-only).
-    if settings.transcribes_with_nvidia and settings.gemini_key_list:
-        if fallback and fallback != primary:
-            return [(primary, PRIMARY_TIMEOUT_SECONDS), (fallback, PAGE_TIMEOUT_SECONDS), (settings.gemini_model, PAGE_TIMEOUT_SECONDS)]
-        return [(primary, PRIMARY_TIMEOUT_SECONDS), (settings.gemini_model, PAGE_TIMEOUT_SECONDS)]
     if fallback and fallback != primary:
         return [(primary, PRIMARY_TIMEOUT_SECONDS), (fallback, PAGE_TIMEOUT_SECONDS)]
     return [(primary, PAGE_TIMEOUT_SECONDS), (primary, PAGE_TIMEOUT_SECONDS)]
@@ -578,9 +514,6 @@ async def _transcribe_file(file_id: str) -> None:
     if settings.transcribes_with_coarena:
         if not settings.coarena_api_key:
             raise AIError(NO_COARENA_KEY, retryable=False)
-    elif settings.transcribes_with_nvidia:
-        if not settings.nvidia_api_key:
-            raise AIError(NO_NVIDIA_KEY, retryable=False)
     elif not settings.gemini_key_list and not is_tuned_model(settings.transcription_model_name):
         raise AIError(NO_KEY, retryable=False)
     try:

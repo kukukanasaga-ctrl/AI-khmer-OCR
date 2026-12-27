@@ -238,14 +238,6 @@ async def get_all_providers(_: dict = Depends(_require_admin)):
             else:
                 item["api_key_masked"] = "Unset / Not Configured"
                 item["has_key"] = False
-        elif pid == "nvidia" or "nvidia" in pid or "nim" in pid:
-            key = settings.nvidia_api_key or item.get("api_key", "")
-            if key and len(key) > 6:
-                item["api_key_masked"] = f"{key[:6]}••••••••{key[-4:]}"
-                item["has_key"] = True
-            else:
-                item["api_key_masked"] = "Unset / Not Configured"
-                item["has_key"] = bool(key)
         elif pid == "ollama-cloud" or "cloud" in pid:
             key = settings.ollama_api_key or item.get("api_key", "")
             if key and len(key) > 4:
@@ -367,16 +359,6 @@ async def update_provider_key(provider_id: str, req: UpdateProviderKeyRequest, _
     elif target_id == "ollama-cloud" or "cloud" in target_id or "minimax" in target_id:
         settings.ollama_api_key = new_key
         update_env_variable("OLLAMA_API_KEY", new_key)
-        provider_factory._init_defaults()
-    elif target_id == "nvidia" or "nvidia" in target_id or "nim" in target_id:
-        settings.nvidia_api_key = new_key
-        update_env_variable("NVIDIA_API_KEY", new_key)
-        if req.base_url:
-            settings.nvidia_base_url = req.base_url
-            update_env_variable("NVIDIA_BASE_URL", req.base_url)
-        if req.model:
-            settings.nvidia_model = req.model
-            update_env_variable("NVIDIA_MODEL", req.model)
         provider_factory._init_defaults()
     else:
         # Custom or other providers in repo
