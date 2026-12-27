@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState, useCallback, type KeyboardEvent, type DragEvent } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-hot-toast";
-import { Send, Square, X, Mic, MicOff, Paperclip, FileText, Newspaper, GraduationCap, AtSign } from "lucide-react";
+import { Send, Square, X, Mic, MicOff, Paperclip, FileText, Newspaper, GraduationCap, Plus } from "lucide-react";
 import { cn } from "../lib/utils";
-import ModelSelector from "./ModelSelector";
 import { useTranslation } from "../i18n/useTranslation";
 import {
   addAttachment,
@@ -64,6 +63,7 @@ export default function ChatInput({
   const userTypedRef = useRef(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
+  const [plusMenuOpen, setPlusMenuOpen] = useState(false);
 
   const attachments = useSelector((s: RootState) => s.chat.attachments);
   const workspaceDocs = useSelector((s: RootState) => s.chat.workspaceDocs);
@@ -86,16 +86,26 @@ export default function ChatInput({
     });
   };
 
-  /** Attach what was picked, and take the "@…" out of the text. */
-  const pickRef = (item: MessageRef) => {
-    if (!mention) return;
+  const attachRef = (item: MessageRef) => {
     if (workspaceDocs.length >= MAX_MESSAGE_REFS && !workspaceDocs.some((d) => sameRef(d, item))) {
       toast.error(fmt(t.input.mentionLimit, { n: MAX_MESSAGE_REFS }));
-      return;
+      return false;
     }
     dispatch(addWorkspaceDoc(item));
+    return true;
+  };
+
+  /** Attach what was picked, and take the "@…" out of the text. */
+  const pickRef = (item: MessageRef) => {
+    if (!mention || !attachRef(item)) return;
     setValue(value.slice(0, mention.start) + value.slice(caret));
     placeCaret(mention.start);
+  };
+
+  const pickPlusRef = (item: MessageRef) => {
+    if (!attachRef(item)) return;
+    setPlusMenuOpen(false);
+    ref.current?.focus();
   };
 
   /** Opening or leaving a list in the menu starts its search afresh: keep just the "@". */
@@ -103,18 +113,6 @@ export default function ChatInput({
     if (!mention) return;
     setValue(value.slice(0, mention.start + 1) + value.slice(caret));
     placeCaret(mention.start + 1);
-  };
-
-  /** The Mention button: type an "@" for the user, which opens the menu exactly as typing it would. */
-  const openMention = () => {
-    if (disabled) return;
-    const at = Math.min(caret, value.length);
-    const needsSpace = at > 0 && !/\s$/.test(value.slice(0, at));
-    const insert = `${needsSpace ? " " : ""}@`;
-    setValue(value.slice(0, at) + insert + value.slice(at));
-    setDismissedAt(null);
-    userTypedRef.current = true;
-    placeCaret(at + insert.length);
   };
 
   const pickDocument = (file: WorkspaceFile) => {
@@ -249,7 +247,7 @@ export default function ChatInput({
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     // The document picker (or the "@" menu) gets the arrow keys, Enter and Escape while it is open.
     if (pickerOpen && !composingRef.current && pickerRef.current?.onKey(e)) return;
-    if (mentionOpen && !composingRef.current && mentionRef.current?.onKey(e)) return;
+    if ((plusMenuOpen || mentionOpen) && !composingRef.current && mentionRef.current?.onKey(e)) return;
 
     if (e.key === "Enter" && !e.shiftKey && !composingRef.current) {
       e.preventDefault();
@@ -271,7 +269,7 @@ export default function ChatInput({
   return (
     <div className="relative z-20 max-w-full px-3 pb-3 pt-1 sm:px-6 sm:pb-4">
       <div className="relative mx-auto max-w-[820px]">
-        {pickerOpen && (
+        {pickerOpen && !plusMenuOpen && (
           <DocPicker
             ref={pickerRef}
             query={value.slice(1)}
@@ -280,7 +278,17 @@ export default function ChatInput({
             onClose={() => setValue("")}
           />
         )}
-        {mentionOpen && mention && (
+        {plusMenuOpen ? (
+          <MentionPicker
+            key="plus-menu"
+            ref={mentionRef}
+            query=""
+            onPick={pickPlusRef}
+            onResetQuery={() => {}}
+            onClose={() => setPlusMenuOpen(false)}
+            showModelSelector
+          />
+        ) : mentionOpen && mention ? (
           <MentionPicker
             key={mention.start}
             ref={mentionRef}
@@ -289,7 +297,7 @@ export default function ChatInput({
             onResetQuery={resetMentionQuery}
             onClose={() => setDismissedAt(mention.start)}
           />
-        )}
+        ) : null}
 
         {/* Main composer */}
         <div
@@ -372,6 +380,7 @@ export default function ChatInput({
                 setValue(e.target.value);
                 setCaret(e.target.selectionStart ?? e.target.value.length);
                 userTypedRef.current = true;
+                setPlusMenuOpen(false);
               }}
               onSelect={(e) => setCaret(e.currentTarget.selectionStart ?? 0)}
               onKeyDown={handleKeyDown}
@@ -410,10 +419,24 @@ export default function ChatInput({
 
           {/* Bottom toolbar */}
           <div className="relative z-10 mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-line/60 px-0.5 pt-2">
-            {/* Attach and mention are buttons, not just keystrokes: the features are only useful
-                if you can see they exist. "@" and "/" still work exactly as before. */}
+            {/* Keep model and reference actions visible; typing "@" and "/" still works too. */}
             <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
-              <ModelSelector />
+              <button
+                type="button"
+                onClick={() => {
+                  setPlusMenuOpen((open) => !open);
+                  if (mention) setDismissedAt(mention.start);
+                  ref.current?.focus();
+                }}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-raised/80 text-stone-600 transition-colors hover:border-gold/50 hover:bg-raised hover:text-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 dark:text-stone-300 dark:hover:text-gold cursor-pointer"
+                title={t.input.mentionTitle}
+                aria-label={t.input.mentionTitle}
+                aria-haspopup="dialog"
+                aria-expanded={plusMenuOpen}
+                data-plus-menu-trigger
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+              </button>
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
@@ -423,16 +446,6 @@ export default function ChatInput({
               >
                 <Paperclip className="h-3.5 w-3.5" />
                 <span className="hidden md:inline">Attach</span>
-              </button>
-              <button
-                type="button"
-                onClick={openMention}
-                className="flex h-9 items-center gap-1.5 rounded-lg border border-line px-2.5 text-[12px] font-medium text-stone-600 transition-colors hover:border-gold/50 hover:bg-raised hover:text-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 dark:text-stone-300 dark:hover:text-gold cursor-pointer"
-                title={t.input.mentionTitle}
-                aria-label={t.input.mentionTitle}
-              >
-                <AtSign className="h-3.5 w-3.5" />
-                <span className="hidden md:inline">Mention</span>
               </button>
             </div>
 

@@ -33,8 +33,7 @@ describe("ModelSelector", () => {
     );
 
     const modelButton = screen.getByRole("button", { name: "Model: Google Gemini 2.5 Flash" });
-    expect(modelButton.textContent).toBe("");
-    expect(modelButton.querySelector("svg.lucide-plus")).toBeTruthy();
+    expect(modelButton.textContent).toContain("Google Gemini 2.5 Flash");
     fireEvent.click(modelButton);
     expect(screen.getAllByRole("menuitemradio")).toHaveLength(1);
     expect(screen.queryByText("GPT-5.6")).toBeNull();

@@ -77,6 +77,32 @@ afterEach(() => {
 });
 
 describe("the chat box's @ menu", () => {
+  it("opens model selection and mention categories from the plus menu", async () => {
+    const calls = mockApi();
+    const { store, box } = show();
+
+    fireEvent.click(screen.getByRole("button", { name: "Add to your message" }));
+    const menu = screen.getByRole("dialog", { name: "Add to your message" });
+    expect(within(menu).getByRole("button", { name: "Model: Google Gemini 4 Hydrogen" })).toBeTruthy();
+    expect(within(menu).getByRole("button", { name: /Documents/ })).toBeTruthy();
+    expect(within(menu).getByRole("button", { name: /News/ })).toBeTruthy();
+    expect(within(menu).getByRole("button", { name: /Learning/ })).toBeTruthy();
+    expect(calls).toEqual([]);
+
+    fireEvent.click(within(menu).getByRole("button", { name: "Model: Google Gemini 4 Hydrogen" }));
+    const modelMenu = screen.getByRole("menu", { name: "Model selection" });
+    fireEvent.click(within(modelMenu).getByRole("menuitemradio", { name: /Google Gemini 4 Hydrogen/ }));
+    expect(screen.getByRole("dialog", { name: "Add to your message" })).toBeTruthy();
+
+    fireEvent.click(within(screen.getByRole("dialog", { name: "Add to your message" })).getByRole("button", { name: /News/ }));
+    const newsMenu = await screen.findByRole("dialog", { name: "News" });
+    fireEvent.click(await within(newsMenu).findByRole("button", { name: /Rice exports rise/ }));
+
+    expect(store.getState().chat.workspaceDocs).toEqual([{ kind: "news", id: "a".repeat(64), name: "Rice exports rise" }]);
+    expect(box.value).toBe("");
+    expect(screen.queryByRole("dialog", { name: "Add to your message" })).toBeNull();
+  });
+
   it("offers documents, news and learning, and attaches the picked story", async () => {
     const calls = mockApi();
     const { store, box, type } = show();

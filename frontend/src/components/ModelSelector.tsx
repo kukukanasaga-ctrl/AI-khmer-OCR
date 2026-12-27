@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useLayoutEffect, useId, useMemo, memo, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { Plus, Check, Sparkles } from "lucide-react";
+import { ChevronDown, Check, Sparkles } from "lucide-react";
 import { selectModel } from "../features/provider/providerSlice";
 import { cn } from "../lib/utils";
 import type { RootState } from "../store";
@@ -108,6 +108,7 @@ export default memo(function ModelSelector() {
       role="menu"
       aria-label="Model selection"
       onKeyDown={onMenuKey}
+      data-model-selector-menu
       className={
         isMobile
           ? "fixed inset-x-0 bottom-0 z-[81] max-h-[min(70dvh,30rem)] overflow-y-auto rounded-t-3xl border border-line-strong bg-surface/98 px-3 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-2xl shadow-black/40 backdrop-blur-xl animate-fade-in"
@@ -191,7 +192,7 @@ export default memo(function ModelSelector() {
           }
         }}
         className={cn(
-          "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line-strong bg-raised/90 text-stone-600 transition-[border-color,background-color,color,box-shadow] duration-200 cursor-pointer shadow-xs hover:border-gold/60 hover:bg-raised hover:text-amber-700 dark:text-stone-300 dark:hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
+          "inline-flex min-w-0 max-w-[min(12rem,42vw)] items-center gap-1.5 rounded-full border border-line-strong bg-raised/90 px-2.5 py-1.5 text-[12px] font-medium text-stone-800 transition-[border-color,background-color,color,box-shadow] duration-200 cursor-pointer shadow-xs hover:border-gold/60 hover:bg-raised hover:text-amber-700 dark:text-stone-200 dark:hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
           open
             ? "border-gold bg-gold/20 text-amber-800 dark:text-gold ring-1 ring-gold/40"
             : "",
@@ -202,7 +203,9 @@ export default memo(function ModelSelector() {
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
       >
-        <Plus className="h-4 w-4" aria-hidden="true" />
+        <span className="h-2 w-2 rounded-full bg-amber-700 dark:bg-gold" aria-hidden="true" />
+        <span className="min-w-0 truncate text-left font-heading font-semibold text-[12px]">{activeModel.name}</span>
+        <ChevronDown className={cn("h-3 w-3 shrink-0 text-stone-500 dark:text-stone-400 transition-transform duration-200", open && "rotate-180 text-amber-700 dark:text-gold")} />
       </button>
 
       {open && isMobile && createPortal(
@@ -213,6 +216,7 @@ export default memo(function ModelSelector() {
             aria-label="Close model menu"
             onClick={() => close(true)}
             className="fixed inset-0 z-[80] cursor-default bg-black/45 backdrop-blur-[2px]"
+            data-model-selector-menu
           />
           {menuPanel}
         </>,

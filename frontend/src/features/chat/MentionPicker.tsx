@@ -4,6 +4,7 @@ import { useTranslation } from "../../i18n/useTranslation";
 import { cn } from "../../lib/utils";
 import { fmt } from "../../lib/route";
 import type { MessageRef } from "../../types/chat";
+import ModelSelector from "../../components/ModelSelector";
 import { useListAllFilesQuery, useListFoldersQuery } from "../workspace/workspaceApi";
 import type { WorkspaceFile } from "../workspace/types";
 import { useLatestNewsQuery, type NewsStory } from "../news/newsApi";
@@ -22,6 +23,7 @@ interface MentionPickerProps {
   /** The query should be emptied (after opening or leaving a list). */
   onResetQuery: () => void;
   onClose: () => void;
+  showModelSelector?: boolean;
   ref?: Ref<MentionPickerHandle>;
 }
 
@@ -66,7 +68,7 @@ const grouped = (group: string, rows: Row[]) => rows.map((r, i) => (i === 0 ? { 
  * The chat box's "@" menu: Documents, News and Learning, then the items of each, to attach to the
  * next message. Typing after "@" on the first page searches all three.
  */
-export default function MentionPicker({ query, onPick, onResetQuery, onClose, ref }: MentionPickerProps) {
+export default function MentionPicker({ query, onPick, onResetQuery, onClose, showModelSelector = false, ref }: MentionPickerProps) {
   const { t: all, locale } = useTranslation();
   const t = all.input;
   const language: LessonLanguage = LANGS.includes(locale as LessonLanguage) ? (locale as LessonLanguage) : "en";
@@ -203,6 +205,20 @@ export default function MentionPicker({ query, onPick, onResetQuery, onClose, re
     listRef.current?.querySelector<HTMLElement>(`[data-index="${active}"]`)?.scrollIntoView?.({ block: "nearest" });
   }, [active]);
 
+  useEffect(() => {
+    if (!showModelSelector) return;
+    const closeOnOutsidePointer = (event: PointerEvent) => {
+      if (!(event.target instanceof Element)) return;
+      if (
+        listRef.current?.contains(event.target) ||
+        event.target.closest("[data-model-selector-menu], [data-plus-menu-trigger]")
+      ) return;
+      onClose();
+    };
+    document.addEventListener("pointerdown", closeOnOutsidePointer);
+    return () => document.removeEventListener("pointerdown", closeOnOutsidePointer);
+  }, [onClose, showModelSelector]);
+
   const choose = (i: number) => {
     const row = rows[i];
     if (row && !row.disabled) row.choose();
@@ -252,7 +268,7 @@ export default function MentionPicker({ query, onPick, onResetQuery, onClose, re
   return (
     <div
       ref={listRef}
-      role="listbox"
+      role={showModelSelector ? "dialog" : "listbox"}
       aria-label={title}
       className="absolute bottom-full left-0 right-0 z-40 mb-3 max-h-80 overflow-y-auto rounded-2xl border border-gold/50 bg-surface/98 p-2 shadow-2xl shadow-black/20 dark:shadow-black/90 backdrop-blur-2xl scrollbar-thin animate-fade-in"
     >
@@ -270,6 +286,13 @@ export default function MentionPicker({ query, onPick, onResetQuery, onClose, re
         )}
         <span className="hidden shrink-0 font-mono text-[10px] text-stone-500 sm:inline">{t.shortcutsHelp}</span>
       </div>
+
+      {showModelSelector && (
+        <div className="flex items-center justify-between gap-2 border-b border-line px-2.5 py-2">
+          <span className="font-khmer text-[11px] font-medium text-stone-500 dark:text-stone-400">{all.settings.tabs.models}</span>
+          <ModelSelector />
+        </div>
+      )}
 
       <div className="mt-1 space-y-0.5">
         {loading && (
@@ -297,8 +320,8 @@ export default function MentionPicker({ query, onPick, onResetQuery, onClose, re
               {r.group && <p className="px-3 pb-1 pt-2 font-khmer text-[11px] font-semibold text-stone-500" role="presentation">{r.group}</p>}
               <button
                 type="button"
-                role="option"
-                aria-selected={i === active}
+                role={showModelSelector ? "button" : "option"}
+                aria-selected={showModelSelector ? undefined : i === active}
                 aria-disabled={r.disabled || undefined}
                 data-index={i}
                 onMouseDown={(e) => e.preventDefault()}
