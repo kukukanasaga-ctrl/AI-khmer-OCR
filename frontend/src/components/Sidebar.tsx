@@ -45,7 +45,9 @@ interface SidebarProps {
 const NAV_ITEM =
   "group/nav relative flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-stone-700 transition-colors hover:bg-raised hover:text-stone-950 dark:text-stone-300 dark:hover:text-stone-100 cursor-pointer text-left";
 
-const NAV_ITEM_ACTIVE = "bg-raised text-amber-800 dark:text-gold";
+const NAV_ITEM_ACTIVE = "bg-raised text-amber-800 dark:text-gold before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2 before:h-5 before:w-0.5 before:rounded-full before:bg-amber-700 dark:before:bg-gold";
+
+
 
 export default memo(function Sidebar({
   open,
@@ -269,7 +271,7 @@ export default memo(function Sidebar({
                 id="recent-heading"
                 className="font-heading text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400"
               >
-                {t.nav.recent}
+                {t.nav.history}
               </h2>
               {conversations.length > 0 && (
                 <span className="text-[11px] font-medium tabular-nums text-stone-500">{conversations.length}</span>
