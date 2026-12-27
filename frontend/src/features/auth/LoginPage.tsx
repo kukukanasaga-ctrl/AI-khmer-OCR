@@ -10,6 +10,7 @@ import {
   Moon,
 } from "lucide-react";
 import { setAuthCredentials, setAuthMode } from "./authSlice";
+import { toggleTheme } from "../theme/themeSlice";
 import {
   useLoginMutation,
   useRegisterMutation,
@@ -259,7 +260,7 @@ export default function LoginPage() {
         <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-10 bg-[#f9f7f2] dark:bg-panel relative">
           {/* Dark mode toggle */}
           <div className="absolute top-4 right-4">
-            <button type="button" className="flex h-8 w-8 items-center justify-center rounded-lg text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-raised transition-colors">
+            <button type="button" onClick={() => dispatch(toggleTheme())} className="flex h-8 w-8 items-center justify-center rounded-lg text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-raised transition-colors cursor-pointer">
               <Moon className="h-4 w-4" />
             </button>
           </div>
