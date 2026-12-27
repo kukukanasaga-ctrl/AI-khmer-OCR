@@ -43,8 +43,8 @@ export const GEMINI_MODEL: ModelInfo = {
 export const NVIDIA_MODEL: ModelInfo = {
   id: "nvidia",
   provider: "nvidia",
-  model: "nvidia/nemotron-3.5-lightning-30b-a3b",
-  name: "NVIDIA Nemotron 3.5 Lightning",
+  model: "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+  name: "NVIDIA Nemotron 3 Nano Omni",
   type: "cloud",
   category: "NVIDIA NIM",
   badge: "NVIDIA NIM",
