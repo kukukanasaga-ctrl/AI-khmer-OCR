@@ -38,7 +38,7 @@ export default function Dock({ messages }: { messages: Message[] }) {
   return (
     <aside
       aria-label={t.dock.tools}
-      className="relative z-10 flex h-full w-80 shrink-0 flex-col border-l border-line bg-panel max-lg:fixed max-lg:inset-y-0 max-lg:right-0 max-lg:z-40 max-lg:shadow-2xl"
+      className="relative z-10 flex h-full flex-col border-l border-line bg-panel lg:w-80 lg:shrink-0 max-lg:fixed max-lg:inset-y-0 max-lg:right-0 max-lg:z-40 max-lg:w-80 max-lg:shadow-2xl"
     >
       <div className="flex h-12 shrink-0 items-center gap-1 border-b border-line px-2">
         {TABS.map((tab) => {
