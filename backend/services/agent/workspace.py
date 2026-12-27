@@ -174,7 +174,7 @@ class Workspace:
         if self.is_secret(path):
             raise WorkspaceError(f"Refusing to write to protected file: {rel_path}")
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(content, encoding="utf-8")
+        path.write_text(content, encoding="utf-8", newline="")
         return path
 
     def exists(self, rel_path: str) -> bool:

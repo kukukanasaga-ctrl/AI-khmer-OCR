@@ -5,6 +5,7 @@ Everything here runs against temporary stores (see conftest.db) — real data is
 """
 import asyncio
 import json
+import os
 
 import httpx
 import pytest
@@ -197,7 +198,8 @@ def test_missing_jwt_secret_is_generated_once_and_reused(monkeypatch, tmp_path):
 
     first = auth_service._load_jwt_secret()
     assert len(first) == 64
-    assert secret_file.stat().st_mode & 0o777 == 0o600
+    if os.name == "posix":
+        assert secret_file.stat().st_mode & 0o777 == 0o600
     assert auth_service._load_jwt_secret() == first  # survives a restart
 
     monkeypatch.setattr(settings, "jwt_secret", "from-env")

@@ -7,6 +7,7 @@ real PDF when Chrome is installed (web fonts off, so it needs no network).
 """
 import io
 import json
+from pathlib import Path
 
 import docx
 import pytest
@@ -513,7 +514,7 @@ def test_pdf_export_prints_the_paper_with_chrome(client, monkeypatch):
     printed = {}
 
     def fake_chrome(cmd, **_):
-        printed["html"] = open(cmd[-1], encoding="utf-8").read()
+        printed["html"] = open(Path.from_uri(cmd[-1]), encoding="utf-8").read()
         out = [a for a in cmd if a.startswith("--print-to-pdf=")][0].split("=", 1)[1]
         w = PdfWriter()
         w.add_blank_page(width=595, height=420)

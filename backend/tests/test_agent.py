@@ -6,8 +6,18 @@ to disk without explicit approval.
 """
 import asyncio
 import os
+import shutil
 import sys
 import tempfile
+
+PYTHON = "python3" if shutil.which("python3") and shutil.which("python3") != os.devnull else "python"
+if PYTHON == "python3":
+    # Prefer python3 only when it actually runs (Windows ships a non-functional stub).
+    import subprocess
+    try:
+        subprocess.run(["python3", "--version"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception:
+        PYTHON = "python"
 from pathlib import Path
 
 import pytest
@@ -192,20 +202,20 @@ def test_inspection_commands_are_allowed(command: str):
 
 
 def test_command_runs_and_captures_exit_code(ws: Workspace):
-    result = asyncio.run(shell.run_command(ws, 'python3 -c "import sys; sys.exit(7)"'))
+    result = asyncio.run(shell.run_command(ws, f'{PYTHON} -c "import sys; sys.exit(7)"'))
     assert result.exit_code == 7
     assert not result.ok
 
 
 def test_command_timeout_kills_the_process(ws: Workspace):
     result = asyncio.run(
-        shell.run_command(ws, 'python3 -c "import time; time.sleep(30)"', timeout=1.0)
+        shell.run_command(ws, f'{PYTHON} -c "import time; time.sleep(30)"', timeout=1.0)
     )
     assert result.timed_out
 
 
 def test_command_runs_inside_the_workspace(ws: Workspace):
-    result = asyncio.run(shell.run_command(ws, "pwd"))
+    result = asyncio.run(shell.run_command(ws, f'{PYTHON} -c "import os; print(os.getcwd())"'))
     assert str(ws.root) in result.stdout
 
 

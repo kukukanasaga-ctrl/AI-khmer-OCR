@@ -1,4 +1,5 @@
 """The Chrome PDF engine must never render markup from the document text or title."""
+from pathlib import Path
 from services import doc_generator as dg
 
 
@@ -6,7 +7,7 @@ def test_chrome_pdf_page_contains_no_user_markup(monkeypatch, tmp_path):
     seen = {}
 
     def fake_run(cmd, **_):
-        seen["html"] = open(cmd[-1], encoding="utf-8").read()  # the page Chrome would print
+        seen["html"] = open(Path.from_uri(cmd[-1]), encoding="utf-8").read()  # the page Chrome would print
 
     monkeypatch.setattr(dg.subprocess, "run", fake_run)
     attack = '<script>fetch("file:///proc/self/environ").then(r=>r.text()).then(t=>document.body.innerText=t)</script>'

@@ -187,10 +187,9 @@ describe("Topbar", () => {
     const store = setup();
     renderTopbar(store, "A chat");
 
-    // The model is chosen per conversation, so it lives in the conversation header.
-    const model = screen.getByRole("button", { name: /Model:/ });
-    fireEvent.click(model);
-    expect(screen.getByRole("listbox", { name: "Choose a model" })).toBeTruthy();
+    // The model is chosen per conversation, so it lives in the conversation header,
+    // not in the Topbar (see commit 7024eac).
+    expect(screen.queryByRole("button", { name: /Model:/ })).toBeNull();
 
     // Tools open the dock.
     fireEvent.click(screen.getByRole("button", { name: /^Files$/ }));

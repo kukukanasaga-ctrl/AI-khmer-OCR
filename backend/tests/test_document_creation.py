@@ -1,6 +1,7 @@
 """Document drafting and Khmer PDF checks without a live model."""
 
 import asyncio
+from pathlib import Path
 import pytest
 from fastapi import HTTPException
 
@@ -34,7 +35,7 @@ def test_chrome_pdf_embeds_khmer_font(monkeypatch, tmp_path):
     seen = {}
 
     def fake_run(cmd, **_):
-        seen["html"] = open(cmd[-1], encoding="utf-8").read()
+        seen["html"] = open(Path.from_uri(cmd[-1]), encoding="utf-8").read()
 
     monkeypatch.setattr(dg.subprocess, "run", fake_run)
     dg.doc_generator._generate_pdf_chrome(tmp_path / "out.pdf", "ខ្មែរ", "# ខ្មែរ\n\nអត្ថបទ", "Sastra", "")
@@ -131,7 +132,7 @@ def test_two_column_pdf_page(monkeypatch, tmp_path):
     assert "default-src 'none'" in html
 
     seen = {}
-    monkeypatch.setattr(dg.subprocess, "run", lambda cmd, **_: seen.setdefault("html", open(cmd[-1], encoding="utf-8").read()))
+    monkeypatch.setattr(dg.subprocess, "run", lambda cmd, **_: seen.setdefault("html", open(Path.from_uri(cmd[-1]), encoding="utf-8").read()))
     dg.doc_generator._generate_pdf_chrome(tmp_path / "a.pdf", "Letter", "# Letter\n\nDear Dara", "Sastra", "", plain=True)
     assert "Sastra AI Document" not in seen["html"] and 'content: "Sastra AI"' not in seen["html"]
     seen.clear()
