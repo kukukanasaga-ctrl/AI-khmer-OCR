@@ -40,7 +40,23 @@ export const GEMINI_MODEL: ModelInfo = {
   recommended: true,
 };
 
-export const DEFAULT_MODELS: ModelInfo[] = [GEMINI_MODEL];
+export const NVIDIA_MODEL: ModelInfo = {
+  id: "nvidia",
+  provider: "nvidia",
+  model: "nvidia/nemotron-3.5-lightning-30b-a3b",
+  name: "NVIDIA Nemotron 3.5 Lightning",
+  type: "cloud",
+  category: "NVIDIA NIM",
+  badge: "NVIDIA NIM",
+  badge_color: "border-green-500/50 bg-green-500/15 text-green-500",
+  size_formatted: "Cloud Hosted",
+  param_size: "NIM",
+  description: "NVIDIA NIM-hosted model for reasoning and general chat.",
+  tags: ["NVIDIA", "NIM", "OpenAI-Compatible"],
+  recommended: false,
+};
+
+export const DEFAULT_MODELS: ModelInfo[] = [GEMINI_MODEL, NVIDIA_MODEL];
 
 function loadInitialSelection(): { provider: string; model: string; modelId: string } {
   try {
@@ -109,6 +125,9 @@ const providerSlice = createSlice({
         if (!targetModel && id === "gemini") {
           targetModel = GEMINI_MODEL;
         }
+        if (!targetModel && id === "nvidia") {
+          targetModel = NVIDIA_MODEL;
+        }
       } else {
         targetModel = action.payload;
       }
@@ -149,14 +168,28 @@ const providerSlice = createSlice({
               localStorage.setItem(STORAGE_MODEL_KEY, match.model);
             } catch { /* noop */ }
           } else {
-            const preferred =
-              action.payload.find((m) => m.recommended && m.status !== "unconfigured") ||
-              action.payload.find((m) => m.status !== "unconfigured") ||
-              action.payload[0];
-            if (preferred) {
-              state.selectedModelId = preferred.id;
-              state.current = preferred.provider;
-              state.currentModel = preferred.model;
+            // Preserve the user's explicit selection (from localStorage) instead of
+            // overriding it with the backend's recommended model. Only fall back
+            // when there is no stored selection.
+            let hasStored = false;
+            try {
+              hasStored = !!localStorage.getItem(STORAGE_MODEL_ID_KEY);
+            } catch { /* noop */ }
+            if (!hasStored) {
+              const preferred =
+                action.payload.find((m) => m.recommended && m.status !== "unconfigured") ||
+                action.payload.find((m) => m.status !== "unconfigured") ||
+                action.payload[0];
+              if (preferred) {
+                state.selectedModelId = preferred.id;
+                state.current = preferred.provider;
+                state.currentModel = preferred.model;
+                try {
+                  localStorage.setItem(STORAGE_MODEL_ID_KEY, preferred.id);
+                  localStorage.setItem(STORAGE_PROVIDER_KEY, preferred.provider);
+                  localStorage.setItem(STORAGE_MODEL_KEY, preferred.model);
+                } catch { /* noop */ }
+              }
             }
           }
         }
