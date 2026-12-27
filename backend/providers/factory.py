@@ -1,13 +1,8 @@
-"""Provider Factory & Dynamic Model Strategy Registry.
+"""Provider Factory & Model Strategy Registry.
 
-Dynamically discovers, instantiates, and executes AI model providers across:
-1. Google Gemini 4 Hydrogen (and Gemini 3.x fallbacks)
-2. Ollama Local On-Premise Models (Gemma 4 8B, Gemma 3 4B, DeepSeek Coder 6.7B, etc.)
-3. Ollama Cloud-Routed Models (MiniMax M3, Gemma 4 31B Cloud, DeepSeek V4 Flash 304B)
-4. Custom Registered Providers
+Only Google Gemini is exposed as a selectable model.
 """
 
-import httpx
 import logging
 from typing import Dict, List, Optional, Any
 from config import settings
@@ -107,24 +102,9 @@ class ProviderFactory:
         return self._registry.get("gemini") or GeminiProvider()
 
     async def discover_all_models(self) -> List[Dict[str, Any]]:
-        """Discovers and catalogs all active AI models across Gemini, local Ollama, and cloud engines."""
-        models: List[Dict[str, Any]] = []
-
-        if settings.coarena_api_key:
-            models.append({
-                "id": "coarena", "provider": "coarena", "model": settings.coarena_model,
-                "name": f"Coarena · {settings.coarena_model}", "type": "cloud",
-                "category": "Coarena", "badge": "Coarena Model API",
-                "badge_color": "border-sky-500/50 bg-sky-500/15 text-sky-400",
-                "size_formatted": "Cloud Hosted", "param_size": "Cloud",
-                "description": "OpenAI-compatible model through Coarena.",
-                "tags": ["Multimodal", "Chat"], "status": "online",
-                "recommended": settings.default_provider == "coarena",
-            })
-
-        # 1. Google Gemini Flagship
+        """Returns only the Google Gemini model."""
         gemini_configured = bool(settings.gemini_key_list)
-        models.append({
+        return [{
             "id": "gemini",
             "provider": "gemini",
             "model": settings.gemini_model,
@@ -137,154 +117,9 @@ class ProviderFactory:
             "param_size": "1M Context",
             "description": "High-speed sovereign multimodal AI with deep Khmer NLP reasoning, image understanding, and live web research.",
             "tags": ["Khmer NLP", "Multimodal Vision", "Web Grounding", "Ultra Fast"],
-            "recommended": gemini_configured and (settings.default_provider == "gemini" or not settings.coarena_api_key),
+            "recommended": True,
             "status": "online" if gemini_configured else "unconfigured",
-        })
-
-        # 2. Query Local Ollama Server for all installed models
-        try:
-            async with httpx.AsyncClient(timeout=2.5) as client:
-                resp = await client.get(f"{settings.ollama_base_url.rstrip('/')}/api/tags")
-                if resp.status_code == 200:
-                    data = resp.json()
-                    for m in data.get("models", []):
-                        m_name = m.get("name", "")
-                        raw_size = m.get("size", 0)
-                        size_gb = raw_size / (1024**3)
-                        details = m.get("details", {})
-                        param_size = details.get("parameter_size", "")
-                        family = details.get("family", "")
-                        is_cloud = ":cloud" in m_name or "cloud" in m_name
-
-                        # Custom friendly labels and descriptions for known models
-                        if "gemma4" in m_name and not is_cloud:
-                            display_name = f"Gemma 4 ({param_size or '8B'} · Local Flagship)"
-                            desc = "Next-generation Google open model running 100% locally on your machine with fast reasoning and tool calling."
-                            tags = ["100% Offline", "Zero Egress", "General Chat", "Logic"]
-                            badge = "Local Flagship"
-                            badge_color = "border-emerald-500/50 bg-emerald-500/15 text-emerald-400"
-                        elif "gemma3" in m_name:
-                            display_name = f"Gemma 3 ({param_size or '4B'} · Lightweight)"
-                            desc = "Ultra-fast, lightweight local model optimized for low RAM consumption and snappy conversational responses."
-                            tags = ["Lightweight", "Low RAM", "100% Offline", "Snappy"]
-                            badge = "Fast & Light"
-                            badge_color = "border-emerald-500/50 bg-emerald-500/15 text-emerald-400"
-                        elif "deepseek-coder" in m_name:
-                            display_name = f"DeepSeek Coder ({param_size or '6.7B'} · Code Specialist)"
-                            desc = "Specialized coding intelligence fine-tuned for Python, TypeScript, React, algorithms, and technical debugging."
-                            tags = ["Full-Stack Code", "Refactoring", "Algorithms", "100% Offline"]
-                            badge = "Code Specialist"
-                            badge_color = "border-amber-500/50 bg-amber-500/15 text-amber-400"
-                        elif "gemma4:31b-cloud" in m_name or ("gemma4" in m_name and is_cloud):
-                            display_name = f"Gemma 4 ({param_size or '31B'} Cloud AI)"
-                            desc = "High-capacity 31B dense reasoning model accelerated in Ollama Cloud with deep logic and vision capabilities."
-                            tags = ["Cloud Accelerated", "31B Reasoning", "Vision", "Coding"]
-                            badge = "Cloud 31B"
-                            badge_color = "border-sky-500/50 bg-sky-500/15 text-sky-400"
-                        elif "deepseek-v4-flash" in m_name:
-                            display_name = f"DeepSeek V4 Flash ({param_size or '304B'} MoE Cloud)"
-                            desc = "Massive 304B mixture-of-experts model for extreme reasoning depth, high-throughput math, and complex code."
-                            tags = ["304B MoE", "Extreme Depth", "Math & Logic", "Cloud"]
-                            badge = "Cloud 304B MoE"
-                            badge_color = "border-purple-500/50 bg-purple-500/15 text-purple-400"
-                        elif "minimax" in m_name:
-                            display_name = "MiniMax M3 (Cloud AI)"
-                            desc = "High-throughput cloud reasoning model for technical workflows, system design, and complex writing."
-                            tags = ["Cloud Reasoning", "High Throughput", "System Design"]
-                            badge = "Cloud Reasoning"
-                            badge_color = "border-sky-500/50 bg-sky-500/15 text-sky-400"
-                        else:
-                            display_name = m_name.replace(":", " ").title()
-                            desc = f"Ollama {'Cloud' if is_cloud else 'Local on-premise'} model ({param_size or 'custom'})."
-                            tags = ["Cloud" if is_cloud else "100% Offline", family.title() if family else "LLM"]
-                            badge = "Cloud AI" if is_cloud else "Local Model"
-                            badge_color = "border-sky-500/50 bg-sky-500/15 text-sky-400" if is_cloud else "border-emerald-500/50 bg-emerald-500/15 text-emerald-400"
-
-                        prov_id = f"ollama-cloud:{m_name}" if is_cloud else f"ollama:{m_name}"
-                        models.append({
-                            "id": prov_id,
-                            "provider": "ollama-cloud" if is_cloud else "ollama",
-                            "model": m_name,
-                            "name": display_name,
-                            "type": "cloud" if is_cloud else "local",
-                            "category": "Ollama Cloud" if is_cloud else "Ollama Local (Offline)",
-                            "badge": badge,
-                            "badge_color": badge_color,
-                            "size_formatted": "Cloud Hosted" if is_cloud else (f"{size_gb:.1f} GB" if size_gb > 0 else "Local"),
-                            "param_size": param_size or ("Cloud" if is_cloud else "Local"),
-                            "description": desc,
-                            "tags": tags,
-                            "status": "online",
-                        })
-        except Exception as e:
-            logger.warning("Ollama local discovery notice: %s (Ollama offline or starting)", e)
-
-        # 3. Fallback defaults if Ollama query was empty/failed
-        if len(models) == 1:
-            models.extend([
-                {
-                    "id": "ollama:gemma4:latest",
-                    "provider": "ollama",
-                    "model": "gemma4:latest",
-                    "name": "Gemma 4 (8B · Local Flagship)",
-                    "type": "local",
-                    "category": "Ollama Local (Offline)",
-                    "badge": "Local Flagship",
-                    "badge_color": "border-emerald-500/50 bg-emerald-500/15 text-emerald-400",
-                    "size_formatted": "9.6 GB",
-                    "param_size": "8.0B",
-                    "description": "Next-generation Google open model running 100% locally on localhost:11434.",
-                    "tags": ["100% Offline", "Zero Egress", "General Chat"],
-                    "status": "online",
-                },
-                {
-                    "id": "ollama:gemma3:4b",
-                    "provider": "ollama",
-                    "model": "gemma3:4b",
-                    "name": "Gemma 3 (4B · Lightweight)",
-                    "type": "local",
-                    "category": "Ollama Local (Offline)",
-                    "badge": "Fast & Light",
-                    "badge_color": "border-emerald-500/50 bg-emerald-500/15 text-emerald-400",
-                    "size_formatted": "3.3 GB",
-                    "param_size": "4.3B",
-                    "description": "Ultra-fast, lightweight local model optimized for snappy conversational responses.",
-                    "tags": ["Lightweight", "Low RAM", "100% Offline"],
-                    "status": "online",
-                },
-                {
-                    "id": "ollama:deepseek-coder:6.7b",
-                    "provider": "ollama",
-                    "model": "deepseek-coder:6.7b",
-                    "name": "DeepSeek Coder (6.7B · Code Specialist)",
-                    "type": "local",
-                    "category": "Ollama Local (Offline)",
-                    "badge": "Code Specialist",
-                    "badge_color": "border-amber-500/50 bg-amber-500/15 text-amber-400",
-                    "size_formatted": "3.8 GB",
-                    "param_size": "7B",
-                    "description": "Specialized coding intelligence fine-tuned for programming and technical debugging.",
-                    "tags": ["Full-Stack Code", "Refactoring", "100% Offline"],
-                    "status": "online",
-                },
-                {
-                    "id": "ollama-cloud:minimax-m3:cloud",
-                    "provider": "ollama-cloud",
-                    "model": "minimax-m3:cloud",
-                    "name": "MiniMax M3 (Cloud AI)",
-                    "type": "cloud",
-                    "category": "Ollama Cloud",
-                    "badge": "Cloud Reasoning",
-                    "badge_color": "border-sky-500/50 bg-sky-500/15 text-sky-400",
-                    "size_formatted": "Cloud Hosted",
-                    "param_size": "Cloud",
-                    "description": "High-capacity cloud reasoning model hosted on accelerated servers.",
-                    "tags": ["Cloud Reasoning", "High Throughput"],
-                    "status": "online",
-                },
-            ])
-
-        return models
+        }]
 
     def register_custom_provider(self, name: str, provider: BaseProvider):
         """Allows runtime dynamic registration of custom AI engines."""
@@ -296,4 +131,3 @@ class ProviderFactory:
 
 
 provider_factory = ProviderFactory()
-
