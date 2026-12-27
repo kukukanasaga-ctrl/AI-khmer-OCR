@@ -107,7 +107,8 @@ describe("Sidebar", () => {
     fireEvent.click(screen.getByRole("button", { name: /background$/ }));
     expect(store.getState().theme.current).toBe("light"); // dark → light
 
-    fireEvent.click(screen.getByRole("button", { name: /^Settings$/ }));
+    const settingsButtons = screen.getAllByRole("button", { name: /^Settings$/ });
+    fireEvent.click(settingsButtons[settingsButtons.length - 1]);
     expect(onOpenSettings).toHaveBeenCalledWith("general");
   });
 

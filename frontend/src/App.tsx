@@ -588,7 +588,6 @@ export default function App() {
           onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
           onNewChat={handleNewChat}
           onOpenSettings={handleOpenSettings}
-          onOpenSearch={() => setPaletteOpen(true)}
         />
 
         <div className="relative z-10 flex min-w-0 flex-1 flex-col overflow-hidden">

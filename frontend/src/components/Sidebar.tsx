@@ -18,9 +18,10 @@ import {
   UserCheck,
   Palette,
   SlidersHorizontal,
+  Pin,
 } from "lucide-react";
 import { navigate, useRoute } from "../lib/route";
-import { KbachLotus } from "./KhmerOrnaments";
+
 import { deleteConversation, renameConversation, type SavedConversation } from "../features/conversations/conversationsSlice";
 import { resetChat, setSessionId, addMessage, type ChatState } from "../features/chat/chatSlice";
 import { toggleTheme } from "../features/theme/themeSlice";
@@ -39,7 +40,6 @@ interface SidebarProps {
   onToggleCollapse: () => void;
   onNewChat?: () => void;
   onOpenSettings?: (tab?: SettingsTab) => void;
-  onOpenSearch?: () => void;
 }
 
 const NAV_ITEM =
@@ -56,7 +56,6 @@ export default memo(function Sidebar({
   onToggleCollapse,
   onNewChat,
   onOpenSettings,
-  onOpenSearch,
 }: SidebarProps) {
   const { t, locale } = useTranslation();
   const dispatch = useDispatch();
@@ -171,8 +170,11 @@ export default memo(function Sidebar({
           {/* ── Brand: lives here and nowhere else ── */}
           <div className="flex shrink-0 items-center justify-between pb-3">
             <div className="flex min-w-0 items-center gap-2.5">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-gold/40 bg-raised p-1">
-                <img src="/images/khmer-assets/khmer-medallion-lotus-4.webp" alt="" className="h-full w-full object-contain" />
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-700/20">
+                <svg viewBox="0 0 24 24" className="h-5 w-5 text-amber-800 dark:text-gold" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2z" />
+                  <path d="M12 6c-2.2 0-4 1.8-4 4 0 3 4 8 4 8s4-5 4-8c0-2.2-1.8-4-4-4z" />
+                </svg>
               </div>
               <div className="flex min-w-0 flex-col">
                 <span className="truncate font-heading text-[15px] font-bold leading-none text-amber-700 dark:text-gold">
@@ -201,25 +203,20 @@ export default memo(function Sidebar({
                 onNewChat?.();
                 onClose();
               }}
-              className="flex w-full items-center justify-between gap-2 rounded-lg border border-line-strong bg-surface px-2.5 py-2 text-[13px] font-medium text-stone-900 transition-colors hover:border-gold/50 hover:bg-raised dark:text-stone-100 cursor-pointer"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-amber-700 px-2.5 py-2 text-[13px] font-medium text-white transition-colors hover:bg-amber-800 cursor-pointer"
             >
-              <span className="flex items-center gap-2">
-                <Plus className="h-4 w-4 text-amber-700 dark:text-gold" />
-                {t.nav.startNewChat}
-              </span>
-              <span className="text-[11px] text-stone-500 dark:text-stone-400">⌘N</span>
+              <Plus className="h-4 w-4 text-white" />
+              New conversation
             </button>
-            <button
-              type="button"
-              onClick={() => onOpenSearch?.()}
-              className="flex w-full items-center justify-between gap-2 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[13px] text-stone-600 transition-colors hover:border-gold/50 hover:bg-raised dark:text-stone-400 cursor-pointer"
-            >
-              <span className="flex items-center gap-2">
-                <Search className="h-3.5 w-3.5" />
-                {t.common.search}
-              </span>
+            <div className="flex w-full items-center justify-between gap-2 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[13px] text-stone-600 dark:text-stone-400">
+              <Search className="h-3.5 w-3.5 shrink-0" />
+              <input
+                type="text"
+                placeholder="Search"
+                className="flex-1 bg-transparent text-[13px] text-stone-900 outline-none placeholder:text-stone-500 dark:text-stone-100"
+              />
               <span className="text-[11px] text-stone-500 dark:text-stone-400">⌘K</span>
-            </button>
+            </div>
           </div>
 
           {/* ── Destinations: every one of them is a route ── */}
@@ -230,8 +227,17 @@ export default memo(function Sidebar({
               aria-current={route.name === "chat" ? "page" : undefined}
               className={cn(NAV_ITEM, route.name === "chat" && NAV_ITEM_ACTIVE)}
             >
+              <span className="h-4 w-4 shrink-0 text-center">☷</span>
+              <span className="truncate">Dashboard</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => go({ name: "chat" })}
+              aria-current={route.name === "chat" ? "page" : undefined}
+              className={cn(NAV_ITEM, route.name === "chat" && NAV_ITEM_ACTIVE)}
+            >
               <MessageSquare className="h-4 w-4 shrink-0" />
-              <span className="truncate">{t.nav.newChat}</span>
+              <span className="truncate">Chat</span>
             </button>
             <button
               type="button"
@@ -263,6 +269,37 @@ export default memo(function Sidebar({
               </button>
             )}
           </nav>
+
+          {/* ── Pinned ── */}
+          <section className="mt-1.5 mb-1.5 flex min-h-0 flex-1 flex-col border-t border-line pt-2" aria-labelledby="pinned-heading">
+            <div className="mb-1 flex shrink-0 items-center justify-between px-2.5">
+              <h2 id="pinned-heading" className="font-heading text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+                PINNED
+              </h2>
+            </div>
+
+            <div className="mb-1 flex items-center gap-1.5 rounded-xl border border-dashed border-line px-3 py-2 text-center">
+              <span className="h-4 w-4 text-amber-700 dark:text-gold" aria-hidden="true">
+                <Pin className="h-3.5 w-3.5" />
+              </span>
+              <span className="text-[11px] text-stone-500 dark:text-stone-400">No pinned items</span>
+            </div>
+          </section>
+
+          {/* ── TODAY ── */}
+          <section className="mt-1.5 flex min-h-0 flex-1 flex-col border-t border-line pt-2" aria-labelledby="today-heading">
+            <div className="mb-1 flex shrink-0 items-center justify-between px-2.5">
+              <h2 id="today-heading" className="font-heading text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+                TODAY
+              </h2>
+            </div>
+
+            <div className="flex flex-col gap-1.5 text-sm font-khmer text-stone-600 dark:text-stone-400 px-2.5">
+              <span>• hi</span>
+              <span>• hi</span>
+              <span>• Summarise the AI policy brief</span>
+            </div>
+          </section>
 
           {/* ── History ── */}
           <section className="mt-3 flex min-h-0 flex-1 flex-col border-t border-line pt-3" aria-labelledby="recent-heading">
@@ -424,6 +461,26 @@ export default memo(function Sidebar({
             )}
           </section>
 
+          {/* ── Footer: Settings + theme toggle ── */}
+          <div className="mt-2 flex shrink-0 items-center justify-between border-t border-line pt-2">
+            <button
+              type="button"
+              onClick={() => openSettings("general")}
+              className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] text-stone-700 transition-colors hover:bg-raised dark:text-stone-300 cursor-pointer"
+            >
+              <Settings className="h-4 w-4 text-stone-500 dark:text-stone-400" />
+              <span>Settings</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => dispatch(toggleTheme())}
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-stone-600 transition-colors hover:bg-raised dark:text-stone-300 cursor-pointer"
+              aria-label="Toggle theme"
+            >
+              <Moon className="h-4 w-4" />
+            </button>
+          </div>
+
           {/* ── Account cluster: account, theme, language and settings live here and only here ── */}
           <div ref={accountRef} className="relative mt-2 shrink-0 border-t border-line pt-2">
             {accountOpen && (
@@ -540,8 +597,16 @@ export default memo(function Sidebar({
                       role={user.role as "admin" | "user"}
                       showCrown={user.role === "admin"}
                     />
-                    <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-stone-800 dark:text-stone-200">
-                      {user.name}
+                    <div className="min-w-0 flex-1">
+                      <span className="block truncate text-[13px] font-medium text-stone-800 dark:text-stone-200">
+                        {user.name}
+                      </span>
+                      <span className="block truncate text-[11px] text-stone-500 dark:text-stone-400">
+                        {user.role === "admin" ? "Administrator" : "User"}
+                      </span>
+                    </div>
+                    <span aria-hidden="true" className="shrink-0 text-amber-700/70 dark:text-gold/60">
+                      ⇕
                     </span>
                   </>
                 ) : (
@@ -552,9 +617,6 @@ export default memo(function Sidebar({
                     </span>
                   </>
                 )}
-                <span aria-hidden="true" className="shrink-0 text-amber-700/70 dark:text-gold/60">
-                  <KbachLotus className="h-3.5 w-3.5" />
-                </span>
               </button>
             </div>
           </div>
