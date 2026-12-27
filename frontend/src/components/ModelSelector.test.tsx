@@ -32,8 +32,10 @@ describe("ModelSelector", () => {
       </Provider>,
     );
 
-    expect(screen.getByRole("button", { name: "Model: Google Gemini 2.5 Flash" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Model: Google Gemini 2.5 Flash" }));
+    const modelButton = screen.getByRole("button", { name: "Model: Google Gemini 2.5 Flash" });
+    expect(modelButton.textContent).toBe("");
+    expect(modelButton.querySelector("svg.lucide-plus")).toBeTruthy();
+    fireEvent.click(modelButton);
     expect(screen.getAllByRole("menuitemradio")).toHaveLength(1);
     expect(screen.queryByText("GPT-5.6")).toBeNull();
     expect(store.getState().provider.currentModel).toBe("gemini-2.5-flash");

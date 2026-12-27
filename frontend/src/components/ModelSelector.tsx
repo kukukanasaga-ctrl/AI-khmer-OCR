@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useLayoutEffect, useId, useMemo, memo, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { ChevronDown, Check, Sparkles } from "lucide-react";
+import { Plus, Check, Sparkles } from "lucide-react";
 import { selectModel } from "../features/provider/providerSlice";
 import { cn } from "../lib/utils";
 import type { RootState } from "../store";
@@ -191,21 +191,18 @@ export default memo(function ModelSelector() {
           }
         }}
         className={cn(
-          "inline-flex min-w-0 max-w-[min(12rem,42vw)] items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[12px] font-medium transition-[border-color,background-color,color,box-shadow] duration-200 cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
+          "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line-strong bg-raised/90 text-stone-600 transition-[border-color,background-color,color,box-shadow] duration-200 cursor-pointer shadow-xs hover:border-gold/60 hover:bg-raised hover:text-amber-700 dark:text-stone-300 dark:hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
           open
             ? "border-gold bg-gold/20 text-amber-800 dark:text-gold ring-1 ring-gold/40"
-            : "border-line-strong bg-raised/90 text-stone-800 dark:text-stone-200 hover:border-gold/60 hover:text-amber-700 dark:hover:text-gold hover:bg-raised",
+            : "",
         )}
         aria-label={`Model: ${activeModel.name}`}
+        title={`Select model: ${activeModel.name}`}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
       >
-        <span className="h-2 w-2 rounded-full bg-amber-700 dark:bg-gold" aria-hidden="true" />
-        <span className="min-w-0 truncate text-left font-heading font-semibold text-[12px]">{activeModel.name}</span>
-        <ChevronDown
-          className={cn("h-3 w-3 shrink-0 text-stone-500 dark:text-stone-400 transition-transform duration-200", open && "rotate-180 text-amber-700 dark:text-gold")}
-        />
+        <Plus className="h-4 w-4" aria-hidden="true" />
       </button>
 
       {open && isMobile && createPortal(
