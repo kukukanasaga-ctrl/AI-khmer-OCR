@@ -87,11 +87,27 @@ describe("Sidebar", () => {
   it("offers every destination as a route, News included", () => {
     renderSidebar(setup());
     const nav = screen.getByRole("navigation", { name: "Main" });
+    expect(within(nav).queryByRole("button", { name: /^Dashboard$/ })).toBeNull();
     for (const name of [/^Chat$/, /^Documents$/, /^Learning$/, /^News$/]) {
       expect(within(nav).getByRole("button", { name })).toBeTruthy();
     }
     // Settings is not a destination: it belongs to the account cluster at the bottom.
     expect(within(nav).queryByRole("button", { name: /^Settings$/ })).toBeNull();
+  });
+
+  it("does not show pinned items or a history search box", () => {
+    const store = setup();
+    store.dispatch(saveConversation({
+      messages: [
+        { role: "user", content: "About Angkor", timestamp: new Date().toISOString() },
+        { role: "assistant", content: "Answer", timestamp: new Date().toISOString() },
+      ],
+      sessionId: "sidebar-check",
+    }));
+    renderSidebar(store);
+
+    expect(screen.queryByText("PINNED")).toBeNull();
+    expect(screen.queryByRole("searchbox", { name: "Search conversations" })).toBeNull();
   });
 
   it("keeps theme, language and settings in the account cluster", () => {
@@ -147,7 +163,7 @@ describe("Sidebar", () => {
     expect(store.getState().conversations.list.map((c) => c.sessionId)).toEqual(["s1"]);
   });
 
-  it("searches and renames conversations without losing the title on save", () => {
+  it("renames conversations without losing the title on save", () => {
     const store = setup();
     const messages = [
       { role: "user" as const, content: "Khmer document", timestamp: new Date().toISOString() },
@@ -157,11 +173,7 @@ describe("Sidebar", () => {
     store.dispatch(renameConversation({ id: "search-1", title: "My research" }));
     store.dispatch(saveConversation({ messages, sessionId: "search-1" }));
     renderSidebar(store);
-    fireEvent.change(screen.getByRole("searchbox", { name: "Search conversations" }), { target: { value: "research" } });
     expect(screen.getByTestId("conversation-entry").textContent).toContain("My research");
-    fireEvent.change(screen.getByRole("searchbox", { name: "Search conversations" }), { target: { value: "missing" } });
-    expect(screen.getByText("No conversations match your search.")).toBeTruthy();
-    expect(screen.queryByTestId("conversation-entry")).toBeNull();
   });
 });
 

@@ -18,7 +18,6 @@ import {
   UserCheck,
   Palette,
   SlidersHorizontal,
-  Pin,
 } from "lucide-react";
 import { navigate, useRoute } from "../lib/route";
 
@@ -63,7 +62,6 @@ export default memo(function Sidebar({
   const dispatch = useDispatch();
   const route = useRoute();
   const conversations = useSelector((s: RootState) => s.conversations.list);
-  const [conversationSearch, setConversationSearch] = useState("");
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameTitle, setRenameTitle] = useState("");
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
@@ -113,10 +111,6 @@ export default memo(function Sidebar({
       return iso.slice(0, 16).replace("T", " ");
     }
   };
-  const visibleConversations = conversations.filter((conversation) =>
-    conversation.title.toLocaleLowerCase().includes(conversationSearch.toLocaleLowerCase()),
-  );
-
   const commitRename = (conv: SavedConversation) => {
     const trimmed = renameTitle.trim();
     setRenamingId(null);
@@ -225,14 +219,6 @@ export default memo(function Sidebar({
             <button
               type="button"
               onClick={() => go({ name: "chat" })}
-              className={NAV_ITEM}
-            >
-              <span className="h-4 w-4 shrink-0 text-center">☷</span>
-              <span className="truncate">Dashboard</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => go({ name: "chat" })}
               aria-current={route.name === "chat" ? "page" : undefined}
               className={cn(NAV_ITEM, route.name === "chat" && NAV_ITEM_ACTIVE)}
             >
@@ -270,22 +256,6 @@ export default memo(function Sidebar({
             )}
           </nav>
 
-          {/* ── Pinned ── */}
-          <section className="mt-3 shrink-0 border-t border-line pt-2" aria-labelledby="pinned-heading">
-            <div className="mb-1 flex shrink-0 items-center justify-between px-2.5">
-              <h2 id="pinned-heading" className="font-heading text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
-                PINNED
-              </h2>
-            </div>
-
-            <div className="mx-1 flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-left">
-              <span className="h-4 w-4 text-amber-700 dark:text-gold" aria-hidden="true">
-                <Pin className="h-3.5 w-3.5" />
-              </span>
-              <span className="text-[12px] text-stone-500 dark:text-stone-400">No pinned items</span>
-            </div>
-          </section>
-
           {/* ── History ── */}
           <section className="mt-3 flex min-h-0 flex-1 flex-col border-t border-line pt-3" aria-labelledby="recent-heading">
             <div className="mb-1 flex shrink-0 items-center justify-between px-2.5">
@@ -300,21 +270,6 @@ export default memo(function Sidebar({
               )}
             </div>
 
-            {conversations.length > 0 && (
-              <label className="mx-1 mb-1 flex shrink-0 items-center gap-2 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-stone-500 transition-[border-color] focus-within:border-gold/60">
-                <Search className="h-3.5 w-3.5 shrink-0" />
-                <input
-                  type="search"
-                  value={conversationSearch}
-                  onChange={(event) => setConversationSearch(event.target.value)}
-                  onKeyDown={(event) => event.key === "Escape" && setConversationSearch("")}
-                  placeholder={t.nav.searchConversations}
-                  aria-label={t.nav.searchConversations}
-                  className="min-w-0 flex-1 bg-transparent text-[12px] text-stone-900 outline-none placeholder:text-stone-500 dark:text-stone-100 dark:placeholder:text-stone-400"
-                />
-              </label>
-            )}
-
             {conversations.length === 0 ? (
               <div className="mx-1 mt-1 flex flex-col items-center gap-2 rounded-xl border border-dashed border-line px-4 py-6 text-center">
                 <MessageSquare className="h-5 w-5 text-stone-500" aria-hidden="true" />
@@ -322,17 +277,13 @@ export default memo(function Sidebar({
                   {t.nav.conversationsHint}
                 </p>
               </div>
-            ) : visibleConversations.length === 0 ? (
-              <p className="mx-2.5 mt-3 font-khmer text-[12px] leading-relaxed text-stone-500 dark:text-stone-400">
-                {t.nav.noConversationsMatch}
-              </p>
             ) : (
               <ul className="min-h-0 flex-1 overflow-y-auto scrollbar-thin pr-1 pb-2">
-                {visibleConversations.map((conv, index) => {
+                {conversations.map((conv, index) => {
                   const isActive = route.name === "chat" && conv.sessionId === activeSessionId;
                   const group = conversationGroup(conv.updatedAt, now);
                   const startsGroup =
-                    index === 0 || conversationGroup(visibleConversations[index - 1].updatedAt, now) !== group;
+                    index === 0 || conversationGroup(conversations[index - 1].updatedAt, now) !== group;
                   const isRenaming = renamingId === conv.id;
                   const isConfirming = confirmingId === conv.id;
                   return (
