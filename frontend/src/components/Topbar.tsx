@@ -1,8 +1,8 @@
 import { memo } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { PanelLeft, FileText, Pin, BookOpen } from "lucide-react";
+import { PanelLeft, PanelRightOpen, PanelRightClose } from "lucide-react";
 import { cn } from "../lib/utils";
-import { toggleDock, type DockTab } from "../features/ui/uiSlice";
+import { closeDock, openDock } from "../features/ui/uiSlice";
 import type { RootState } from "../store";
 import { useTranslation } from "../i18n/useTranslation";
 
@@ -13,12 +13,6 @@ interface TopbarProps {
   /** The conversation's title; the header answers "where am I", not "what app is this". */
   title?: string;
 }
-
-const DOCK_BUTTONS: { id: DockTab; icon: typeof FileText }[] = [
-  { id: "files", icon: FileText },
-  { id: "pins", icon: Pin },
-  { id: "sources", icon: BookOpen },
-];
 
 /**
  * The conversation header. It carries the conversation title, the model, and the tools that
@@ -34,8 +28,6 @@ export default memo(function Topbar({
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const dock = useSelector((s: RootState) => s.ui.dock);
-  const pinnedCount = useSelector((s: RootState) => s.pin.pinned.length);
-  const selectedDocs = useSelector((s: RootState) => s.documents.selected.length);
 
   return (
     <header className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-line bg-panel px-3 sm:px-4">
@@ -61,34 +53,22 @@ export default memo(function Topbar({
       </div>
 
       <div className="flex shrink-0 items-center gap-1.5">
-        <div className="hidden items-center gap-1 sm:flex">
-          {DOCK_BUTTONS.map((b) => {
-            const Icon = b.icon;
-            const active = dock === b.id;
-            const count = b.id === "pins" ? pinnedCount : b.id === "files" ? selectedDocs : 0;
-            const label = b.id === "files" ? t.dock.files : b.id === "pins" ? t.dock.pins : t.dock.sources;
-            return (
-              <button
-                key={b.id}
-                type="button"
-                onClick={() => dispatch(toggleDock(b.id))}
-                aria-pressed={active}
-                aria-label={count > 0 ? `${label} (${count})` : label}
-                title={label}
-                className={cn(
-                  "flex h-8 items-center gap-1.5 rounded-lg border px-2 text-[12px] transition-colors cursor-pointer",
-                  active
-                    ? "border-gold/50 bg-gold/10 text-amber-800 dark:text-gold"
-                    : "border-line bg-surface text-stone-600 hover:border-gold/50 hover:bg-raised dark:text-stone-300",
-                )}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                <span className="hidden lg:inline">{label}</span>
-                {count > 0 && <span className="tabular-nums">{count}</span>}
-              </button>
-            );
-          })}
-        </div>
+        <button
+          type="button"
+          onClick={() => dispatch(dock ? closeDock() : openDock("files"))}
+          aria-label={dock ? t.dock.close : t.dock.tools}
+          aria-expanded={!!dock}
+          aria-controls={dock ? "conversation-tools-panel" : undefined}
+          title={dock ? t.dock.close : t.dock.tools}
+          className={cn(
+            "flex h-8 w-8 items-center justify-center rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 cursor-pointer",
+            dock
+              ? "border-gold/50 bg-gold/10 text-amber-800 dark:text-gold"
+              : "border-line bg-surface text-stone-600 hover:border-gold/50 hover:bg-raised dark:text-stone-300",
+          )}
+        >
+          {dock ? <PanelRightClose className="h-4 w-4" /> : <PanelRightOpen className="h-4 w-4" />}
+        </button>
       </div>
     </header>
   );

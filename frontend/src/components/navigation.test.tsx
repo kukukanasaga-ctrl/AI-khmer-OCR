@@ -196,7 +196,7 @@ describe("Topbar", () => {
     expect(screen.getByRole("heading", { name: "Khmer OCR accuracy" })).toBeTruthy();
   });
 
-  it("carries the model and the dock tools, and no account or theme controls", () => {
+  it("keeps the dock tabs in the panel and offers a single panel toggle", () => {
     const store = setup();
     renderTopbar(store, "A chat");
 
@@ -204,11 +204,16 @@ describe("Topbar", () => {
     // not in the Topbar (see commit 7024eac).
     expect(screen.queryByRole("button", { name: /Model:/ })).toBeNull();
 
-    // Tools open the dock.
-    fireEvent.click(screen.getByRole("button", { name: /^Files$/ }));
+    expect(screen.queryByRole("button", { name: /^Files$/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Pins/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Sources$/ })).toBeNull();
+
+    const toolsToggle = screen.getByRole("button", { name: "Tools" });
+    fireEvent.click(toolsToggle);
     expect(store.getState().ui.dock).toBe("files");
-    fireEvent.click(screen.getByRole("button", { name: /^Sources$/ }));
-    expect(store.getState().ui.dock).toBe("sources");
+    expect(screen.getByRole("button", { name: "Close tools" }).getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "Close tools" }));
+    expect(store.getState().ui.dock).toBeNull();
 
     // Account, theme and language are the rail's job: one home per control.
     expect(screen.queryByRole("button", { name: /User Account/ })).toBeNull();
