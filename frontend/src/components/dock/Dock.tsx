@@ -40,7 +40,7 @@ export default function Dock({ messages }: { messages: Message[] }) {
       aria-label={t.dock.tools}
       className="relative z-10 flex h-full flex-col border-l border-line bg-panel lg:w-80 lg:shrink-0 max-lg:fixed max-lg:inset-y-0 max-lg:right-0 max-lg:z-40 max-lg:w-80 max-lg:shadow-2xl"
     >
-      <div className="flex h-12 shrink-0 items-center gap-1 border-b border-line px-2">
+      <div className="flex h-14 shrink-0 items-center gap-1.5 border-b border-line px-3">
         {TABS.map((tab) => {
           const Icon = tab.icon;
           const active = dock === tab.id;
@@ -53,22 +53,31 @@ export default function Dock({ messages }: { messages: Message[] }) {
               onClick={() => dispatch(toggleDock(tab.id))}
               aria-pressed={active}
               className={cn(
-                "flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] transition-colors cursor-pointer",
+                "flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-[13px] transition-[background-color,border-color,color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 cursor-pointer",
                 active
-                  ? "bg-raised font-medium text-stone-900 dark:text-stone-100"
-                  : "text-stone-600 hover:bg-raised dark:text-stone-400",
+                  ? "border-line-strong bg-surface font-medium text-stone-900 shadow-sm dark:bg-raised dark:text-stone-100"
+                  : "border-transparent text-stone-600 hover:bg-raised dark:text-stone-400",
               )}
             >
               <Icon className="h-3.5 w-3.5" />
               <span>{label}</span>
-              {count > 0 && <span className="text-[11px] tabular-nums text-stone-500">{count}</span>}
+              {count > 0 && (
+                <span
+                  className={cn(
+                    "min-w-5 rounded-full px-1.5 py-0.5 text-center text-[11px] tabular-nums",
+                    active ? "bg-raised text-stone-600 dark:bg-panel dark:text-stone-300" : "bg-surface text-stone-500 dark:bg-panel",
+                  )}
+                >
+                  {count}
+                </span>
+              )}
             </button>
           );
         })}
         <button
           type="button"
           onClick={() => dispatch(closeDock())}
-          className="ml-auto flex h-7 w-7 items-center justify-center rounded-lg text-stone-500 transition-colors hover:bg-raised hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100 cursor-pointer"
+          className="ml-auto flex h-8 w-8 items-center justify-center rounded-lg text-stone-500 transition-colors hover:bg-raised hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 dark:text-stone-400 dark:hover:text-stone-100 cursor-pointer"
           aria-label={t.dock.close}
           title={t.dock.close}
         >
