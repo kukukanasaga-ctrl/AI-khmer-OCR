@@ -140,7 +140,8 @@ class Settings(BaseSettings):
     # Where Files transcription runs: "gemini" (Google's API with GEMINI_API_KEY, TRANSCRIPTION_MODEL)
     # or "coarena" (COARENA_API_KEY; PDF pages are sent as images, since Coarena only reads images)
     # or "nvidia" (NVIDIA_API_KEY; PDF pages are sent as images, since NVIDIA NIM only reads images).
-    transcription_provider: str = "gemini"
+    # Default to nvidia when available, since the Gemini free tier has a daily quota.
+    transcription_provider: str = "nvidia"
     # Coarena model that transcribes pages. Empty = COARENA_MODEL, which is also the one pages are
     # retried on when this model fails.
     coarena_transcription_model: str = ""
