@@ -71,6 +71,10 @@ class Settings(BaseSettings):
     # --- RAG / Embeddings ---
     rag_dir: str = "./data/rag"
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    # Pre-load the embedding model at startup. False on 512 MB hosts (Render
+    # free): PyTorch plus the model go over the memory limit. The model still
+    # loads on first use when this is false.
+    embedding_warmup_enabled: bool = True
     rag_chunk_size: int = 800  # chars per chunk
     rag_chunk_overlap: int = 120
     rag_top_k: int = 5

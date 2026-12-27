@@ -64,6 +64,9 @@ async def _warm_up_embeddings() -> None:
     from fastapi.concurrency import run_in_threadpool
     from services.embeddings import warm_up
 
+    if not settings.embedding_warmup_enabled:
+        logger.info("RAG embedding warmup disabled (EMBEDDING_WARMUP_ENABLED=false)")
+        return
     try:
         await run_in_threadpool(warm_up)
         logger.info("Database & RAG Embedding model ready.")

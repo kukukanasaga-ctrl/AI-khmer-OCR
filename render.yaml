@@ -33,3 +33,7 @@ services:
         value: "false"
       - key: DEBUG
         value: "false"
+      # The free 512 MB instance cannot load the PyTorch embedding model at
+      # startup (it gets out of memory). RAG embeddings load on first use.
+      - key: EMBEDDING_WARMUP_ENABLED
+        value: "false"
