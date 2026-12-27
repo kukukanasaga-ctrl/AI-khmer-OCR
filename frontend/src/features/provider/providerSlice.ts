@@ -137,41 +137,22 @@ const providerSlice = createSlice({
       .addCase(fetchModels.fulfilled, (state, action) => {
         state.isLoadingModels = false;
         if (action.payload && action.payload.length > 0) {
-          state.models = action.payload;
-          // Keep the current selection only if it is present and configured;
-          // otherwise fall back to the backend's recommended online model.
-          const match = action.payload.find((m) => m.id === state.selectedModelId && m.status !== "unconfigured");
-          if (match) {
-            state.current = match.provider;
-            state.currentModel = match.model;
+          const geminiModels = action.payload.filter((model) => model.provider === "gemini");
+          if (geminiModels.length > 0) {
+            state.models = geminiModels;
+            const selected =
+              geminiModels.find((model) => model.id === state.selectedModelId && model.status !== "unconfigured") ||
+              geminiModels.find((model) => model.recommended && model.status !== "unconfigured") ||
+              geminiModels.find((model) => model.status !== "unconfigured") ||
+              geminiModels[0];
+            state.selectedModelId = selected.id;
+            state.current = selected.provider;
+            state.currentModel = selected.model;
             try {
-              localStorage.setItem(STORAGE_PROVIDER_KEY, match.provider);
-              localStorage.setItem(STORAGE_MODEL_KEY, match.model);
+              localStorage.setItem(STORAGE_MODEL_ID_KEY, selected.id);
+              localStorage.setItem(STORAGE_PROVIDER_KEY, selected.provider);
+              localStorage.setItem(STORAGE_MODEL_KEY, selected.model);
             } catch { /* noop */ }
-          } else {
-            // Preserve the user's explicit selection (from localStorage) instead of
-            // overriding it with the backend's recommended model. Only fall back
-            // when there is no stored selection.
-            let hasStored = false;
-            try {
-              hasStored = !!localStorage.getItem(STORAGE_MODEL_ID_KEY);
-            } catch { /* noop */ }
-            if (!hasStored) {
-              const preferred =
-                action.payload.find((m) => m.recommended && m.status !== "unconfigured") ||
-                action.payload.find((m) => m.status !== "unconfigured") ||
-                action.payload[0];
-              if (preferred) {
-                state.selectedModelId = preferred.id;
-                state.current = preferred.provider;
-                state.currentModel = preferred.model;
-                try {
-                  localStorage.setItem(STORAGE_MODEL_ID_KEY, preferred.id);
-                  localStorage.setItem(STORAGE_PROVIDER_KEY, preferred.provider);
-                  localStorage.setItem(STORAGE_MODEL_KEY, preferred.model);
-                } catch { /* noop */ }
-              }
-            }
           }
         }
       })

@@ -1,55 +1,16 @@
-import { useState, useRef, useEffect, useLayoutEffect, useId, memo, type KeyboardEvent } from "react";
+import { useState, useRef, useEffect, useLayoutEffect, useId, useMemo, memo, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { ChevronDown, Check, Sparkles } from "lucide-react";
 import { selectModel } from "../features/provider/providerSlice";
 import { cn } from "../lib/utils";
 import type { RootState } from "../store";
-import type { ModelInfo } from "../features/provider/providerSlice";
-
-const MODELS: ModelInfo[] = [
-  {
-    id: "sastra-auto",
-    provider: "sastra",
-    model: "sastra-auto",
-    name: "Sastra Auto",
-    type: "cloud",
-    category: "Sastra",
-    description: "Automatically picks the best model for your request.",
-    recommended: true,
-  },
-  {
-    id: "gpt-5.6",
-    provider: "openai",
-    model: "gpt-5.6",
-    name: "GPT-5.6",
-    type: "cloud",
-    category: "OpenAI",
-    description: "Strong reasoning and coding with broad knowledge.",
-  },
-  {
-    id: "claude-sonnet-5",
-    provider: "anthropic",
-    model: "claude-sonnet-5",
-    name: "Claude Sonnet 5",
-    type: "cloud",
-    category: "Anthropic",
-    description: "Fast, capable, and great for long conversations.",
-  },
-  {
-    id: "gemini-3.1-pro",
-    provider: "google",
-    model: "gemini-3.1-pro",
-    name: "Gemini 3.1 Pro",
-    type: "cloud",
-    category: "Google",
-    description: "Multimodal with strong Khmer language support.",
-  },
-];
+import { GEMINI_MODEL, type ModelInfo } from "../features/provider/providerSlice";
 
 export default memo(function ModelSelector() {
   const dispatch = useDispatch();
-  const selectedModelId = useSelector((s: RootState) => s.provider.selectedModelId);
+  const { selectedModelId, models: configuredModels } = useSelector((s: RootState) => s.provider);
+  const models = useMemo(() => configuredModels.filter((model) => model.provider === "gemini"), [configuredModels]);
   const [open, setOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(
     () => typeof window !== "undefined" && window.innerWidth < 640,
@@ -62,7 +23,7 @@ export default memo(function ModelSelector() {
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const menuId = useId();
 
-  const activeModel = MODELS.find((m) => m.id === selectedModelId) || MODELS[0];
+  const activeModel = models.find((model) => model.id === selectedModelId) || models[0] || GEMINI_MODEL;
 
   useEffect(() => {
     const updateViewport = () => setIsMobile(window.innerWidth < 640);
@@ -89,7 +50,7 @@ export default memo(function ModelSelector() {
 
   useLayoutEffect(() => {
     if (!open) return;
-    const selected = Math.max(0, MODELS.findIndex((m) => m.id === selectedModelId));
+    const selected = Math.max(0, models.findIndex((m) => m.id === selectedModelId));
     itemRefs.current[selected]?.focus();
 
     if (isMobile) return;
@@ -110,7 +71,7 @@ export default memo(function ModelSelector() {
       window.removeEventListener("resize", updatePosition);
       window.removeEventListener("scroll", updatePosition, true);
     };
-  }, [open, selectedModelId, isMobile]);
+  }, [open, selectedModelId, isMobile, models]);
 
   const close = (refocus: boolean) => {
     setOpen(false);
@@ -165,7 +126,7 @@ export default memo(function ModelSelector() {
       </div>
 
       <div className="space-y-1">
-        {MODELS.map((model, i) => {
+        {models.map((model, i) => {
           const isSelected = model.id === selectedModelId;
           return (
             <button
@@ -213,13 +174,6 @@ export default memo(function ModelSelector() {
             </button>
           );
         })}
-      </div>
-
-      {/* Footer note */}
-      <div className="mt-2 border-t border-line px-3 py-2">
-        <p className="text-xs text-stone-500 dark:text-stone-400">
-          Some models may be temporarily unavailable.
-        </p>
       </div>
     </div>
   );
