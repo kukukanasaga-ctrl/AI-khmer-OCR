@@ -1,0 +1,44 @@
+# Normalise line endings at the repository boundary, so the working tree can never
+# drift into a mix of CRLF and LF.
+#
+# Why this matters here: backend/services/agent/workspace.py reads and writes
+# files with Python's universal-newline handling, which corrupts CRLF on Windows
+# (a patch revert yields \r\r\n). Keeping the repository LF-only removes one
+# whole class of that bug. See tests/test_agent.py::test_apply_then_revert_round_trips.
+
+* text=auto eol=lf
+
+# Explicit for the languages we ship, in case a file is mis-detected as binary.
+*.py   text eol=lf
+*.ts   text eol=lf
+*.tsx  text eol=lf
+*.js   text eol=lf
+*.json text eol=lf
+*.css  text eol=lf
+*.html text eol=lf
+*.md   text eol=lf
+*.yml  text eol=lf
+*.yaml text eol=lf
+*.conf text eol=lf
+*.ini  text eol=lf
+*.sh   text eol=lf
+
+# Windows batch files must keep CRLF or they will not execute.
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+
+# Never touch binary assets — a text conversion would corrupt them.
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.webp  binary
+*.gif   binary
+*.ico   binary
+*.ttf   binary
+*.otf   binary
+*.woff  binary
+*.woff2 binary
+*.pdf   binary
+*.docx  binary
+*.xlsx  binary
+*.zip   binary
