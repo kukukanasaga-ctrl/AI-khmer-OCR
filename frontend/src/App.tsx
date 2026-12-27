@@ -625,7 +625,7 @@ export default function App() {
             <div className="relative flex min-h-0 flex-1 flex-col">
               <div ref={scrollRef} className="relative min-h-0 flex-1 overflow-y-auto scrollbar-thin px-3 pb-4 sm:px-6">
                 {messages.length === 0 ? (
-                  <WelcomeScreen onPick={(q) => handleSend(q)} composer={composer} />
+                  <WelcomeScreen composer={composer} />
                 ) : (
                   <ChatContainer
                     messages={messages}

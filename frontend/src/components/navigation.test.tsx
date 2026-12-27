@@ -24,20 +24,15 @@ beforeEach(() => localStorage.clear());
 afterEach(cleanup);
 
 describe("WelcomeScreen", () => {
-  it("offers each topic as a real button that sends its prompt", () => {
+  it("does not show suggested prompt rows", () => {
     const store = setup();
-    const onPick = vi.fn();
     render(
       <Provider store={store}>
-        <WelcomeScreen onPick={onPick} />
+        <WelcomeScreen />
       </Provider>,
     );
-    const chatRow = screen.getByRole("button", { name: /Ask Sastra/ });
-    fireEvent.click(chatRow);
-    expect(onPick).toHaveBeenCalledTimes(1);
-    expect(onPick.mock.calls[0][0]).toEqual(expect.any(String));
-    // Four suggestion rows, no illustrated cards: the empty state is for typing.
-    expect(screen.getAllByRole("button")).toHaveLength(4);
+    expect(screen.queryByRole("list")).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
     expect(screen.getByText(/, Dara/)).toBeTruthy();
   });
 
@@ -45,7 +40,7 @@ describe("WelcomeScreen", () => {
     const store = setup();
     const { container } = render(
       <Provider store={store}>
-        <WelcomeScreen onPick={noop} />
+        <WelcomeScreen />
       </Provider>,
     );
     const imgs = [...container.querySelectorAll("img")];
@@ -57,7 +52,7 @@ describe("WelcomeScreen", () => {
     const store = setup();
     render(
       <Provider store={store}>
-        <WelcomeScreen onPick={noop} composer={<div data-testid="composer" />} />
+        <WelcomeScreen composer={<div data-testid="composer" />} />
       </Provider>,
     );
     expect(screen.getByTestId("composer")).toBeTruthy();
