@@ -43,6 +43,18 @@ export const GEMINI_MODEL: ModelInfo = {
 export const DEFAULT_MODELS: ModelInfo[] = [GEMINI_MODEL];
 
 function loadInitialSelection(): { provider: string; model: string; modelId: string } {
+  try {
+    const storedProvider = localStorage.getItem(STORAGE_PROVIDER_KEY);
+    const storedModel = localStorage.getItem(STORAGE_MODEL_KEY);
+    const storedModelId = localStorage.getItem(STORAGE_MODEL_ID_KEY);
+    if (storedProvider && storedModelId) {
+      return {
+        provider: storedProvider,
+        model: storedModel || storedModelId,
+        modelId: storedModelId,
+      };
+    }
+  } catch { /* noop */ }
   return { provider: GEMINI_MODEL.provider, model: GEMINI_MODEL.model, modelId: GEMINI_MODEL.id };
 }
 
