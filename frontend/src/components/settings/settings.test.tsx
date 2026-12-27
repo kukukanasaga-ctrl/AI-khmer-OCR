@@ -98,6 +98,17 @@ describe("ChatInput", () => {
     expect(box.style.minHeight).toBe("32px");
     expect(box.style.overflowY).toBe("hidden");
   });
+
+  it("does not show the conversation mode picker", () => {
+    render(
+      <Provider store={setup()}>
+        <ChatInput onSend={noop} onStop={noop} disabled={false} isStreaming={false} />
+      </Provider>,
+    );
+
+    expect(screen.queryByRole("button", { name: /Conversation mode/ })).toBeNull();
+    expect(screen.queryByRole("menu", { name: "Conversation mode" })).toBeNull();
+  });
 });
 
 describe("Appearance background and wallpaper", () => {

@@ -3,7 +3,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-hot-toast";
 import { Send, Square, X, Mic, MicOff, Paperclip, FileText, Newspaper, GraduationCap, AtSign } from "lucide-react";
 import { cn } from "../lib/utils";
-import ModeDropdown from "../features/modes/ModeDropdown";
 import ModelSelector from "./ModelSelector";
 import { useTranslation } from "../i18n/useTranslation";
 import {
@@ -415,7 +414,6 @@ export default function ChatInput({
                 if you can see they exist. "@" and "/" still work exactly as before. */}
             <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
               <ModelSelector />
-              <ModeDropdown />
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
