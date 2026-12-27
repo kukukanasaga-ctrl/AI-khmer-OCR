@@ -35,6 +35,9 @@ def _normalize_db_url(raw_url: str):
         parsed = urllib.parse.urlparse(raw_url)
         if "asyncpg" in parsed.scheme:
             query_params = urllib.parse.parse_qs(parsed.query)
+            # libpq-only option: Neon puts it in every connection string, but
+            # asyncpg rejects it as an unknown keyword argument.
+            query_params.pop("channel_binding", None)
             if "sslmode" in query_params:
                 sslmode = query_params.pop("sslmode")[0]
                 if sslmode in ("require", "verify-ca", "verify-full"):

@@ -136,6 +136,10 @@ class Settings(BaseSettings):
     # e.g. "km,en"), so opening a story is instant. Others are written when a reader asks.
     # Empty = none ahead of time.
     news_prepare_languages: str = "km"
+    # Run the hourly news collector inside the API process. Hosts with one free
+    # service (such as Render) cannot run the separate worker, so turn this on
+    # there. The dedicated worker (python -m news_collector) stays the default.
+    news_collector_enabled: bool = False
 
     @property
     def origins_list(self) -> list[str]:

@@ -53,13 +53,17 @@ def client_ip(request: Request) -> str:
 
     Behind the frontend/admin nginx proxy every request arrives from a private
     Docker address, which would make all users share one rate-limit bucket. Only
-    in that case trust the X-Real-IP header nginx sets; a direct public client
-    can't spoof its key this way.
+    in that case trust the proxy headers: Cloudflare in front of Render
+    overwrites CF-Connecting-IP, and nginx in Docker Compose sets X-Real-IP. A
+    direct public client can't spoof its key this way.
     """
     peer = get_remote_address(request)
     try:
         if ipaddress.ip_address(peer).is_private:
-            forwarded = request.headers.get("x-real-ip", "").strip()
+            forwarded = (
+                request.headers.get("cf-connecting-ip", "").strip()
+                or request.headers.get("x-real-ip", "").strip()
+            )
             if forwarded:
                 return forwarded
     except ValueError:

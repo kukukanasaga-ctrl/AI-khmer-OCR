@@ -32,10 +32,23 @@ RUN uv export --frozen --no-dev --no-hashes --no-emit-project -o /tmp/requiremen
 ARG APP_UID=1000
 RUN useradd --create-home --uid ${APP_UID} app && chown app:app /app
 COPY --chown=app:app . .
-USER app
 
+# Keep the tracked seed files outside /app/data: a mounted data volume (Docker
+# volume, host disk) hides the image's /app/data. The entrypoint copies them in
+# only when they are missing.
+RUN mkdir -p /app/seed-data \
+ && cp -r /app/data/cambodia_encyclopedia.json /app/data/kh_tech_directory.json /app/data/fonts /app/data/katex /app/seed-data/ \
+ && chown -R app:app /app/seed-data
+
+COPY --chown=app:app docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
+# The entrypoint starts as root only to make /app/data writable, then drops to
+# the app user before running the command.
 EXPOSE 8001
 HEALTHCHECK --interval=15s --timeout=5s --start-period=180s --retries=5 \
-  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=4)"
+  CMD python -c "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ.get('PORT', '8001') + '/health', timeout=4)"
 
-CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8001"]
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
+# PORT is set by hosts such as Railway; 8001 is the default for Docker Compose.
+CMD ["sh", "-c", "exec uvicorn app:app --host 0.0.0.0 --port ${PORT:-8001}"]

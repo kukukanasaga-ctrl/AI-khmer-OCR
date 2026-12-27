@@ -1,0 +1,35 @@
+# Render Blueprint for the Sastra backend (free plan).
+# Frontend stays on Vercel; the database is Neon (free, permanent).
+# See deploy.md for the full steps.
+services:
+  - type: web
+    name: sastra-backend
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: DEFAULT_PROVIDER
+        value: gemini
+      # Set this after the Vercel deploy gives you the frontend URL.
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: GENERATED_IMAGES_DIR
+        value: /app/data/generated_images
+      # One free service only: run the news collector inside the API process.
+      - key: NEWS_COLLECTOR_ENABLED
+        value: "true"
+      - key: AGENT_ENABLED
+        value: "false"
+      - key: DEBUG
+        value: "false"

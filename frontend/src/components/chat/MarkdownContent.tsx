@@ -5,6 +5,7 @@ import remarkBreaks from "remark-breaks";
 import remarkSafeHtml from "./remarkSafeHtml";
 import { ExternalLink } from "lucide-react";
 import { cn } from "../../lib/utils";
+import { API_BASE } from "../../config/api";
 import { CodeBlock } from "./CodeBlock";
 import { contentNeedsMath, useMathPlugins } from "./useMathPlugins";
 
@@ -56,10 +57,25 @@ function MarkdownImage({ src, alt }: { src: string; alt?: string }) {
   );
 }
 
-function chatUrlTransform(url: string): string {
-  if (/^https?:/i.test(url) || /^data:image\/(?:png|jpeg|webp|gif);base64,/i.test(url)) {
-    return url;
+/**
+ * Backend URLs (generated images, file downloads) are root-relative paths like
+ * /generated/photo.png. When the frontend is hosted separately from the backend
+ * (Vercel + Railway), point them at the API host.
+ */
+export function resolveBackendUrl(url: string): string {
+  if (API_BASE && url.startsWith("/") && !url.startsWith("//")) {
+    return `${API_BASE}${url}`;
   }
+  return url;
+}
+
+function chatUrlTransform(url: string): string {
+  const resolved = resolveBackendUrl(url);
+  if (/^https?:/i.test(resolved) || /^data:image\/(?:png|jpeg|webp|gif);base64,/i.test(resolved)) {
+    return resolved;
+  }
+  // Same-origin path (e.g. /generated/photo.png) when nginx serves both apps.
+  if (/^\/(?!\/)/.test(resolved)) return resolved;
   return "";
 }
 
