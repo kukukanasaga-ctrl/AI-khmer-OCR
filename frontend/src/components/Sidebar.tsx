@@ -44,7 +44,7 @@ interface SidebarProps {
 }
 
 const NAV_ITEM =
-  "group/nav relative flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-stone-700 transition-colors hover:bg-raised hover:text-stone-950 dark:text-stone-300 dark:hover:text-stone-100 cursor-pointer text-left";
+  "group/nav relative flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium text-stone-700 transition-colors hover:bg-raised hover:text-stone-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 dark:text-stone-300 dark:hover:text-stone-100 cursor-pointer text-left";
 
 const NAV_ITEM_ACTIVE = "bg-raised text-amber-800 dark:text-gold before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2 before:h-5 before:w-0.5 before:rounded-full before:bg-amber-700 dark:before:bg-gold";
 
@@ -160,15 +160,15 @@ export default memo(function Sidebar({
           "transition-[width,transform,opacity] duration-300 ease-in-out motion-reduce:transition-none",
           collapsed
             ? "md:w-0 md:opacity-0 md:pointer-events-none md:border-r-0"
-            : "md:w-64 md:opacity-100 md:pointer-events-auto md:border-r md:border-line",
-          "w-64 max-w-[85vw]",
+            : "md:w-[17rem] md:opacity-100 md:pointer-events-auto md:border-r md:border-line",
+          "w-[17rem] max-w-[85vw]",
           open
             ? "translate-x-0 opacity-100 pointer-events-auto border-r border-line"
             : "-translate-x-full md:translate-x-0 opacity-0 md:opacity-100 pointer-events-none md:pointer-events-auto border-r-0 md:border-r md:border-line",
         )}
         aria-label="Sidebar"
       >
-        <div className="flex h-full w-64 min-w-[16rem] max-w-[85vw] flex-col p-3 shrink-0 overflow-hidden">
+        <div className="flex h-full w-[17rem] min-w-[17rem] max-w-[85vw] flex-col p-3 shrink-0 overflow-hidden">
           {/* ── Brand: lives here and nowhere else ── */}
           <div className="flex shrink-0 items-center justify-between pb-3">
             <div className="flex min-w-0 items-center gap-2.5">
@@ -271,33 +271,18 @@ export default memo(function Sidebar({
           </nav>
 
           {/* ── Pinned ── */}
-          <section className="mt-1.5 mb-1.5 flex min-h-0 flex-1 flex-col border-t border-line pt-2" aria-labelledby="pinned-heading">
+          <section className="mt-3 shrink-0 border-t border-line pt-2" aria-labelledby="pinned-heading">
             <div className="mb-1 flex shrink-0 items-center justify-between px-2.5">
               <h2 id="pinned-heading" className="font-heading text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
                 PINNED
               </h2>
             </div>
 
-            <div className="mb-1 flex items-center gap-1.5 rounded-xl border border-dashed border-line px-3 py-2 text-center">
+            <div className="mx-1 flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-left">
               <span className="h-4 w-4 text-amber-700 dark:text-gold" aria-hidden="true">
                 <Pin className="h-3.5 w-3.5" />
               </span>
-              <span className="text-[11px] text-stone-500 dark:text-stone-400">No pinned items</span>
-            </div>
-          </section>
-
-          {/* ── TODAY ── */}
-          <section className="mt-1.5 flex min-h-0 flex-1 flex-col border-t border-line pt-2" aria-labelledby="today-heading">
-            <div className="mb-1 flex shrink-0 items-center justify-between px-2.5">
-              <h2 id="today-heading" className="font-heading text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
-                TODAY
-              </h2>
-            </div>
-
-            <div className="flex flex-col gap-1.5 text-sm font-khmer text-stone-600 dark:text-stone-400 px-2.5">
-              <span>• hi</span>
-              <span>• hi</span>
-              <span>• Summarise the AI policy brief</span>
+              <span className="text-[12px] text-stone-500 dark:text-stone-400">No pinned items</span>
             </div>
           </section>
 
@@ -461,27 +446,7 @@ export default memo(function Sidebar({
             )}
           </section>
 
-          {/* ── Footer: Settings + theme toggle ── */}
-          <div className="mt-2 flex shrink-0 items-center justify-between border-t border-line pt-2">
-            <button
-              type="button"
-              onClick={() => openSettings("general")}
-              className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] text-stone-700 transition-colors hover:bg-raised dark:text-stone-300 cursor-pointer"
-            >
-              <Settings className="h-4 w-4 text-stone-500 dark:text-stone-400" />
-              <span>Settings</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => dispatch(toggleTheme())}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-stone-600 transition-colors hover:bg-raised dark:text-stone-300 cursor-pointer"
-              aria-label="Toggle theme"
-            >
-              <Moon className="h-4 w-4" />
-            </button>
-          </div>
-
-          {/* ── Account cluster: account, theme, language and settings live here and only here ── */}
+          {/* ── Account cluster: account, theme, language and settings ── */}
           <div ref={accountRef} className="relative mt-2 shrink-0 border-t border-line pt-2">
             {accountOpen && (
               <div className="absolute bottom-full left-0 right-0 z-50 mb-2 max-h-[calc(100dvh-5.5rem)] overflow-y-auto scrollbar-thin rounded-xl border border-line-strong bg-surface p-1.5 shadow-[0_18px_48px_rgba(0,0,0,0.24)]">
