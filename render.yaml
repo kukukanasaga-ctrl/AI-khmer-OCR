@@ -19,6 +19,9 @@ services:
         generateValue: true
       - key: GEMINI_API_KEY
         sync: false
+      # Google OAuth Web client ID. Must match VITE_GOOGLE_CLIENT_ID on Vercel.
+      - key: GOOGLE_CLIENT_ID
+        sync: false
       - key: DEFAULT_PROVIDER
         value: gemini
       # Set this after the Vercel deploy gives you the frontend URL.

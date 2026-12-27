@@ -110,6 +110,9 @@ class Settings(BaseSettings):
 
     # --- JWT Auth ---
     jwt_secret: str = ""
+    # Google OAuth Web client ID (from Google Cloud Console). The frontend uses
+    # the same value as VITE_GOOGLE_CLIENT_ID. Empty = Google sign-in is off.
+    google_client_id: str = ""
 
     # --- Generated images ---
     # Where generated images are written; served by the backend at /generated.

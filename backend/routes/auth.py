@@ -1,9 +1,13 @@
 """Authentication routes for Sastra AI."""
 import logging
+import secrets
+import time
 from typing import Optional
+import httpx
 from fastapi import APIRouter, HTTPException, Depends, Header
 from pydantic import BaseModel, Field
 
+from config import settings
 from services.auth_service import (
     user_repo,
     hash_password,
@@ -25,6 +29,10 @@ class RegisterRequest(BaseModel):
 class LoginRequest(BaseModel):
     email: str
     password: str
+
+
+class GoogleLoginRequest(BaseModel):
+    credential: str = Field(..., min_length=10)
 
 
 class UpdateProfileRequest(BaseModel):
@@ -137,6 +145,97 @@ async def login(req: LoginRequest):
             status_code=403,
             detail="Your account has been locked by an administrator. Please contact support.",
         )
+
+    token = create_access_token({
+        "sub": user["id"],
+        "email": user["email"],
+        "name": user["name"],
+        "role": user["role"],
+    })
+
+    return AuthResponse(
+        access_token=token,
+        user=UserResponse(
+            id=user["id"],
+            email=user["email"],
+            name=user["name"],
+            role=user["role"],
+            avatar=user.get("avatar"),
+            created_at=user["created_at"],
+        ),
+    )
+
+
+GOOGLE_TOKENINFO_URL = "https://oauth2.googleapis.com/tokeninfo"
+GOOGLE_ISSUERS = ("accounts.google.com", "https://accounts.google.com")
+
+
+async def _verify_google_credential(credential: str) -> dict:
+    """Check a Google ID token with Google, then check it was issued for this app."""
+    client_id = (settings.google_client_id or "").strip()
+    if not client_id:
+        raise HTTPException(status_code=503, detail="Google sign-in is not configured on the server.")
+
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            resp = await client.get(GOOGLE_TOKENINFO_URL, params={"id_token": credential})
+    except httpx.HTTPError:
+        logger.warning("Google token verification request failed", exc_info=True)
+        raise HTTPException(status_code=503, detail="Google sign-in is not reachable. Please try again.")
+
+    if resp.status_code != 200:
+        raise HTTPException(status_code=401, detail="Google sign-in failed. Please try again.")
+
+    try:
+        info = resp.json()
+    except ValueError:
+        raise HTTPException(status_code=401, detail="Google sign-in failed. Please try again.")
+
+    if info.get("aud") != client_id:
+        raise HTTPException(status_code=401, detail="Google sign-in failed. Please try again.")
+    if info.get("iss") not in GOOGLE_ISSUERS:
+        raise HTTPException(status_code=401, detail="Google sign-in failed. Please try again.")
+    if str(info.get("email_verified", "")).lower() not in ("true", "1"):
+        raise HTTPException(status_code=401, detail="Your Google email is not verified.")
+    if not info.get("email"):
+        raise HTTPException(status_code=401, detail="Google did not share an email address.")
+    return info
+
+
+@router.post("/google", response_model=AuthResponse)
+async def google_login(req: GoogleLoginRequest):
+    """Sign in or sign up with a Google account (Google Identity Services ID token)."""
+    info = await _verify_google_credential(req.credential)
+    email = str(info["email"]).strip().lower()
+
+    user = await user_repo.find_by_email(email)
+    if not user:
+        name = str(info.get("name") or email.split("@")[0]).strip()
+        if len(name) < 2:
+            name = f"{name} User".strip()
+        try:
+            user = await user_repo.create_user(
+                email=email,
+                name=name[:60],
+                # Google accounts have no local password; keep a random one.
+                password=secrets.token_urlsafe(32),
+            )
+        except ValueError:
+            user = await user_repo.find_by_email(email)
+            if not user:
+                raise HTTPException(status_code=400, detail="Could not create the account.")
+
+    if user.get("status") == "locked":
+        raise HTTPException(
+            status_code=403,
+            detail="Your account has been locked by an administrator. Please contact support.",
+        )
+
+    picture = info.get("picture")
+    if picture and str(picture) != (user.get("avatar") or ""):
+        updated = await user_repo.update_user(user["id"], {"avatar": str(picture)[:1500000]})
+        if updated:
+            user = updated
 
     token = create_access_token({
         "sub": user["id"],

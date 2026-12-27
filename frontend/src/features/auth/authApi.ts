@@ -54,6 +54,14 @@ export const authApi = createApi({
       }),
       invalidatesTags: ["User"],
     }),
+    googleLogin: builder.mutation<AuthResponse, { credential: string }>({
+      query: (body) => ({
+        url: "/google",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["User"],
+    }),
     guestLogin: builder.mutation<AuthResponse, void>({
       query: () => ({
         url: "/guest",
@@ -79,6 +87,7 @@ export const authApi = createApi({
 export const {
   useRegisterMutation,
   useLoginMutation,
+  useGoogleLoginMutation,
   useGuestLoginMutation,
   useGetMeQuery,
   useUpdateProfileMutation,

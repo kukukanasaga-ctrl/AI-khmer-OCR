@@ -142,6 +142,24 @@ Important:
 4. Open the News panel. Headlines appear after the collector runs at startup.
 5. Upload a file or document, then check the Render logs for errors.
 
+## Part 6: Google sign-in (optional)
+
+1. Open [Google Cloud Console → Credentials](https://console.cloud.google.com/apis/credentials).
+   Create (or pick) a project, then **Create credentials** → **OAuth client ID** → **Web application**.
+2. Under **Authorized JavaScript origins**, add your site origin with no path:
+   `https://sastra-five.vercel.app` (and `http://localhost:5173` for local dev).
+   No redirect URI is needed.
+3. Copy the **Client ID** (ends in `.apps.googleusercontent.com`).
+4. Set the same value in two places:
+   - Render → `sastra-backend` → **Environment** → `GOOGLE_CLIENT_ID`
+   - Vercel → `sastra` → **Settings** → **Environment Variables** → `VITE_GOOGLE_CLIENT_ID` (Production and Preview)
+5. Redeploy the backend and the frontend (the frontend value is baked in at build time).
+6. Open the site, click **Continue with Google**, and choose a Google account.
+   First use creates the account; later uses sign in to the same account.
+
+The backend checks every Google token with Google and rejects tokens issued for
+other apps. Keep the client ID out of screenshots but it is not a secret.
+
 ## Troubleshooting
 
 | Problem | Fix |
