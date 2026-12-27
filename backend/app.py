@@ -20,6 +20,7 @@ from routes import (
     health,
     learning,
     news,
+    ocr,
     tools,
     tts,
     workspace,
@@ -153,6 +154,7 @@ app.include_router(health.router)
 app.include_router(auth.router)
 app.include_router(admin.router)
 app.include_router(chat.router)
+app.include_router(ocr.router)
 app.include_router(tts.router)
 app.include_router(documents.router)
 app.include_router(tools.router)

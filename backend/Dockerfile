@@ -14,7 +14,7 @@ WORKDIR /app
 # needs a real text shaper, and the ReportLab fallback can't stack Khmer letters.
 # The printed pages load their own Khmer fonts; DejaVu covers anything else offline.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends chromium fonts-dejavu-core \
+ && apt-get install -y --no-install-recommends chromium fonts-dejavu-core tesseract-ocr tesseract-ocr-khm \
  && rm -rf /var/lib/apt/lists/*
 
 # Install exactly the versions pinned in uv.lock. PyTorch comes from the
