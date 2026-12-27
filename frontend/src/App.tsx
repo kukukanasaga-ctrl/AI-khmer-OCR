@@ -599,6 +599,7 @@ export default function App() {
               onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
               sidebarCollapsed={sidebarCollapsed}
               title={conversationTitle}
+              hideModelPicker={isEmptyChat}
             />
           )}
 

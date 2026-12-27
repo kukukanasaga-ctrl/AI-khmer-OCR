@@ -13,6 +13,8 @@ interface TopbarProps {
   sidebarCollapsed: boolean;
   /** The conversation's title; the header answers "where am I", not "what app is this". */
   title?: string;
+  /** Hide the model picker (e.g. on the empty/landing chat). */
+  hideModelPicker?: boolean;
 }
 
 const DOCK_BUTTONS: { id: DockTab; icon: typeof FileText }[] = [
@@ -31,6 +33,7 @@ export default memo(function Topbar({
   onToggleCollapse,
   sidebarCollapsed,
   title,
+  hideModelPicker,
 }: TopbarProps) {
   const { t } = useTranslation();
   const dispatch = useDispatch();
@@ -62,7 +65,7 @@ export default memo(function Topbar({
       </div>
 
       <div className="flex shrink-0 items-center gap-1.5">
-        <ModelPicker />
+        {!hideModelPicker && <ModelPicker />}
         <div className="hidden items-center gap-1 sm:flex">
           {DOCK_BUTTONS.map((b) => {
             const Icon = b.icon;
