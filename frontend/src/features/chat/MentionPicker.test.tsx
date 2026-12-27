@@ -13,6 +13,7 @@ vi.mock("../../config/api", () => ({
 import { makeStore } from "../../store";
 import { setResponseLanguage } from "./chatSlice";
 import { setAuthCredentials } from "../auth/authSlice";
+import { fetchModels, GEMINI_MODEL } from "../provider/providerSlice";
 import ChatInput from "../../components/ChatInput";
 
 const json = (data: unknown) => new Response(JSON.stringify(data), { headers: { "Content-Type": "application/json" } });
@@ -80,20 +81,30 @@ describe("the chat box's @ menu", () => {
   it("opens model selection and mention categories from the plus menu", async () => {
     const calls = mockApi();
     const { store, box } = show();
+    store.dispatch(fetchModels.fulfilled([
+      GEMINI_MODEL,
+      { ...GEMINI_MODEL, id: "gemini-pro", model: "gemini-4-pro", name: "Google Gemini 4 Pro" },
+    ], "test-request"));
 
     fireEvent.click(screen.getByRole("button", { name: "Add to your message" }));
     const menu = screen.getByRole("dialog", { name: "Add to your message" });
-    expect(within(menu).getByRole("button", { name: "Model: Google Gemini 4 Hydrogen" })).toBeTruthy();
+    expect(within(menu).getByRole("button", { name: /AI Models/ })).toBeTruthy();
     expect(within(menu).getByRole("button", { name: /Documents/ })).toBeTruthy();
     expect(within(menu).getByRole("button", { name: /News/ })).toBeTruthy();
     expect(within(menu).getByRole("button", { name: /Learning/ })).toBeTruthy();
     expect(calls).toEqual([]);
 
-    fireEvent.click(within(menu).getByRole("button", { name: "Model: Google Gemini 4 Hydrogen" }));
-    const modelMenu = screen.getByRole("menu", { name: "Model selection" });
-    fireEvent.click(within(modelMenu).getByRole("menuitemradio", { name: /Google Gemini 4 Hydrogen/ }));
-    expect(screen.getByRole("dialog", { name: "Add to your message" })).toBeTruthy();
+    fireEvent.click(within(menu).getByRole("button", { name: /AI Models/ }));
+    const modelMenu = screen.getByRole("dialog", { name: "AI Models" });
+    expect([...within(modelMenu).getAllByRole("button")].filter((button) => button.hasAttribute("data-index")).map((button) => button.textContent)).toEqual([
+      "Google Gemini 4 HydrogenMultimodal AI engine with high-precision Khmer natural language processing and live web citations.",
+      "Google Gemini 4 ProMultimodal AI engine with high-precision Khmer natural language processing and live web citations.",
+    ]);
+    fireEvent.click(within(modelMenu).getByRole("button", { name: /Google Gemini 4 Pro/ }));
+    expect(store.getState().provider.currentModel).toBe("gemini-4-pro");
+    expect(screen.queryByRole("dialog", { name: "Add to your message" })).toBeNull();
 
+    fireEvent.click(screen.getByRole("button", { name: "Add to your message" }));
     fireEvent.click(within(screen.getByRole("dialog", { name: "Add to your message" })).getByRole("button", { name: /News/ }));
     const newsMenu = await screen.findByRole("dialog", { name: "News" });
     fireEvent.click(await within(newsMenu).findByRole("button", { name: /Rice exports rise/ }));

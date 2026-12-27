@@ -1,10 +1,12 @@
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, type ComponentType, type KeyboardEvent, type Ref } from "react";
-import { AtSign, BookOpen, CheckCircle2, ChevronLeft, ChevronRight, FileImage, FileText, GraduationCap, Layers, Loader2, Newspaper } from "lucide-react";
+import { useDispatch, useSelector } from "react-redux";
+import { AtSign, BookOpen, Check, CheckCircle2, ChevronLeft, ChevronRight, FileImage, FileText, GraduationCap, Layers, Loader2, Newspaper, Sparkles } from "lucide-react";
 import { useTranslation } from "../../i18n/useTranslation";
 import { cn } from "../../lib/utils";
 import { fmt } from "../../lib/route";
 import type { MessageRef } from "../../types/chat";
-import ModelSelector from "../../components/ModelSelector";
+import { GEMINI_MODEL, selectModel, type ModelInfo } from "../provider/providerSlice";
+import type { RootState } from "../../store";
 import { useListAllFilesQuery, useListFoldersQuery } from "../workspace/workspaceApi";
 import type { WorkspaceFile } from "../workspace/types";
 import { useLatestNewsQuery, type NewsStory } from "../news/newsApi";
@@ -23,11 +25,11 @@ interface MentionPickerProps {
   /** The query should be emptied (after opening or leaving a list). */
   onResetQuery: () => void;
   onClose: () => void;
-  showModelSelector?: boolean;
+  plusMenu?: boolean;
   ref?: Ref<MentionPickerHandle>;
 }
 
-type Level = { kind: "root" } | { kind: "docs" } | { kind: "news" } | { kind: "learn" } | { kind: "major"; id: string; name: string };
+type Level = { kind: "root" } | { kind: "models" } | { kind: "docs" } | { kind: "news" } | { kind: "learn" } | { kind: "major"; id: string; name: string };
 
 interface Row {
   key: string;
@@ -37,6 +39,7 @@ interface Row {
   badge?: string;
   /** A lesson that's already written (it opens at once in Learning). */
   ready?: boolean;
+  selected?: boolean;
   disabled?: boolean;
   /** Opens a list rather than picking. */
   opens?: boolean;
@@ -68,9 +71,17 @@ const grouped = (group: string, rows: Row[]) => rows.map((r, i) => (i === 0 ? { 
  * The chat box's "@" menu: Documents, News and Learning, then the items of each, to attach to the
  * next message. Typing after "@" on the first page searches all three.
  */
-export default function MentionPicker({ query, onPick, onResetQuery, onClose, showModelSelector = false, ref }: MentionPickerProps) {
+export default function MentionPicker({ query, onPick, onResetQuery, onClose, plusMenu = false, ref }: MentionPickerProps) {
   const { t: all, locale } = useTranslation();
+  const dispatch = useDispatch();
   const t = all.input;
+  const { selectedModelId, models: configuredModels } = useSelector((s: RootState) => s.provider);
+  const models = useMemo(
+    () => configuredModels.filter((model) => model.provider === "gemini"),
+    [configuredModels],
+  );
+  const modelOptions = models.length ? models : [GEMINI_MODEL];
+  const activeModel = modelOptions.find((model) => model.id === selectedModelId) || modelOptions[0];
   const language: LessonLanguage = LANGS.includes(locale as LessonLanguage) ? (locale as LessonLanguage) : "en";
   const [level, setLevel] = useState<Level>({ kind: "root" });
   const [active, setActive] = useState(0);
@@ -140,10 +151,30 @@ export default function MentionPicker({ query, onPick, onResetQuery, onClose, sh
   let rows: Row[] = [];
   if (level.kind === "root" && !q) {
     rows = [
+      ...(plusMenu ? [{
+        key: "models",
+        icon: Sparkles,
+        title: all.settings.tabs.models,
+        subtitle: activeModel.name,
+        opens: true,
+        choose: () => enter({ kind: "models" }),
+      }] : []),
       { key: "docs", icon: FileText, title: t.mentionDocuments, subtitle: t.mentionDocumentsHint, opens: true, choose: () => enter({ kind: "docs" }) },
       { key: "news", icon: Newspaper, title: t.mentionNews, subtitle: t.mentionNewsHint, opens: true, choose: () => enter({ kind: "news" }) },
       { key: "learn", icon: GraduationCap, title: t.mentionLearning, subtitle: t.mentionLearningHint, opens: true, choose: () => enter({ kind: "learn" }) },
     ];
+  } else if (level.kind === "models") {
+    rows = modelOptions.map((model: ModelInfo) => ({
+      key: `model:${model.id}`,
+      icon: Sparkles,
+      title: model.name,
+      subtitle: model.description,
+      selected: model.id === selectedModelId,
+      choose: () => {
+        dispatch(selectModel(model));
+        onClose();
+      },
+    }));
   } else if (searching) {
     rows = [
       ...grouped(t.mentionDocuments, docs.filter((f) => has(q, f.name)).slice(0, PER_GROUP).map(docRow)),
@@ -198,7 +229,7 @@ export default function MentionPicker({ query, onPick, onResetQuery, onClose, sh
   const [shownKey, setShownKey] = useState(listKey);
   if (shownKey !== listKey) {
     setShownKey(listKey);
-    setActive(0);
+    setActive(level.kind === "models" ? Math.max(0, modelOptions.findIndex((model) => model.id === selectedModelId)) : 0);
   }
 
   useEffect(() => {
@@ -206,18 +237,18 @@ export default function MentionPicker({ query, onPick, onResetQuery, onClose, sh
   }, [active]);
 
   useEffect(() => {
-    if (!showModelSelector) return;
+    if (!plusMenu) return;
     const closeOnOutsidePointer = (event: PointerEvent) => {
       if (!(event.target instanceof Element)) return;
       if (
         listRef.current?.contains(event.target) ||
-        event.target.closest("[data-model-selector-menu], [data-plus-menu-trigger]")
+        event.target.closest("[data-plus-menu-trigger]")
       ) return;
       onClose();
     };
     document.addEventListener("pointerdown", closeOnOutsidePointer);
     return () => document.removeEventListener("pointerdown", closeOnOutsidePointer);
-  }, [onClose, showModelSelector]);
+  }, [onClose, plusMenu]);
 
   const choose = (i: number) => {
     const row = rows[i];
@@ -259,6 +290,8 @@ export default function MentionPicker({ query, onPick, onResetQuery, onClose, sh
   }));
 
   const title =
+    level.kind === "models" ? all.settings.tabs.models
+    :
     level.kind === "docs" ? t.mentionDocuments
     : level.kind === "news" ? t.mentionNews
     : level.kind === "learn" ? t.mentionLearning
@@ -268,7 +301,7 @@ export default function MentionPicker({ query, onPick, onResetQuery, onClose, sh
   return (
     <div
       ref={listRef}
-      role={showModelSelector ? "dialog" : "listbox"}
+      role={plusMenu ? "dialog" : "listbox"}
       aria-label={title}
       className="absolute bottom-full left-0 right-0 z-40 mb-3 max-h-80 overflow-y-auto rounded-2xl border border-gold/50 bg-surface/98 p-2 shadow-2xl shadow-black/20 dark:shadow-black/90 backdrop-blur-2xl scrollbar-thin animate-fade-in"
     >
@@ -286,13 +319,6 @@ export default function MentionPicker({ query, onPick, onResetQuery, onClose, sh
         )}
         <span className="hidden shrink-0 font-mono text-[10px] text-stone-500 sm:inline">{t.shortcutsHelp}</span>
       </div>
-
-      {showModelSelector && (
-        <div className="flex items-center justify-between gap-2 border-b border-line px-2.5 py-2">
-          <span className="font-khmer text-[11px] font-medium text-stone-500 dark:text-stone-400">{all.settings.tabs.models}</span>
-          <ModelSelector />
-        </div>
-      )}
 
       <div className="mt-1 space-y-0.5">
         {loading && (
@@ -320,8 +346,9 @@ export default function MentionPicker({ query, onPick, onResetQuery, onClose, sh
               {r.group && <p className="px-3 pb-1 pt-2 font-khmer text-[11px] font-semibold text-stone-500" role="presentation">{r.group}</p>}
               <button
                 type="button"
-                role={showModelSelector ? "button" : "option"}
-                aria-selected={showModelSelector ? undefined : i === active}
+                role={plusMenu ? "button" : "option"}
+                aria-selected={plusMenu ? undefined : i === active}
+                aria-pressed={level.kind === "models" ? !!r.selected : undefined}
                 aria-disabled={r.disabled || undefined}
                 data-index={i}
                 onMouseDown={(e) => e.preventDefault()}
@@ -343,6 +370,7 @@ export default function MentionPicker({ query, onPick, onResetQuery, onClose, sh
                     <CheckCircle2 className="h-3.5 w-3.5" aria-label={t.mentionLessonReady} />
                   </span>
                 )}
+                {r.selected && <Check className="h-4 w-4 shrink-0 text-amber-700 dark:text-gold" aria-hidden="true" />}
                 {r.badge && <span className="shrink-0 rounded-md bg-gold/15 px-1.5 py-0.5 font-khmer text-[10px] font-medium text-amber-800 dark:text-gold">{r.badge}</span>}
                 {r.opens && <ChevronRight className="h-4 w-4 shrink-0 text-stone-500" />}
               </button>

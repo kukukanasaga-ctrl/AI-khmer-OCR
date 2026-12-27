@@ -286,7 +286,7 @@ export default function ChatInput({
             onPick={pickPlusRef}
             onResetQuery={() => {}}
             onClose={() => setPlusMenuOpen(false)}
-            showModelSelector
+            plusMenu
           />
         ) : mentionOpen && mention ? (
           <MentionPicker
