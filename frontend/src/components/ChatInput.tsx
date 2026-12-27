@@ -433,6 +433,13 @@ export default function ChatInput({
               </button>
             </div>
 
+            {/* Keyboard hints */}
+            <div className="hidden sm:flex items-center gap-2 mr-2">
+              <span className="select-none font-mono text-[10px] text-stone-500">↵ send</span>
+              <span className="select-none font-mono text-[10px] text-stone-500">·</span>
+              <span className="select-none font-mono text-[10px] text-stone-500">⇥ new line</span>
+            </div>
+
             {/* Right Action Tools */}
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               {/* Character counter (only when longer than 200 chars) */}
@@ -500,10 +507,13 @@ export default function ChatInput({
               )}
             </div>
           </div>
-        </div>
+          </div>
 
         {/* Keyboard hint: a tooltip on the box (title) and read out by screen readers, instead of a line of its own */}
         <span id="chat-input-shortcuts" className="sr-only">{t.input.shortcuts}</span>
+
+        {/* Disclaimer below the input bar */}
+        <p className="text-center text-xs text-stone-500 dark:text-stone-400 mt-2">SASTRA AI can make mistakes. Verify important information.</p>
       </div>
     </div>
   );
