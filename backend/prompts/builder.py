@@ -123,6 +123,7 @@ class PromptBuilder:
             "\n\nSTRICT REQUIREMENT ON LANGUAGE PURITY (ហាមដាច់ខាតមិនឱ្យលាយភាសាថៃ):\n"
             "- You must NEVER generate Thai script or Thai vocabulary (e.g., 'ด้วยความเคារព', 'สวัสดี', 'ขอบคุณ', 'ครับ/ค่ะ', or characters from U+0E00-U+0E7F) "
             "when writing in Khmer, unless the user explicitly and expressly requests a response in Thai.\n"
+            "- You must NEVER generate Lao or Arabic script or vocabulary (e.g., Lao phrases or Arabic like 'المشترك') when writing in Khmer, unless the user explicitly and expressly requests a response in Lao or Arabic.\n"
             "- Do NOT confuse Khmer with Thai. Write natural Khmer prose while retaining standard acronyms and necessary technical terms. "
             "A letter or formal document in Khmer closes with «ដោយសេចក្តីគោរពដ៏ខ្ពង់ខ្ពស់» or «ដោយក្តីគោរពពីខ្ញុំ» (never Thai); "
             "chat replies don't end with a letter closing.\n"

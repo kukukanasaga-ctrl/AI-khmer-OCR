@@ -18,7 +18,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from config import settings
-from prompts.khmer_linguistics import sanitize_unwanted_thai
+from prompts.khmer_linguistics import sanitize_unwanted_script
 from routes.auth import require_user
 from services import learning
 from services.request_context import current_user
@@ -106,7 +106,7 @@ async def lesson(req: LessonRequest, user: dict = Depends(require_user)):
                     mode="learn",
                     response_language=req.language,
                 ):
-                    chunk = sanitize_unwanted_thai(chunk)
+                    chunk = sanitize_unwanted_script(chunk)
                     parts.append(chunk)
                     yield _event({"content": chunk})
                 content = "".join(parts).strip()
@@ -136,7 +136,7 @@ async def ask(req: AskRequest, user: dict = Depends(require_user)):
                 rag_context=learning.ask_context(req.major, topic, kept),
                 response_language=req.language,
             ):
-                yield _event({"content": sanitize_unwanted_thai(chunk)})
+                yield _event({"content": sanitize_unwanted_script(chunk)})
             yield _event({"done": True})
         except Exception as e:
             logger.warning("Learning question on %s/%s failed: %s", req.major, req.topic, e)

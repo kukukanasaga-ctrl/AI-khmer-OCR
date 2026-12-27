@@ -19,7 +19,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from config import settings
-from prompts.khmer_linguistics import sanitize_unwanted_thai
+from prompts.khmer_linguistics import sanitize_unwanted_script
 from routes.auth import require_user
 from routes.learning import Turn, _event, _ID, _provider
 from services import code_lab, learning
@@ -130,7 +130,7 @@ async def _write_exercise(req: ExerciseRequest, topic: learning.Topic) -> Option
         message=code_lab.exercise_prompt(req.major, topic, req.language), mode="learn", response_language=req.language
     ):
         parts.append(chunk)
-    return code_lab.parse_exercise(sanitize_unwanted_thai("".join(parts)))
+    return code_lab.parse_exercise(sanitize_unwanted_script("".join(parts)))
 
 
 @router.post("/exercise")
@@ -172,7 +172,7 @@ async def help_with_code(req: HelpRequest, user: dict = Depends(require_user)):
                 mode="learn",
                 response_language=req.language,
             ):
-                yield _event({"content": sanitize_unwanted_thai(chunk)})
+                yield _event({"content": sanitize_unwanted_script(chunk)})
             yield _event({"done": True})
         except Exception as e:
             logger.warning("Code help failed: %s", e)

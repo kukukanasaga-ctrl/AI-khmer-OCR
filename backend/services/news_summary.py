@@ -387,9 +387,9 @@ async def _generate(prompt: str, language: str) -> str:
 
 
 def _clean(text: str, prompt: str) -> str:
-    from prompts.khmer_linguistics import sanitize_unwanted_thai
+    from prompts.khmer_linguistics import sanitize_unwanted_script
 
-    return normalize_khmer(sanitize_unwanted_thai(" ".join(str(text or "").split()), user_prompt=prompt))
+    return normalize_khmer(sanitize_unwanted_script(" ".join(str(text or "").split()), user_prompt=prompt))
 
 
 async def _cached(key: str, language: str) -> Optional[dict]:

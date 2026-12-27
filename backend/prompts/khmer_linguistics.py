@@ -17,9 +17,9 @@ KHMER_LINGUISTIC_CORE = """
 
 Write clear, natural contemporary Khmer and use established standard spelling. Do not claim perfect accuracy. If a specialized Khmer term is uncertain, explain it plainly or retain the established technical term instead of inventing a translation.
 
-=== NEVER OUTPUT THAI LANGUAGE OR SCRIPT (ហាមដាច់ខាតមិនឱ្យប្រើ ឬលាយភាសាថៃ ឬអក្សរថៃ) ===
+=== NEVER OUTPUT THAI, LAO OR ARABIC LANGUAGE OR SCRIPT (ហាមដាច់ខាតមិនឱ្យប្រើ ឬលាយភាសាថៃ ឬអក្សរថៃ) ===
 CRITICAL DIRECTIVES:
-1. UNDER NO CIRCUMSTANCES should you EVER generate, leak, or mix Thai words, phrases, or Thai script (Unicode range U+0E00–U+0E7F) into your response, unless the user explicitly and specifically instructs you to respond in Thai (e.g. "ឆ្លើយជាភាសាថៃ", "translate to Thai", "speak Thai").
+1. UNDER NO CIRCUMSTANCES should you EVER generate, leak, or mix Thai, Lao or Arabic words, phrases, or script (Unicode ranges U+0E00–U+0EFF and U+0600–U+06FF) into your response, unless the user explicitly and specifically instructs you to respond in Thai, Lao or Arabic (e.g. "ឆ្លើយជាភាសាថៃ", "translate to Thai", "speak Thai").
 2. DO NOT CONFUSE KHMER WITH THAI! Khmer (ភាសាខ្មែរ / អក្សរខ្មែរ) has its own sovereign script, grammar, orthography, and cultural heritage. Khmer is NOT Thai.
 3. STRICTLY FORBIDDEN THAI GREETINGS, COURTESIES & CLOSINGS:
    • NEVER output Thai courtesy words or closing phrases such as "ด้วยความเคารพ", "สวัสดี", "ขอบคุณ", "ครับ", "ค่ะ", "ด้วยความจริงใจ", etc., inside or at the end of Khmer text!
@@ -230,17 +230,17 @@ $$
 import re
 
 
-def sanitize_unwanted_thai(text: str, user_prompt: str = "") -> str:
-    """Sanitizes accidental Thai script or polite formulas that LLMs may inadvertently
+def sanitize_unwanted_script(text: str, user_prompt: str = "") -> str:
+    """Sanitizes accidental Thai, Lao or Arabic script that LLMs may inadvertently
 
-    mix into Khmer responses, unless the user explicitly requested Thai language.
+    mix into Khmer responses, unless the user explicitly requested those languages.
     """
     if not text:
         return text
 
-    # If the user explicitly requested Thai, preserve Thai output
+    # If the user explicitly requested one of those languages, preserve it
     lower_prompt = user_prompt.lower()
-    if any(k in lower_prompt for k in ["thai", "ថៃ", "ภาษาไทย", "to thai", "in thai", "ជាភាសាថៃ", "ភាសាថៃ"]):
+    if any(k in lower_prompt for k in ["thai", "ថៃ", "ภาษาไทย", "to thai", "in thai", "ជាភាសាថៃ", "ភាសាថៃ", "arabic", "العربية", "to arabic", "in arabic", "អាស់"]):
         return text
 
     # Common polite Thai formulas that models sometimes hallucinate into Khmer text
@@ -260,10 +260,10 @@ def sanitize_unwanted_thai(text: str, user_prompt: str = "") -> str:
         if thai_phrase in text:
             text = text.replace(thai_phrase, khmer_phrase)
 
-    # If any remaining isolated Thai characters exist in non-Thai mode, strip them
-    # Thai Unicode code points: \u0E00-\u0E7F
-    if re.search(r"[\u0e00-\u0e7f]", text):
-        text = re.sub(r"[\u0e00-\u0e7f]+", "", text)
+    # If any remaining non-Khmer script (Thai, Lao, Arabic) exists in non-request mode,
+    # strip it: Thai U+0E00-U+0E7F, Lao U+0E80-U+0EFF, Arabic U+0600-U+06FF.
+    if re.search(r"[\u0e00-\u0eff\u0600-\u06ff]", text):
+        text = re.sub(r"[\u0e00-\u0eff\u0600-\u06ff]+", "", text)
         text = re.sub(r" +", " ", text)
 
     return text

@@ -20,7 +20,7 @@ from models.schemas import (
     ToolCallRecord,
 )
 from prompts.builder import resolve_reply_language
-from prompts.khmer_linguistics import sanitize_unwanted_thai
+from prompts.khmer_linguistics import sanitize_unwanted_script
 from providers.coarena_provider import CoarenaProvider
 from routes.auth import require_user
 from services import coarena_feedback
@@ -198,7 +198,7 @@ async def ask(q: Question, user: dict = Depends(require_user)):
         result = await provider_manager.ask(q.question)
         coarena_feedback.register(result.get("coarena_request_id"), user["email"])
         if "answer" in result:
-            result["answer"] = sanitize_unwanted_thai(result["answer"], user_prompt=q.question)
+            result["answer"] = sanitize_unwanted_script(result["answer"], user_prompt=q.question)
         return Answer(**result)
     except Exception as e:
         raise _ai_error(e) from e
@@ -248,12 +248,12 @@ async def chat_stream(req: ChatRequest, user: dict = Depends(require_user)):
                 response_language=reply_language,
                 attachment_note=_attachment_note(workspace.attached_names + mentioned.attached_names),
             ):
-                cleaned_chunk = sanitize_unwanted_thai(chunk, user_prompt=req.message)
+                cleaned_chunk = sanitize_unwanted_script(chunk, user_prompt=req.message)
                 full_answer.append(cleaned_chunk)
                 yield f"data: {json.dumps({'content': cleaned_chunk})}\n\n"
 
             elapsed_ms = (time.perf_counter() - start_t) * 1000
-            answer = sanitize_unwanted_thai("".join(full_answer), user_prompt=req.message)
+            answer = sanitize_unwanted_script("".join(full_answer), user_prompt=req.message)
             if not answer.strip():
                 yield f"data: {json.dumps({'error': 'The AI model returned an empty response. Please try again.'})}\n\n"
                 return
@@ -316,7 +316,7 @@ async def chat(req: ChatRequest, user: dict = Depends(require_user)):
             response_language=resolve_reply_language(req.message, req.response_language),
         )
         elapsed_ms = (time.perf_counter() - start_t) * 1000
-        result["answer"] = sanitize_unwanted_thai(result.get("answer", ""), user_prompt=req.message)
+        result["answer"] = sanitize_unwanted_script(result.get("answer", ""), user_prompt=req.message)
         coarena_request_id = result.get("coarena_request_id")
         coarena_feedback.register(coarena_request_id, user_email)
 
