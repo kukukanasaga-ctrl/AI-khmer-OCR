@@ -4,8 +4,8 @@ import { useSidebarControl } from "../lib/sidebarControl";
 import { cn } from "../lib/utils";
 
 /**
- * Brings the navigation back on pages that hide the Topbar. Like the Topbar's button it is
- * always shown on mobile (opens the drawer) and on desktop only while the sidebar is collapsed.
+ * Shows a sidebar control in page headers: always on mobile, and on desktop when the sidebar is
+ * collapsed.
  */
 export function SidebarToggle({ className }: { className?: string }) {
   const control = useSidebarControl();

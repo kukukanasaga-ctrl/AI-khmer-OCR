@@ -37,7 +37,6 @@ import {
 import { API_BASE, authHeaders } from "./config/api";
 import { navigate, useRoute } from "./lib/route";
 import Sidebar from "./components/Sidebar";
-import Topbar from "./components/Topbar";
 import ChatContainer from "./components/ChatContainer";
 import ChatInput from "./components/ChatInput";
 import WelcomeScreen from "./components/WelcomeScreen";
@@ -81,7 +80,6 @@ export default function App() {
   const currentModel = useSelector((s: RootState) => s.provider.currentModel);
   const currentUser = useSelector((s: RootState) => s.auth.user);
   const isAuthenticated = useSelector((s: RootState) => s.auth.isAuthenticated);
-  const conversations = useSelector((s: RootState) => s.conversations.list);
   const responseLanguage = useSelector((s: RootState) => s.chat.responseLanguage || "km");
   const replyLanguage = useSelector((s: RootState) => s.chat.replyLanguage || "auto");
   useEffect(() => {
@@ -117,16 +115,6 @@ export default function App() {
   const handleOpenSettings = useCallback((tab: SettingsTab = "general") => {
     navigate({ name: "settings", tab });
   }, []);
-
-  // The conversation's own title, so the header says where you are.
-  const conversationTitle = useMemo(() => {
-    const saved = conversations.find((c) => c.sessionId && c.sessionId === sessionId);
-    if (saved) return saved.title;
-    const firstUser = messages.find((m) => m.role === "user" && m.content.trim());
-    if (!firstUser) return "";
-    const line = firstUser.content.trim().split("\n")[0];
-    return line.length > 60 ? `${line.slice(0, 60)}…` : line;
-  }, [conversations, sessionId, messages]);
 
   const abortRef = useRef<AbortController | null>(null);
   const lastRequestRef = useRef<{
@@ -592,16 +580,6 @@ export default function App() {
         />
 
         <div className="relative z-10 flex min-w-0 flex-1 flex-col overflow-hidden">
-          {/* The header belongs to the conversation. Other pages bring their own. */}
-          {isChat && (
-            <Topbar
-              onToggleMobileSidebar={() => setSidebarOpen((o) => !o)}
-              onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
-              sidebarCollapsed={sidebarCollapsed}
-              title={conversationTitle}
-            />
-          )}
-
           {route.name === "edit" && (
             <div className="relative min-h-0 flex-1">
               <Suspense fallback={<PageFallback />}>

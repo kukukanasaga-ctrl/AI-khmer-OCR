@@ -1,8 +1,8 @@
 import { createContext, useContext } from "react";
 
 /**
- * Lets pages that hide the Topbar (Documents, the editor) offer their own sidebar toggle,
- * so the navigation is never out of reach after the sidebar is collapsed.
+ * Lets page headers offer a sidebar toggle, so navigation stays reachable when the sidebar is
+ * collapsed or hidden on mobile.
  */
 export interface SidebarControl {
   collapsed: boolean;

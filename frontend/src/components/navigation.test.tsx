@@ -7,7 +7,6 @@ import { renameConversation, saveConversation } from "../features/conversations/
 import { setResponseLanguage } from "../features/chat/chatSlice";
 import { togglePin } from "../features/pin/pinSlice";
 import Sidebar from "./Sidebar";
-import Topbar from "./Topbar";
 import WelcomeScreen from "./WelcomeScreen";
 
 const member: UserProfile = { id: "usr-1", email: "dara@example.com", name: "Dara Sok", role: "member", createdAt: 0 };
@@ -174,54 +173,5 @@ describe("Sidebar", () => {
     store.dispatch(saveConversation({ messages, sessionId: "search-1" }));
     renderSidebar(store);
     expect(screen.getByTestId("conversation-entry").textContent).toContain("My research");
-  });
-});
-
-describe("Topbar", () => {
-  const renderTopbar = (store: ReturnType<typeof makeStore>, title?: string) =>
-    render(
-      <Provider store={store}>
-        <Topbar onToggleMobileSidebar={noop} onToggleCollapse={noop} sidebarCollapsed={false} title={title} />
-      </Provider>,
-    );
-
-  it("always has a menu button, so phones can reach the sidebar", () => {
-    renderTopbar(setup());
-    const menu = screen.getByRole("button", { name: "Expand sidebar" });
-    expect(menu.className).not.toMatch(/(^|\s)(opacity-0|pointer-events-none)(\s|$)/);
-  });
-
-  it("says which conversation you are in", () => {
-    renderTopbar(setup(), "Khmer OCR accuracy");
-    expect(screen.getByRole("heading", { name: "Khmer OCR accuracy" })).toBeTruthy();
-  });
-
-  it("keeps the dock tabs in the panel and offers a single panel toggle", () => {
-    const store = setup();
-    renderTopbar(store, "A chat");
-
-    // The model is chosen per conversation, so it lives in the conversation header,
-    // not in the Topbar (see commit 7024eac).
-    expect(screen.queryByRole("button", { name: /Model:/ })).toBeNull();
-
-    expect(screen.queryByRole("button", { name: /^Files$/ })).toBeNull();
-    expect(screen.queryByRole("button", { name: /^Pins/ })).toBeNull();
-    expect(screen.queryByRole("button", { name: /^Sources$/ })).toBeNull();
-
-    const toolsToggle = screen.getByRole("button", { name: "Tools" });
-    fireEvent.click(toolsToggle);
-    expect(store.getState().ui.dock).toBe("files");
-    expect(screen.getByRole("button", { name: "Close tools" }).getAttribute("aria-expanded")).toBe("true");
-    fireEvent.click(screen.getByRole("button", { name: "Close tools" }));
-    expect(store.getState().ui.dock).toBeNull();
-
-    // Account, theme and language are the rail's job: one home per control.
-    expect(screen.queryByRole("button", { name: /User Account/ })).toBeNull();
-    expect(screen.queryByRole("button", { name: /background$/ })).toBeNull();
-  });
-
-  it("has no notification bell (there are no notifications)", () => {
-    renderTopbar(setup());
-    expect(screen.queryByRole("button", { name: /notification/i })).toBeNull();
   });
 });

@@ -1312,7 +1312,7 @@ export default function NewsPanel() {
           {/* ── Top Bar: Title + Search ── */}
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
-              {/* This panel covers the Topbar, so it carries its own way back to the sidebar. */}
+              {/* This page has its own header, so it carries its own way back to the sidebar. */}
               <SidebarToggle />
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gold/15 text-amber-700 dark:text-gold">
                 <Newspaper className="h-5 w-5" />
