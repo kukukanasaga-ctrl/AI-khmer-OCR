@@ -226,7 +226,7 @@ export default memo(function ModeDropdown() {
           }
         }}
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] sm:text-xs font-medium transition-all duration-200 cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
+          "inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-[border-color,background-color,color,box-shadow] duration-200 cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
           open
             ? "border-gold bg-gold/20 text-amber-800 dark:text-gold ring-1 ring-gold/40"
             : "border-line-strong bg-raised/90 text-stone-800 dark:text-stone-200 hover:border-gold/60 hover:text-amber-700 dark:hover:text-gold hover:bg-raised",

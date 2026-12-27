@@ -191,7 +191,7 @@ export default memo(function ModelSelector() {
           }
         }}
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-medium transition-all duration-200 cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
+          "inline-flex min-w-0 max-w-[min(12rem,42vw)] items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[12px] font-medium transition-[border-color,background-color,color,box-shadow] duration-200 cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
           open
             ? "border-gold bg-gold/20 text-amber-800 dark:text-gold ring-1 ring-gold/40"
             : "border-line-strong bg-raised/90 text-stone-800 dark:text-stone-200 hover:border-gold/60 hover:text-amber-700 dark:hover:text-gold hover:bg-raised",
@@ -202,9 +202,9 @@ export default memo(function ModelSelector() {
         aria-controls={open ? menuId : undefined}
       >
         <span className="h-2 w-2 rounded-full bg-amber-700 dark:bg-gold" aria-hidden="true" />
-        <span className="font-heading font-semibold text-[12px]">{activeModel.name}</span>
+        <span className="min-w-0 truncate text-left font-heading font-semibold text-[12px]">{activeModel.name}</span>
         <ChevronDown
-          className={cn("h-3 w-3 text-stone-500 dark:text-stone-400 transition-transform duration-200", open && "rotate-180 text-amber-700 dark:text-gold")}
+          className={cn("h-3 w-3 shrink-0 text-stone-500 dark:text-stone-400 transition-transform duration-200", open && "rotate-180 text-amber-700 dark:text-gold")}
         />
       </button>
 

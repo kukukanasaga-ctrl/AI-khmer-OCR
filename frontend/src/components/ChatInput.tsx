@@ -292,14 +292,14 @@ export default function ChatInput({
           />
         )}
 
-        {/* Main Input Composer Capsule with Khmer Heritage Styling */}
+        {/* Main composer */}
         <div
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
           className={cn(
-            "group relative flex flex-col rounded-[18px] border border-line-strong/90 bg-surface/95 px-2.5 py-2 backdrop-blur-xl sm:px-3 shadow-[0_12px_36px_rgba(0,0,0,0.10)] dark:shadow-[0_14px_42px_rgba(0,0,0,0.42)] transition-[border-color,box-shadow,background-color,transform]",
-            "focus-within:border-gold/80 focus-within:ring-2 focus-within:ring-gold/15 focus-within:-translate-y-0.5",
+            "group relative flex flex-col rounded-[22px] border border-line-strong/80 bg-surface/95 px-3 py-2.5 shadow-[0_10px_30px_rgba(0,0,0,0.08)] backdrop-blur-xl transition-[border-color,box-shadow,background-color]",
+            "focus-within:border-gold/70 focus-within:shadow-[0_12px_34px_rgba(212,175,55,0.12)] dark:shadow-[0_14px_38px_rgba(0,0,0,0.38)]",
             dragOver && "border-gold ring-2 ring-gold/40 bg-gold/10",
           )}
         >
@@ -355,6 +355,7 @@ export default function ChatInput({
                     onClick={() => dispatch(removeAttachment(att.id))}
                     className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/80 text-white opacity-100 shadow-sm transition-colors hover:bg-rose-600 sm:opacity-0 sm:group-hover:opacity-100"
                     title="Remove attachment"
+                    aria-label={`Remove attachment: ${att.name || "image"}`}
                   >
                     <X className="h-2.5 w-2.5" />
                   </button>
@@ -364,7 +365,7 @@ export default function ChatInput({
           )}
 
           {/* Multilingual Text Input Area */}
-          <div className="relative z-10 w-full px-1.5 sm:px-2 flex items-start gap-1.5">
+          <div className="relative z-10 flex w-full items-start gap-2 px-1 sm:px-1.5">
             <textarea
               ref={ref}
               value={value}
@@ -386,7 +387,7 @@ export default function ChatInput({
               aria-describedby="chat-input-shortcuts"
               title={t.input.shortcuts}
               style={{ minHeight: `${INPUT_MIN_HEIGHT}px`, overflowY: "hidden" }}
-              className="chat-copy w-full resize-none bg-transparent px-1 py-1 text-[15.5px] leading-[1.55] text-stone-900 dark:text-[#F5F3EA] placeholder:text-stone-500 dark:placeholder:text-[#A3AA9E] focus:outline-none scrollbar-thin sm:text-base"
+              className="chat-copy w-full resize-none bg-transparent px-1 py-1.5 text-[15.5px] leading-[1.55] text-stone-900 dark:text-[#F5F3EA] placeholder:text-stone-500 dark:placeholder:text-[#A3AA9E] focus:outline-none scrollbar-thin sm:text-base"
             />
             {value && (
               <button
@@ -399,7 +400,7 @@ export default function ChatInput({
                     ref.current.focus();
                   }
                 }}
-                className="shrink-0 mt-0.5 flex h-5 w-5 items-center justify-center rounded-full text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-stone-500 transition-colors hover:bg-black/5 hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 dark:text-stone-400 dark:hover:bg-white/10 dark:hover:text-stone-200 cursor-pointer"
                 title={t.input.clearInput}
                 aria-label={t.input.clearInput}
               >
@@ -408,45 +409,49 @@ export default function ChatInput({
             )}
           </div>
 
-          {/* Bottom toolbar: what you can attach on the left, voice / send on the right */}
-          <div className="relative z-10 mt-1.5 flex items-center justify-between gap-2 border-t border-line/50 px-0.5 pt-1.5">
+          {/* Bottom toolbar */}
+          <div className="relative z-10 mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-line/60 px-0.5 pt-2">
             {/* Attach and mention are buttons, not just keystrokes: the features are only useful
                 if you can see they exist. "@" and "/" still work exactly as before. */}
-            <div className="flex min-w-0 items-center gap-1.5">
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
               <ModelSelector />
               <ModeDropdown />
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="flex h-8 items-center gap-1.5 rounded-lg border border-line px-2 text-[12px] font-medium text-stone-600 transition-colors hover:border-gold/50 hover:bg-raised hover:text-amber-700 dark:text-stone-300 dark:hover:text-gold cursor-pointer"
+                className="flex h-9 items-center gap-1.5 rounded-lg border border-line px-2.5 text-[12px] font-medium text-stone-600 transition-colors hover:border-gold/50 hover:bg-raised hover:text-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 dark:text-stone-300 dark:hover:text-gold cursor-pointer"
                 title={t.input.attachImages}
+                aria-label={t.input.attachImages}
               >
                 <Paperclip className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Attach</span>
+                <span className="hidden md:inline">Attach</span>
               </button>
               <button
                 type="button"
                 onClick={openMention}
-                className="flex h-8 items-center gap-1.5 rounded-lg border border-line px-2 text-[12px] font-medium text-stone-600 transition-colors hover:border-gold/50 hover:bg-raised hover:text-amber-700 dark:text-stone-300 dark:hover:text-gold cursor-pointer"
+                className="flex h-9 items-center gap-1.5 rounded-lg border border-line px-2.5 text-[12px] font-medium text-stone-600 transition-colors hover:border-gold/50 hover:bg-raised hover:text-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 dark:text-stone-300 dark:hover:text-gold cursor-pointer"
                 title={t.input.mentionTitle}
+                aria-label={t.input.mentionTitle}
               >
                 <AtSign className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Mention</span>
+                <span className="hidden md:inline">Mention</span>
               </button>
             </div>
 
             {/* Keyboard hints */}
-            <div className="hidden sm:flex items-center gap-2 mr-2">
-              <span className="select-none font-mono text-[10px] text-stone-500">↵ send</span>
-              <span className="select-none font-mono text-[10px] text-stone-500">·</span>
-              <span className="select-none font-mono text-[10px] text-stone-500">⇥ new line</span>
+            <div className="mr-1 hidden shrink-0 items-center gap-1.5 whitespace-nowrap text-[10px] text-stone-500 xl:flex" aria-hidden="true">
+              <kbd className="rounded border border-line bg-panel px-1 py-0.5 font-mono">↵</kbd>
+              <span>Send</span>
+              <span aria-hidden="true">·</span>
+              <kbd className="rounded border border-line bg-panel px-1 py-0.5 font-mono">Shift + ↵</kbd>
+              <span>New line</span>
             </div>
 
             {/* Right Action Tools */}
-            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
               {/* Character counter (only when longer than 200 chars) */}
               {value.length > 200 && (
-                <span className="mr-1 select-none font-mono text-[10px] text-stone-500">
+                <span className="mr-1 select-none font-mono text-[10px] tabular-nums text-stone-500">
                   {value.length}/{MAX_LENGTH}
                 </span>
               )}
@@ -467,7 +472,7 @@ export default function ChatInput({
                   type="button"
                   onClick={speech.listening ? speech.stop : speech.start}
                   className={cn(
-                    "flex h-9 w-9 items-center justify-center rounded-[10px] transition-colors cursor-pointer",
+                    "flex h-10 w-10 items-center justify-center rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 cursor-pointer",
                     speech.listening
                       ? "animate-pulse bg-rose-500/20 text-rose-500 dark:text-rose-400"
                       : "text-stone-600 hover:bg-raised hover:text-amber-700 dark:text-stone-400 dark:hover:text-gold",
@@ -484,7 +489,7 @@ export default function ChatInput({
                 <button
                   type="button"
                   onClick={onStop}
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-[#DFB646] text-[#111510] shadow-[0_6px_18px_rgba(212,175,55,0.28)] hover:brightness-110 active:scale-95 transition-all cursor-pointer"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-[#DFB646] text-[#111510] shadow-[0_6px_18px_rgba(212,175,55,0.24)] transition-[filter,transform] hover:brightness-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-surface cursor-pointer"
                   title={t.input.stopGenerating}
                   aria-label={t.input.stopGenerating}
                 >
@@ -496,7 +501,7 @@ export default function ChatInput({
                   onClick={handleSubmit}
                   disabled={!value.trim() && attachments.length === 0}
                   className={cn(
-                    "flex h-10 w-10 items-center justify-center rounded-full transition-all cursor-pointer",
+                    "flex h-10 w-10 items-center justify-center rounded-full transition-[filter,transform,background-color,color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-surface cursor-pointer",
                     value.trim() || attachments.length > 0
                       ? "bg-[#DFB646] text-[#111510] font-bold hover:brightness-110 active:scale-95"
                       : "bg-raised text-stone-400 dark:text-stone-500 cursor-not-allowed border border-line-strong",
@@ -509,7 +514,7 @@ export default function ChatInput({
               )}
             </div>
           </div>
-          </div>
+        </div>
 
         {/* Keyboard hint: a tooltip on the box (title) and read out by screen readers, instead of a line of its own */}
         <span id="chat-input-shortcuts" className="sr-only">{t.input.shortcuts}</span>
