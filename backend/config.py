@@ -47,7 +47,7 @@ class Settings(BaseSettings):
     # --- NVIDIA NIM (OpenAI-compatible API) ---
     nvidia_api_key: str = ""
     nvidia_base_url: str = "https://integrate.api.nvidia.com/v1"
-    nvidia_model: str = "nvidia/nvidia-nemotron"
+    nvidia_model: str = "nvidia/nemotron-3.5-lightning-30b-a3b"
 
     # --- App ---
     app_name: str = "SASTRA AI Assistant"
