@@ -88,7 +88,8 @@ Render instance (paid). The code does not change.
    container; wait for `Database & RAG Embedding model ready.` in the logs.
 6. Copy the service URL, for example
    `https://sastra-backend.onrender.com` (Render adds a suffix if the name is
-   taken).
+   taken; the deployed service is `sastra-backend-3hn4` at
+   `https://sastra-backend-3hn4.onrender.com`).
 7. Check it works:
    - Open `https://<render-url>/health` → `{"status":"ok","ok":true}`
    - Open `https://<render-url>/docs` → API docs page
@@ -111,7 +112,8 @@ Notes:
    - **Output Directory**: `dist`
    - **Install Command**: `npm ci`
 4. **Environment Variables** → add for Production and Preview:
-   - `VITE_API_BASE` = `https://<render-url>` (no trailing slash, no `/api`)
+   - `VITE_API_BASE` = `https://<render-url>` (no trailing slash, no `/api`).
+     For the current deployment: `https://sastra-backend-3hn4.onrender.com`.
 5. Click **Deploy**. Copy the production URL, for example
    `https://sastra-xxxx.vercel.app`.
 
@@ -127,6 +129,7 @@ Important:
 1. In Render → `sastra-backend` → **Environment** → edit `ALLOWED_ORIGINS`.
    Set it to your Vercel production URL, for example
    `https://sastra-xxxx.vercel.app` (comma-separated, no trailing slash).
+   For the current deployment: `https://sastra-five.vercel.app`.
 2. Save. Render redeploys the service automatically.
 3. Wait for the deploy to finish, then open the Vercel URL.
 
