@@ -55,8 +55,8 @@ const I18N = {
   en: {
     brand: "SASTRA AI",
     tagline: "សាស្ត្រា",
-    heroTitle1: "A sovereign AI workspace,",
-    heroTitle2: "built for Khmer minds.",
+    heroTitle1: "Khmer Optical Character Recognition,",
+    heroTitle2: "Build to digitize khmer handwritten.",
     heroBody: "Conversations, documents, learning and Cambodia-focused information — in Khmer and English, grounded in sources you can trust.",
     wisdomQuote: "«ចំណេះដឹងគឺជាអំណាច»",
     wisdomSub: "KNOWLEDGE IS POWER",
@@ -84,8 +84,8 @@ const I18N = {
   km: {
     brand: "SASTRA AI",
     tagline: "សាស្ត្រា",
-    heroTitle1: "A sovereign AI workspace,",
-    heroTitle2: "built for Khmer minds.",
+    heroTitle1: "Khmer Optical Character Recognition,",
+    heroTitle2: "Build to digitize khmer handwritten.",
     heroBody: "Conversations, documents, learning and Cambodia-focused information — in Khmer and English, grounded in sources you can trust.",
     wisdomQuote: "«ចំណេះដឹងគឺជាអំណាច»",
     wisdomSub: "KNOWLEDGE IS POWER",
