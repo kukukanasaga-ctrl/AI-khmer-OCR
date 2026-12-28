@@ -56,8 +56,6 @@ const I18N = {
     brand: "SASTRA AI",
     tagline: "សាស្ត្រា",
     heroSubtitle: "Cambodian Artificial Intelligence Assistant",
-    heroTitle1: "Khmer Optical Character Recognition,",
-    heroTitle2: "Build to digitize khmer handwritten.",
     heroBody: "Conversations, documents, learning and Cambodia-focused information — in Khmer and English, grounded in sources you can trust.",
     wisdomQuote: "«ចំណេះដឹងគឺជាអំណាច»",
     wisdomSub: "KNOWLEDGE IS POWER",
@@ -86,8 +84,6 @@ const I18N = {
     brand: "SASTRA AI",
     tagline: "សាស្ត្រា",
     heroSubtitle: "ជំនួយការបញ្ញាសិប្បនិម្មិតកម្ពុជា",
-    heroTitle1: "Khmer Optical Character Recognition,",
-    heroTitle2: "Build to digitize khmer handwritten.",
     heroBody: "Conversations, documents, learning and Cambodia-focused information — in Khmer and English, grounded in sources you can trust.",
     wisdomQuote: "«ចំណេះដឹងគឺជាអំណាច»",
     wisdomSub: "KNOWLEDGE IS POWER",
@@ -248,7 +244,7 @@ export default function LoginPage() {
               {t.heroSubtitle}
             </p>
             <h1 className="text-3xl sm:text-4xl font-bold text-amber-900 dark:text-stone-100 leading-tight mb-4">
-              {t.heroTitle1}<br />{t.heroTitle2}
+              Khmer Optical Character Recognition,<br />Build to digitize khmer handwritten.
             </h1>
             <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed max-w-md">
               {t.heroBody}
