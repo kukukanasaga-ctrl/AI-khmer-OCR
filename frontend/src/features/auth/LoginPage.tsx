@@ -121,9 +121,14 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [language] = useState<"en" | "km">(() => {
+  const [language, setLanguage] = useState<"en" | "km">(() => {
     return (localStorage.getItem("sastra_lang") as "en" | "km") || "km";
   });
+
+  const switchLanguage = (lang: "en" | "km") => {
+    setLanguage(lang);
+    localStorage.setItem("sastra_lang", lang);
+  };
 
   const t = I18N[language];
 
@@ -258,8 +263,24 @@ export default function LoginPage() {
 
         {/* Right Column: Form Panel */}
         <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-10 bg-[#f9f7f2] dark:bg-panel relative">
-          {/* Dark mode toggle */}
-          <div className="absolute top-4 right-4">
+          {/* Language switch + Dark mode toggle */}
+          <div className="absolute top-4 right-4 flex items-center gap-2">
+            <div className="flex items-center rounded-lg border border-stone-200 dark:border-line overflow-hidden">
+              <button
+                type="button"
+                onClick={() => switchLanguage("en")}
+                className={`px-2 py-1 text-xs font-medium cursor-pointer transition-colors ${language === "en" ? "bg-amber-700 text-white" : "text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-raised"}`}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                onClick={() => switchLanguage("km")}
+                className={`px-2 py-1 text-xs font-medium cursor-pointer transition-colors ${language === "km" ? "bg-amber-700 text-white" : "text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-raised"}`}
+              >
+                KM
+              </button>
+            </div>
             <button type="button" onClick={() => dispatch(toggleTheme())} className="flex h-8 w-8 items-center justify-center rounded-lg text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-raised transition-colors cursor-pointer">
               <Moon className="h-4 w-4" />
             </button>
