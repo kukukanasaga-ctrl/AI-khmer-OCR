@@ -55,6 +55,7 @@ const I18N = {
   en: {
     brand: "SASTRA AI",
     tagline: "សាស្ត្រា",
+    heroSubtitle: "Cambodian Artificial Intelligence Assistant",
     heroTitle1: "Khmer Optical Character Recognition,",
     heroTitle2: "Build to digitize khmer handwritten.",
     heroBody: "Conversations, documents, learning and Cambodia-focused information — in Khmer and English, grounded in sources you can trust.",
@@ -84,6 +85,7 @@ const I18N = {
   km: {
     brand: "SASTRA AI",
     tagline: "សាស្ត្រា",
+    heroSubtitle: "ជំនួយការបញ្ញាសិប្បនិម្មិតកម្ពុជា",
     heroTitle1: "Khmer Optical Character Recognition,",
     heroTitle2: "Build to digitize khmer handwritten.",
     heroBody: "Conversations, documents, learning and Cambodia-focused information — in Khmer and English, grounded in sources you can trust.",
@@ -243,7 +245,7 @@ export default function LoginPage() {
           {/* Middle: Hero text */}
           <div className="flex-1 flex flex-col justify-center py-8">
             <p className="text-sm text-stone-600 dark:text-stone-400 font-khmer mb-2">
-              ជំនួយការបញ្ញាសិប្បនិម្មិតកម្ពុជា
+              {t.heroSubtitle}
             </p>
             <h1 className="text-3xl sm:text-4xl font-bold text-amber-900 dark:text-stone-100 leading-tight mb-4">
               {t.heroTitle1}<br />{t.heroTitle2}
