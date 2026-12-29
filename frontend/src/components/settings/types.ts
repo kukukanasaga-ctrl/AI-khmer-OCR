@@ -1,1 +1,1 @@
-export type SettingsTab = "general" | "appearance" | "provider" | "account" | "privacy";
+export type SettingsTab = "general" | "appearance" | "provider" | "account" | "privacy" | "subscription";

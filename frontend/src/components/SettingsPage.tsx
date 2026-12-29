@@ -1,6 +1,6 @@
 import { memo, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Cpu, Palette, ShieldCheck, Sliders, SlidersHorizontal, User as UserIcon } from "lucide-react";
+import { Cpu, CreditCard, Palette, ShieldCheck, Sliders, SlidersHorizontal, User as UserIcon } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { setAuthModalOpen, updateUserProfile } from "../features/auth/authSlice";
 import { useUpdateProfileMutation } from "../features/auth/authApi";
@@ -16,6 +16,7 @@ import { GeneralTab } from "./settings/GeneralTab";
 import { AppearanceTab } from "./settings/AppearanceTab";
 import { ProviderTab } from "./settings/ProviderTab";
 import { PrivacyTab } from "./settings/PrivacyTab";
+import SubscriptionPage from "../features/subscription/SubscriptionPage";
 
 export type { SettingsTab } from "./settings/types";
 
@@ -86,6 +87,7 @@ export default memo(function SettingsPage({ tab = "general" }: { tab?: SettingsT
     { id: "provider", label: t.settings.tabs.models, icon: Cpu, description: t.settings.prefs.descModels },
     { id: "account", label: t.settings.prefs.tabAccount, icon: UserIcon, description: t.settings.prefs.descAccount },
     { id: "privacy", label: t.settings.prefs.tabPrivacy, icon: ShieldCheck, description: t.settings.prefs.descPrivacy },
+    ...(isGuest ? [] : [{ id: "subscription" as SettingsTab, label: "Subscription", icon: CreditCard, description: "Manage your plan and unlock the Documents workspace." }]),
   ];
   const current = tabs.find((x) => x.id === activeTab) ?? tabs[0];
 
@@ -167,6 +169,11 @@ export default memo(function SettingsPage({ tab = "general" }: { tab?: SettingsT
             {activeTab === "appearance" && <AppearanceTab />}
             {activeTab === "provider" && <ProviderTab />}
             {activeTab === "privacy" && <PrivacyTab />}
+            {activeTab === "subscription" && (
+              <div className="-mx-3 sm:-mx-5 lg:-mx-6">
+                <SubscriptionPage />
+              </div>
+            )}
           </div>
         </div>
       </div>

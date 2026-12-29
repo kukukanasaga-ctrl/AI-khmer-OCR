@@ -18,7 +18,6 @@ import {
   UserCheck,
   Palette,
   SlidersHorizontal,
-  CreditCard,
 } from "lucide-react";
 import { navigate, useRoute } from "../lib/route";
 
@@ -253,17 +252,6 @@ export default memo(function Sidebar({
               >
                 <Newspaper className="h-4 w-4 shrink-0" />
                 <span className="truncate">{t.nav.news}</span>
-              </button>
-            )}
-            {isAuthenticated && !isGuest && (
-              <button
-                type="button"
-                onClick={() => go({ name: "subscription" })}
-                aria-current={route.name === "subscription" ? "page" : undefined}
-                className={cn(NAV_ITEM, route.name === "subscription" && NAV_ITEM_ACTIVE)}
-              >
-                <CreditCard className="h-4 w-4 shrink-0" />
-                <span className="truncate">Subscription</span>
               </button>
             )}
           </nav>
