@@ -17,23 +17,26 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
   const firstName = currentUser?.name?.split(" ")[0];
 
   return (
-    <div className="flex min-h-full w-full flex-col items-center justify-center px-3 py-8 sm:px-6">
+    <div className="flex min-h-full w-full flex-col items-center justify-center px-4 py-10 sm:px-6 sm:py-12">
       <div className="flex w-full max-w-[46rem] flex-col items-center">
-        <img
-          src="/images/khmer-assets/khmer-medallion-lotus-4.webp"
-          alt=""
-          className="h-9 w-9 object-contain"
-        />
-        <h1 className="mt-3 text-center font-heading text-[22px] font-bold leading-snug text-stone-900 dark:text-stone-100 sm:text-[26px]">
+        {/* The mark wears the same cream chip as the sign-in screen, so home reads as the same product. */}
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-amber-700/40 bg-[#f5f1e6] dark:border-gold/30 dark:bg-raised">
+          <img
+            src="/images/khmer-assets/khmer-medallion-lotus-4.webp"
+            alt=""
+            className="h-9 w-9 object-contain"
+          />
+        </div>
+        <h1 className="mt-4 text-center font-heading text-2xl font-bold leading-snug text-amber-900 dark:text-stone-100 sm:text-3xl">
           {t.welcome.greeting}
           {firstName ? `, ${firstName}` : ""}
         </h1>
-        <p className="mt-1 text-center font-khmer text-[14px] text-stone-600 dark:text-stone-400">
+        <p className="mt-2 max-w-md text-center font-khmer text-sm leading-relaxed text-stone-600 dark:text-stone-400">
           {t.welcome.subtitle}
         </p>
 
         {/* The composer itself, so the first thing on screen is where you type. */}
-        {composer && <div className="mt-6 w-full">{composer}</div>}
+        {composer && <div className="mt-8 w-full">{composer}</div>}
       </div>
     </div>
   );

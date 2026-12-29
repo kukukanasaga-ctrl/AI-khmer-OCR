@@ -35,9 +35,9 @@ const REPLY_TOASTS: Record<ResponseLanguage, string> = {
 };
 
 const OPTION =
-  "flex w-full min-w-0 items-center gap-2.5 rounded-xl border px-2.5 py-2 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50";
-const OPTION_ON = "border-gold/70 bg-gold/15 text-amber-800 dark:text-gold";
-const OPTION_OFF = "border-transparent text-stone-700 dark:text-stone-300 hover:border-line hover:bg-raised";
+  "flex w-full min-w-0 items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50";
+const OPTION_ON = "bg-gold/15 text-amber-800 ring-1 ring-inset ring-gold/45 dark:text-gold";
+const OPTION_OFF = "text-stone-700 hover:bg-raised dark:text-stone-300";
 
 interface LanguageDropdownProps {
   size?: "sm" | "md";
@@ -130,27 +130,36 @@ export const LanguageDropdown = memo(function LanguageDropdown({
       onClick={onClick}
       className={cn(OPTION, selected ? OPTION_ON : OPTION_OFF)}
     >
-      <span className="flex w-5 shrink-0 justify-center text-base leading-none" aria-hidden="true">{icon}</span>
+      {/* A neutral chip keeps the flag — or its two-letter fallback — the same size on every OS. */}
+      <span
+        className={cn(
+          "flex h-5 w-6 shrink-0 items-center justify-center rounded-[5px] border text-[12px] leading-none",
+          selected
+            ? "border-gold/40 bg-surface/80 dark:bg-surface/40"
+            : "border-line/70 bg-surface/70 dark:border-line-strong/60 dark:bg-raised/50",
+        )}
+        aria-hidden="true"
+      >
+        {icon}
+      </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-khmer text-[13px] font-semibold">{label}</span>
-        {sub && <span className="block font-khmer text-[10.5px] leading-snug text-stone-500 dark:text-stone-400">{sub}</span>}
+        <span className="block truncate font-khmer text-[12.5px] font-medium leading-tight">{label}</span>
+        {sub && <span className="mt-0.5 block font-khmer text-[10px] leading-snug text-stone-500 dark:text-stone-400">{sub}</span>}
       </span>
       {selected && <Check className="h-3.5 w-3.5 shrink-0 stroke-[2.5]" />}
     </button>
   );
 
   const column = (icon: ReactNode, title: string, hint: string, children: ReactNode) => (
-    <section className="min-w-0 p-2.5" role="radiogroup" aria-label={title}>
-      <header className="mb-2.5 flex items-start gap-2">
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gold/15 text-amber-700 dark:text-gold" aria-hidden="true">
-          {icon}
+    <section className="min-w-0 px-1 py-1" role="radiogroup" aria-label={title}>
+      <header className="mb-1.5 px-1">
+        <span className="flex items-center gap-1.5">
+          <span className="shrink-0 text-amber-700/80 dark:text-gold/80" aria-hidden="true">{icon}</span>
+          <span className="min-w-0 truncate font-khmer text-[11px] font-semibold text-stone-500 dark:text-stone-400">{title}</span>
         </span>
-        <span className="min-w-0">
-          <span className="block font-khmer text-[13px] font-semibold leading-tight text-stone-900 dark:text-[#F5F3EA]">{title}</span>
-          <span className="block font-khmer text-[10.5px] leading-snug text-stone-500 dark:text-stone-400">{hint}</span>
-        </span>
+        <span className="mt-0.5 block font-khmer text-[10px] leading-snug text-stone-400 dark:text-stone-500">{hint}</span>
       </header>
-      <div className="space-y-1">{children}</div>
+      <div className="space-y-0.5">{children}</div>
     </section>
   );
 
@@ -162,7 +171,7 @@ export const LanguageDropdown = memo(function LanguageDropdown({
           onClick={() => setOpen((prev) => !prev)}
           className={cn(
             "flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-[13px] text-stone-800 transition-colors hover:bg-raised dark:text-stone-200 cursor-pointer",
-            open && "bg-raised",
+            open && "bg-raised text-amber-800 dark:text-gold",
           )}
           title={summary}
           aria-label={summary}
@@ -201,11 +210,13 @@ export const LanguageDropdown = memo(function LanguageDropdown({
           role="dialog"
           aria-label={summary}
           className={cn(
-            "z-50 overflow-y-auto scrollbar-thin rounded-2xl border border-line-strong bg-surface shadow-black/20 dark:shadow-black animate-fade-in",
+            "z-50 animate-fade-in",
             inline
-              ? "mt-1.5 max-h-[60vh] w-full p-1 shadow-lg"
+              /* In a narrow popover the panel is an inset group on the popover's own surface, so the
+                 menu has a single scroll area instead of a nested one that clips its last row. */
+              ? "mt-1 w-full rounded-xl border border-line bg-raised/25 p-1"
               : cn(
-                  "absolute w-[30rem] max-w-[calc(100vw-1.5rem)] max-h-[calc(100vh-5rem)] shadow-2xl",
+                  "absolute w-[30rem] max-w-[calc(100vw-1.5rem)] max-h-[calc(100vh-5rem)] overflow-y-auto scrollbar-thin rounded-2xl border border-line-strong bg-surface shadow-2xl shadow-black/20 dark:shadow-black",
                   placement === "top" ? "bottom-full mb-2 left-0 sm:left-auto" : "top-full mt-2 right-0",
                 ),
           )}
@@ -213,16 +224,16 @@ export const LanguageDropdown = memo(function LanguageDropdown({
           {/* Left: the language the AI replies in. Right: the language of menus, buttons and labels. */}
           <div className={cn("grid divide-line", inline ? "grid-cols-1 divide-y" : "grid-cols-2 divide-x")}>
             {column(
-              <MessageSquareText className="h-4 w-4" />,
+              <MessageSquareText className="h-3.5 w-3.5" />,
               p.replyLanguage,
               p.replyLanguageDesc,
               <>
-                {option("auto", replyLang === "auto", () => chooseReply("auto"), <Sparkles className="h-4 w-4 text-amber-600 dark:text-gold" />, p.replyAuto, p.replyAutoDesc)}
+                {option("auto", replyLang === "auto", () => chooseReply("auto"), <Sparkles className="h-3.5 w-3.5 text-amber-600 dark:text-gold" />, p.replyAuto, p.replyAutoDesc)}
                 {SUPPORTED_LANGUAGES.map((lang) => option(lang.code, replyLang === lang.code, () => chooseReply(lang.code), lang.flag, lang.name))}
               </>,
             )}
             {column(
-              <Languages className="h-4 w-4" />,
+              <Languages className="h-3.5 w-3.5" />,
               p.interfaceLanguage,
               p.interfaceLanguageDesc,
               SUPPORTED_LANGUAGES.map((lang) => option(lang.code, interfaceLang === lang.code, () => chooseInterface(lang.code), lang.flag, lang.name)),

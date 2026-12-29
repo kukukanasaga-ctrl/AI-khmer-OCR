@@ -42,7 +42,9 @@ logger = logging.getLogger("cambo.services.workspace_ai")
 
 PAGE_TIMEOUT_SECONDS = 180.0
 # With a separate TRANSCRIPTION_MODEL, a page slower than this moves to GEMINI_MODEL.
-PRIMARY_TIMEOUT_SECONDS = 120.0
+# gemini-3.8-flash reads a dense page in about two minutes while it is under load, so the
+# limit leaves room for that before a page is handed to the (quota-limited) GEMINI_MODEL.
+PRIMARY_TIMEOUT_SECONDS = 240.0
 HELPER_TIMEOUT_SECONDS = 60.0
 RETRY_DELAY_SECONDS = 3.0
 TRANSCRIPTION_CONCURRENCY = 3
