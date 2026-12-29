@@ -584,11 +584,20 @@ export default function App() {
 
         <div className="relative z-10 flex min-w-0 flex-1 flex-col overflow-hidden">
           {route.name === "edit" && !hasDocumentAccess && (
-            <div className="relative min-h-0 flex-1 bg-basalt">
-              <Suspense fallback={<PageFallback />}>
-                <SubscriptionPage />
-              </Suspense>
-            </div>
+            <>
+              <div className="relative min-h-0 flex-1 opacity-40 blur-sm pointer-events-none">
+                <Suspense fallback={<PageFallback />}>
+                  <EditorView key={route.fileId} fileId={route.fileId} />
+                </Suspense>
+              </div>
+              <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-md p-4">
+                <div className="max-h-[85vh] w-full max-w-5xl overflow-y-auto rounded-2xl bg-basalt shadow-2xl">
+                  <Suspense fallback={<PageFallback />}>
+                    <SubscriptionPage />
+                  </Suspense>
+                </div>
+              </div>
+            </>
           )}
 
           {route.name === "edit" && hasDocumentAccess && (
@@ -601,11 +610,20 @@ export default function App() {
 
           {/* My files (the chat stays mounted underneath, so its scroll state survives) */}
           {route.name === "files" && !hasDocumentAccess && (
-            <div className="relative min-h-0 flex-1 bg-basalt">
-              <Suspense fallback={<PageFallback />}>
-                <SubscriptionPage />
-              </Suspense>
-            </div>
+            <>
+              <div className="relative min-h-0 flex-1 opacity-40 blur-sm pointer-events-none">
+                <Suspense fallback={<PageFallback />}>
+                  <FilesView folderId={route.folderId} />
+                </Suspense>
+              </div>
+              <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-md p-4">
+                <div className="max-h-[85vh] w-full max-w-5xl overflow-y-auto rounded-2xl bg-basalt shadow-2xl">
+                  <Suspense fallback={<PageFallback />}>
+                    <SubscriptionPage />
+                  </Suspense>
+                </div>
+              </div>
+            </>
           )}
 
           {route.name === "files" && hasDocumentAccess && (
