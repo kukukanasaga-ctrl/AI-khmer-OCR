@@ -35,7 +35,7 @@ services:
       # Backup keys (comma-separated), tried when a key runs out of quota; used by chat and OCR.
       - GEMINI_API_KEYS=${GEMINI_API_KEYS:-}
       # The model that reads uploaded pages (OCR). Empty = GEMINI_MODEL. Use a strong model for handwriting.
-      - TRANSCRIPTION_MODEL=${TRANSCRIPTION_MODEL:-}
+      - TRANSCRIPTION_MODEL=${TRANSCRIPTION_MODEL:-gemini-3.8-flash}
       - JWT_SECRET=${JWT_SECRET:?Set JWT_SECRET in .env (e.g. openssl rand -hex 32)}
       - DEBUG=false
       - GENERATED_IMAGES_DIR=/app/data/generated_images

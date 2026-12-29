@@ -129,7 +129,9 @@ class Settings(BaseSettings):
     # set by its endpoint (projects/<project>/locations/<region>/endpoints/<id>) and is called with
     # Google Cloud credentials (GOOGLE_APPLICATION_CREDENTIALS) instead of GEMINI_API_KEY; pages it
     # can't read are retried on GEMINI_MODEL.
-    transcription_model: str = ""
+    # gemini-3.8-flash reads documents. It stays on the Gemini provider on purpose: Coarena's
+    # model catalog offers no Gemini model (gemini-3.8-flash there answers 503 model_unavailable).
+    transcription_model: str = "gemini-3.8-flash"
     # Where Files transcription runs: "gemini" (Google's API with GEMINI_API_KEY, TRANSCRIPTION_MODEL)
     # or "coarena" (COARENA_API_KEY; PDF pages are sent as images, since Coarena only reads images)
     # Default to gemini.
