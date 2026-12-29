@@ -447,7 +447,7 @@ export default memo(function Sidebar({
                   <span>{currentTheme === "dark" ? t.topbar.lightBackground : t.topbar.darkBackground}</span>
                 </button>
 
-                <div className="px-2 py-1">
+                <div className="mt-0.5">
                   <LanguageDropdown inline className="w-full" />
                 </div>
 
