@@ -1,27 +1,23 @@
-
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import {
-  User,
-  Mail,
-  Lock,
-  Eye,
-  EyeOff,
-  Moon,
-} from "lucide-react";
+import { AlertCircle, Eye, EyeOff, Loader2, Lock, Mail, Moon, Sun, User } from "lucide-react";
 import { setAuthCredentials, setAuthMode } from "./authSlice";
 import { toggleTheme } from "../theme/themeSlice";
-import {
-  useLoginMutation,
-  useRegisterMutation,
-  useGoogleLoginMutation,
-} from "./authApi";
-import { toast } from "react-hot-toast";
+import { useGoogleLoginMutation, useLoginMutation, useRegisterMutation } from "./authApi";
+import { authErrorMessage } from "./authErrors";
+import { AUTH_COPY, type AuthLanguage } from "./authCopy";
+import AuthBrand from "./AuthBrand";
+import AuthBrandPanel from "./AuthBrandPanel";
 import type { RootState } from "../../store";
 
 const GOOGLE_CLIENT_ID = (
   (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_GOOGLE_CLIENT_ID ?? ""
 ).trim();
+
+const INPUT =
+  "w-full rounded-lg border border-stone-200 bg-white py-2.5 pl-10 pr-3.5 text-sm text-stone-900 placeholder-stone-400 transition-all focus:border-amber-700 focus:outline-none focus:ring-1 focus:ring-amber-700 disabled:opacity-60 dark:border-line dark:bg-surface dark:text-stone-100";
+const INPUT_INVALID = "border-red-400 focus:border-red-500 focus:ring-red-500 dark:border-red-500/60";
+const ICON = "absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400";
 
 interface GoogleCredentialResponse {
   credential?: string;
@@ -51,85 +47,50 @@ interface GoogleIdentityServices {
   };
 }
 
-const I18N = {
-  en: {
-    brand: "SASTRA AI",
-    tagline: "សាស្ត្រា",
-    heroSubtitle: "Cambodian Artificial Intelligence Assistant",
-    heroBody: "Conversations, documents, learning and Cambodia-focused information — in Khmer and English, grounded in sources you can trust.",
-    wisdomQuote: "«ចំណេះដឹងគឺជាអំណាច»",
-    wisdomSub: "KNOWLEDGE IS POWER",
-    createAccount: "Create your account",
-    signUpSubtitle: "Sign up to get started",
-    fullName: "Full Name",
-    fullNamePlaceholder: "Enter your full name",
-    email: "Email",
-    emailPlaceholder: "you@example.com",
-    password: "Password",
-    passwordPlaceholder: "Enter your password",
-    confirmPassword: "Confirm password",
-    confirmPasswordPlaceholder: "Confirm your password",
-    createAccountBtn: "Create account",
-    or: "OR",
-    googleSignIn: "Continue with Google",
-    alreadyHaveAccount: "Already have an account?",
-    logIn: "Log in",
-    copyright: "© 2026 Sastra AI. All rights reserved.",
-    errName: "Please enter your full name",
-    errPassLen: "Password must be at least 6 characters",
-    errPassMatch: "Passwords do not match",
-    errEmailPass: "Please enter your email and password",
-  },
-  km: {
-    brand: "SASTRA AI",
-    tagline: "សាស្ត្រា",
-    heroSubtitle: "ជំនួយការបញ្ញាសិប្បនិម្មិតកម្ពុជា",
-    heroBody: "Conversations, documents, learning and Cambodia-focused information — in Khmer and English, grounded in sources you can trust.",
-    wisdomQuote: "«ចំណេះដឹងគឺជាអំណាច»",
-    wisdomSub: "KNOWLEDGE IS POWER",
-    createAccount: "បង្កើតគណនីរបស់អ្នក",
-    signUpSubtitle: "ចុះឈ្មោះដើម្បីចាប់ផ្តើម",
-    fullName: "ឈ្មោះពេញ",
-    fullNamePlaceholder: "បញ្ចូលឈ្មោះពេញរបស់អ្នក",
-    email: "អ៊ីមែល",
-    emailPlaceholder: "you@example.com",
-    password: "ពាក្យសម្ងាត់",
-    passwordPlaceholder: "បញ្ចូលពាក្យសម្ងាត់",
-    confirmPassword: "ផ្ទៀងផ្ទាត់ពាក្យសម្ងាត់",
-    confirmPasswordPlaceholder: "បញ្ចូលពាក្យសម្ងាត់ម្តងទៀត",
-    createAccountBtn: "បង្កើតគណនី",
-    or: "ឬ",
-    googleSignIn: "បន្តជាមួយ Google",
-    alreadyHaveAccount: "មានគណនីរួចហើយ?",
-    logIn: "ចូលគណនី",
-    copyright: "© 2026 Sastra AI. រក្សាសិទ្ធិគ្រប់យ៉ាង។",
-    errName: "សូមបញ្ចូលឈ្មោះពេញរបស់អ្នក",
-    errPassLen: "ពាក្យសម្ងាត់ត្រូវមានយ៉ាងហោចណាស់ ៦ តួអក្សរ",
-    errPassMatch: "ពាក្យសម្ងាត់ទាំងពីរមិនដូចគ្នាទេ",
-    errEmailPass: "សូមបញ្ចូលអ៊ីមែល និងពាក្យសម្ងាត់របស់អ្នក",
-  },
-};
+type FieldKey = "name" | "email" | "password" | "confirmPassword" | "form";
+type FieldErrors = Partial<Record<FieldKey, string>>;
+
+/** One labelled field, with its validation message directly underneath. */
+function Field({ id, label, error, hint, children }: { id: string; label: string; error?: string; hint?: string; children: ReactNode }) {
+  return (
+    <div className="space-y-1.5">
+      <label htmlFor={id} className="text-xs font-medium text-stone-700 dark:text-stone-300">
+        {label}
+      </label>
+      {children}
+      {error ? (
+        <p id={`${id}-error`} className="text-xs text-red-600 dark:text-red-400">
+          {error}
+        </p>
+      ) : (
+        hint && <p className="text-[11px] text-stone-500 dark:text-stone-400">{hint}</p>
+      )}
+    </div>
+  );
+}
 
 export default function LoginPage() {
   const dispatch = useDispatch();
   const { authMode } = useSelector((s: RootState) => s.auth);
+  const isDark = useSelector((s: RootState) => s.theme.current === "dark");
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [language, setLanguage] = useState<"en" | "km">(() => {
-    return (localStorage.getItem("sastra_lang") as "en" | "km") || "km";
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [language, setLanguage] = useState<AuthLanguage>(() => {
+    return (localStorage.getItem("sastra_lang") as AuthLanguage) || "km";
   });
 
-  const switchLanguage = (lang: "en" | "km") => {
+  const switchLanguage = (lang: AuthLanguage) => {
     setLanguage(lang);
     localStorage.setItem("sastra_lang", lang);
   };
 
-  const t = I18N[language];
-
+  const t = AUTH_COPY[language];
+  const isSignup = authMode === "signup";
 
   const [loginApi, { isLoading: isLoggingIn }] = useLoginMutation();
   const [registerApi, { isLoading: isRegistering }] = useRegisterMutation();
@@ -140,13 +101,23 @@ export default function LoginPage() {
   const googleButtonRef = useRef<HTMLDivElement>(null);
   const googleCallbackRef = useRef<(response: { credential?: string }) => void>(() => {});
 
+  /** Drop the messages for these fields (and any server error) as soon as the person edits. */
+  const clearError = (...fields: FieldKey[]) =>
+    setErrors((prev) => {
+      if (fields.every((field) => !prev[field])) return prev;
+      const next = { ...prev };
+      for (const field of fields) delete next[field];
+      return next;
+    });
+
   const handleGoogleCredential = async (response: { credential?: string }) => {
     if (!response?.credential) return;
+    clearError("form");
     try {
       const res = await googleApi({ credential: response.credential }).unwrap();
       dispatch(setAuthCredentials({ user: res.user, token: res.access_token }));
-    } catch (err: any) {
-      toast.error("Google sign-in failed. Please try again.");
+    } catch {
+      setErrors({ form: t.errGoogle });
     }
   };
   googleCallbackRef.current = handleGoogleCredential;
@@ -196,212 +167,243 @@ export default function LoginPage() {
     };
   }, [language]);
 
-
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (authMode === "signup") {
-      if (!name.trim()) { toast.error(t.errName); return; }
-      if (password.length < 6) { toast.error(t.errPassLen); return; }
-      if (password !== confirmPassword) { toast.error(t.errPassMatch); return; }
-      try {
+    if (isLoading) return;
+
+    const next: FieldErrors = {};
+    if (isSignup) {
+      if (!name.trim()) next.name = t.errName;
+      if (password.length < 6) next.password = t.errPassLen;
+      else if (password !== confirmPassword) next.confirmPassword = t.errPassMatch;
+    } else if (!email.trim() || !password) {
+      next.form = t.errEmailPass;
+    }
+    if (Object.keys(next).length > 0) {
+      setErrors(next);
+      return;
+    }
+    setErrors({});
+
+    try {
+      if (isSignup) {
         const res = await registerApi({ name: name.trim(), email: email.trim().toLowerCase(), password }).unwrap();
         dispatch(setAuthCredentials({ user: res.user, token: res.access_token }));
-      } catch (err: any) {
-        toast.error("Registration failed. Please try again.");
-      }
-    } else {
-      if (!email.trim() || !password) { toast.error(t.errEmailPass); return; }
-      try {
+      } else {
         const res = await loginApi({ email: email.trim().toLowerCase(), password }).unwrap();
         dispatch(setAuthCredentials({ user: res.user, token: res.access_token }));
-      } catch (err: any) {
-        toast.error("Invalid email or password");
       }
+    } catch (err) {
+      const status = (err as { status?: unknown }).status;
+      const message = isSignup
+        ? authErrorMessage(err, language, t.errRegisterFailed)
+        : status === 401
+          ? t.errInvalidCredentials
+          : authErrorMessage(err, language, t.errInvalidCredentials);
+      setErrors({ form: message });
     }
   };
 
+  const switchMode = () => {
+    clearError("name", "email", "password", "confirmPassword", "form");
+    dispatch(setAuthMode(isSignup ? "signin" : "signup"));
+  };
+
   return (
-    <div className="min-h-screen w-screen flex items-center justify-center bg-[#f9f7f2] dark:bg-basalt p-4 sm:p-6 lg:p-8 font-sans select-none">
-      <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 rounded-2xl border border-stone-200 dark:border-line-strong bg-[#f9f7f2] dark:bg-panel shadow-xl overflow-hidden">
-        {/* Left Column: Branding Panel */}
-        <div className="hidden lg:flex flex-col justify-between p-8 sm:p-10 bg-[#f5f1e6] dark:bg-panel">
-          {/* Top: Logo */}
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-amber-700/40 bg-[#f5f1e6]">
-              <svg viewBox="0 0 24 24" className="h-6 w-6 text-amber-800" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-              </svg>
-            </div>
-            <div className="flex flex-col">
-              <span className="font-bold text-amber-900 dark:text-gold text-sm uppercase tracking-wide">SASTRA AI</span>
-              <span className="text-xs text-stone-600 dark:text-stone-400 font-khmer">សាស្ត្រា</span>
-            </div>
-          </div>
+    <div className="flex min-h-screen w-full items-center justify-center bg-[#f9f7f2] p-4 font-sans sm:p-6 lg:p-8 dark:bg-basalt">
+      <div className="grid w-full max-w-5xl grid-cols-1 overflow-hidden rounded-2xl border border-stone-200 bg-[#f9f7f2] shadow-xl lg:grid-cols-2 dark:border-line-strong dark:bg-panel">
+        <AuthBrandPanel copy={t} />
 
-          {/* Middle: Hero text */}
-          <div className="flex-1 flex flex-col justify-center py-8">
-            <p className="text-sm text-stone-600 dark:text-stone-400 font-khmer mb-2">
-              {t.heroSubtitle}
-            </p>
-            <h1 className="text-3xl sm:text-4xl font-bold text-amber-900 dark:text-stone-100 leading-tight mb-4">
-              Khmer Optical Character Recognition,<br />Build to digitize khmer handwritten.
-            </h1>
-            <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed max-w-md">
-              {t.heroBody}
-            </p>
-          </div>
-
-          {/* Bottom: Quote */}
-          <div className="text-center">
-            <span className="text-amber-700 dark:text-gold text-lg">◆</span>
-            <p className="text-sm font-khmer text-stone-700 dark:text-stone-300 mt-2">{t.wisdomQuote}</p>
-            <p className="text-xs uppercase tracking-widest text-stone-500 dark:text-stone-400 mt-1">{t.wisdomSub}</p>
-          </div>
-        </div>
-
-        {/* Right Column: Form Panel */}
-        <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-10 bg-[#f9f7f2] dark:bg-panel relative">
-          {/* Language switch + Dark mode toggle */}
-          <div className="absolute top-4 right-4 flex items-center gap-2">
-            <div className="flex items-center rounded-full border border-stone-200 dark:border-line overflow-hidden">
+        {/* Form panel */}
+        <div className="flex flex-col justify-center bg-[#f9f7f2] p-6 sm:p-8 lg:p-10 dark:bg-panel">
+          {/* Brand for phones (the left panel is hidden there) + language and theme controls */}
+          <div className="mb-6 flex items-start justify-between gap-3">
+            <AuthBrand className="lg:invisible" />
+            <div className="flex shrink-0 items-center gap-2">
+              <div
+                role="group"
+                aria-label={t.language}
+                className="flex items-center overflow-hidden rounded-full border border-stone-200 dark:border-line"
+              >
+                <button
+                  type="button"
+                  onClick={() => switchLanguage("en")}
+                  aria-label="English"
+                  aria-pressed={language === "en"}
+                  className={`px-2.5 py-1 text-base leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700/50 cursor-pointer ${language === "en" ? "bg-amber-700" : "hover:bg-stone-200 dark:hover:bg-raised"}`}
+                >
+                  <span aria-hidden="true">🇺🇸</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => switchLanguage("km")}
+                  aria-label="ភាសាខ្មែរ"
+                  aria-pressed={language === "km"}
+                  className={`px-2.5 py-1 text-base leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700/50 cursor-pointer ${language === "km" ? "bg-amber-700" : "hover:bg-stone-200 dark:hover:bg-raised"}`}
+                >
+                  <span aria-hidden="true">🇰🇭</span>
+                </button>
+              </div>
               <button
                 type="button"
-                onClick={() => switchLanguage("en")}
-                aria-label="English"
-                className={`px-2.5 py-1 text-base leading-none cursor-pointer transition-colors ${language === "en" ? "bg-amber-700" : "hover:bg-stone-200 dark:hover:bg-raised"}`}
+                onClick={() => dispatch(toggleTheme())}
+                aria-label={isDark ? t.switchToLight : t.switchToDark}
+                title={isDark ? t.switchToLight : t.switchToDark}
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-stone-600 transition-colors hover:bg-stone-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700/50 dark:text-stone-300 dark:hover:bg-raised cursor-pointer"
               >
-                🇺🇸
-              </button>
-              <button
-                type="button"
-                onClick={() => switchLanguage("km")}
-                aria-label="Khmer"
-                className={`px-2.5 py-1 text-base leading-none cursor-pointer transition-colors ${language === "km" ? "bg-amber-700" : "hover:bg-stone-200 dark:hover:bg-raised"}`}
-              >
-                🇰🇭
+                {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </button>
             </div>
-            <button type="button" onClick={() => dispatch(toggleTheme())} className="flex h-8 w-8 items-center justify-center rounded-lg text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-raised transition-colors cursor-pointer">
-              <Moon className="h-4 w-4" />
-            </button>
           </div>
 
-          <div className="max-w-sm mx-auto w-full">
-            <h2 className="text-2xl font-bold text-stone-900 dark:text-stone-100 mb-1">{t.createAccount}</h2>
-            <p className="text-sm text-stone-500 dark:text-stone-400 mb-6">{t.signUpSubtitle}</p>
+          <div className="mx-auto w-full max-w-sm">
+            <h2 className="mb-1 text-2xl font-bold text-stone-900 dark:text-stone-100">
+              {isSignup ? t.signUpTitle : t.signInTitle}
+            </h2>
+            <p className="mb-6 text-sm text-stone-500 dark:text-stone-400">
+              {isSignup ? t.signUpSubtitle : t.signInSubtitle}
+            </p>
 
-            {/* Google Sign-In Button */}
-            {GOOGLE_CLIENT_ID ? (
-              <div ref={googleButtonRef} className="w-full min-h-[40px] mb-4" />
-            ) : (
-              <button type="button" disabled className="w-full flex items-center justify-center gap-2.5 rounded-xl border border-stone-200 bg-white py-2.5 text-sm font-medium text-stone-500 opacity-70 cursor-not-allowed mb-4">
-                <span>{t.googleSignIn}</span>
-              </button>
+            {/* Google sign-in is only offered when it is configured for this build. */}
+            {GOOGLE_CLIENT_ID && (
+              <>
+                <div ref={googleButtonRef} className="mb-4 min-h-[40px] w-full" />
+                <div className="mb-4 flex items-center gap-3">
+                  <div className="h-px flex-1 bg-stone-200 dark:bg-line" />
+                  <span className="text-xs font-medium text-stone-500 dark:text-stone-400">{t.or}</span>
+                  <div className="h-px flex-1 bg-stone-200 dark:bg-line" />
+                </div>
+              </>
             )}
 
-            {/* OR Divider */}
-            <div className="flex items-center gap-3 mb-4">
-              <div className="h-px flex-1 bg-stone-200 dark:bg-line" />
-              <span className="text-xs font-medium text-stone-500 dark:text-stone-400">{t.or}</span>
-              <div className="h-px flex-1 bg-stone-200 dark:bg-line" />
-            </div>
-
-            {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-4">
-              {authMode === "signup" && (
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-stone-700 dark:text-stone-300">{t.fullName}</label>
+              {isSignup && (
+                <Field id="auth-name" label={t.fullName} error={errors.name}>
                   <div className="relative">
-                    <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
+                    <User className={ICON} aria-hidden="true" />
                     <input
+                      id="auth-name"
                       type="text"
                       required
+                      autoComplete="name"
+                      disabled={isLoading}
                       value={name}
-                      onChange={(e) => setName(e.target.value)}
+                      onChange={(e) => { setName(e.target.value); clearError("name"); }}
                       placeholder={t.fullNamePlaceholder}
-                      className="w-full rounded-lg border border-stone-200 dark:border-line bg-white dark:bg-surface py-2.5 pl-10 pr-3.5 text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:border-amber-700 focus:outline-none focus:ring-1 focus:ring-amber-700 transition-all"
+                      aria-invalid={!!errors.name}
+                      aria-describedby={errors.name ? "auth-name-error" : undefined}
+                      className={`${INPUT} ${errors.name ? INPUT_INVALID : ""}`}
                     />
                   </div>
-                </div>
+                </Field>
               )}
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-stone-700 dark:text-stone-300">{t.email}</label>
+              <Field id="auth-email" label={t.email} error={errors.email}>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
+                  <Mail className={ICON} aria-hidden="true" />
                   <input
+                    id="auth-email"
                     type="email"
                     required
                     autoComplete="username"
+                    disabled={isLoading}
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => { setEmail(e.target.value); clearError("email", "form"); }}
                     placeholder={t.emailPlaceholder}
-                    className="w-full rounded-lg border border-stone-200 dark:border-line bg-white dark:bg-surface py-2.5 pl-10 pr-3.5 text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:border-amber-700 focus:outline-none focus:ring-1 focus:ring-amber-700 transition-all"
+                    aria-invalid={!!errors.email}
+                    aria-describedby={errors.email ? "auth-email-error" : undefined}
+                    className={`${INPUT} ${errors.email ? INPUT_INVALID : ""}`}
                   />
                 </div>
-              </div>
+              </Field>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-stone-700 dark:text-stone-300">{t.password}</label>
+              <Field
+                id="auth-password"
+                label={t.password}
+                error={errors.password}
+                hint={isSignup ? t.passwordHint : undefined}
+              >
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
+                  <Lock className={ICON} aria-hidden="true" />
                   <input
+                    id="auth-password"
                     type={showPassword ? "text" : "password"}
                     required
-                    autoComplete={authMode === "signup" ? "new-password" : "current-password"}
+                    autoComplete={isSignup ? "new-password" : "current-password"}
+                    disabled={isLoading}
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onChange={(e) => { setPassword(e.target.value); clearError("password", "form"); }}
                     placeholder={t.passwordPlaceholder}
-                    className="w-full rounded-lg border border-stone-200 dark:border-line bg-white dark:bg-surface py-2.5 pl-10 pr-10 text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:border-amber-700 focus:outline-none focus:ring-1 focus:ring-amber-700 transition-all"
+                    aria-invalid={!!errors.password}
+                    aria-describedby={errors.password ? "auth-password-error" : undefined}
+                    className={`${INPUT} pr-10 ${errors.password ? INPUT_INVALID : ""}`}
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 cursor-pointer"
+                    aria-label={showPassword ? t.hidePassword : t.showPassword}
+                    title={showPassword ? t.hidePassword : t.showPassword}
+                    className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-stone-400 transition-colors hover:text-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700/50 dark:hover:text-stone-200 cursor-pointer"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
-              </div>
+              </Field>
 
-              {authMode === "signup" && (
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-stone-700 dark:text-stone-300">{t.confirmPassword}</label>
+              {isSignup && (
+                <Field id="auth-confirm" label={t.confirmPassword} error={errors.confirmPassword}>
                   <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
+                    <Lock className={ICON} aria-hidden="true" />
                     <input
+                      id="auth-confirm"
                       type={showPassword ? "text" : "password"}
                       required
                       autoComplete="new-password"
+                      disabled={isLoading}
                       value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      onChange={(e) => { setConfirmPassword(e.target.value); clearError("confirmPassword"); }}
                       placeholder={t.confirmPasswordPlaceholder}
-                      className="w-full rounded-lg border border-stone-200 dark:border-line bg-white dark:bg-surface py-2.5 pl-10 pr-3.5 text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:border-amber-700 focus:outline-none focus:ring-1 focus:ring-amber-700 transition-all"
+                      aria-invalid={!!errors.confirmPassword}
+                      aria-describedby={errors.confirmPassword ? "auth-confirm-error" : undefined}
+                      className={`${INPUT} ${errors.confirmPassword ? INPUT_INVALID : ""}`}
                     />
                   </div>
-                </div>
+                </Field>
+              )}
+
+              {errors.form && (
+                <p
+                  role="alert"
+                  className="flex items-start gap-2 rounded-lg border border-red-300/70 bg-red-50 px-3 py-2 text-xs leading-relaxed text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300"
+                >
+                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{errors.form}</span>
+                </p>
               )}
 
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full rounded-lg bg-amber-700 hover:bg-amber-800 text-white py-2.5 text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                aria-busy={isLoading}
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-amber-700 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700/50 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer dark:focus-visible:ring-offset-panel"
               >
-                {isLoading ? "Processing..." : authMode === "signin" ? "Sign in" : t.createAccountBtn}
+                {isLoading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                {isLoading ? (isSignup ? t.creatingAccount : t.signingIn) : isSignup ? t.signUpBtn : t.signInBtn}
               </button>
             </form>
 
-            {/* Footer link */}
-            <p className="text-center text-sm text-stone-500 dark:text-stone-400 mt-6">
-              {t.alreadyHaveAccount}{" "}
+            <p className="mt-6 text-center text-sm text-stone-500 dark:text-stone-400">
+              {isSignup ? t.haveAccount : t.noAccount}{" "}
               <button
                 type="button"
-                onClick={() => dispatch(setAuthMode(authMode === "signin" ? "signup" : "signin"))}
-                className="text-amber-700 dark:text-gold font-semibold hover:underline cursor-pointer"
+                onClick={switchMode}
+                className="font-semibold text-amber-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700/50 dark:text-gold cursor-pointer"
               >
-                {authMode === "signin" ? t.createAccountBtn : t.logIn}
+                {isSignup ? t.signInLink : t.signUpLink}
               </button>
             </p>
+
+            <p className="mt-8 text-center text-[11px] text-stone-400 dark:text-stone-500">{t.copyright}</p>
           </div>
         </div>
       </div>
