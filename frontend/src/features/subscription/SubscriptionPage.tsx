@@ -1,37 +1,22 @@
 import { useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import { toast } from "react-hot-toast";
 import { CreditCard, ShieldCheck, Sparkles } from "lucide-react";
-import { navigate } from "../../lib/route";
-import { updateUserProfile } from "../../features/auth/authSlice";
+
+
 import type { RootState } from "../../store";
-import { useGetPlansQuery, useGetStatusQuery, useSubscribeMutation } from "./subscriptionApi";
+import { useGetPlansQuery, useGetStatusQuery } from "./subscriptionApi";
 
 export default function SubscriptionPage() {
-  const dispatch = useDispatch();
   const user = useSelector((s: RootState) => s.auth.user);
   const { data: plansData } = useGetPlansQuery();
   const { data: status } = useGetStatusQuery();
-  const [subscribe, { isLoading }] = useSubscribeMutation();
   const [selected, setSelected] = useState<string>("pro");
 
   const isPaid = status?.status === "active" || user?.subscription_status === "active";
 
-  const handleSubscribe = async (planId: string) => {
-    try {
-      const res = await subscribe({ plan_id: planId }).unwrap();
-      dispatch(
-        updateUserProfile({
-          plan: res.plan,
-          subscription_status: res.status,
-          subscription_expires_at: res.expires_at,
-        }),
-      );
-      toast.success(planId === "free" ? "Switched to Free plan" : "Subscription activated");
-      if (planId !== "free") navigate({ name: "files" });
-    } catch (err: any) {
-      toast.error("Payment failed. Please try again.");
-    }
+  const handleSubscribe = async (_planId: string) => {
+    toast("Payment processing is not available yet.", { icon: "ℹ️" });
   };
 
   const plans = plansData?.plans ?? [];
@@ -95,20 +80,20 @@ export default function SubscriptionPage() {
                 </ul>
                 <button
                   type="button"
-                  disabled={isLoading}
+                  disabled={true}
                   onClick={(e) => {
                     e.stopPropagation();
                     handleSubscribe(plan.id);
                   }}
-                  className={`mt-5 w-full rounded-lg py-2 text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50 ${
+                  className={`mt-5 w-full rounded-lg py-2 text-sm font-semibold transition-colors cursor-not-allowed disabled:opacity-50 ${
                     active
                       ? "bg-emerald-600 text-white"
                       : plan.id === "free"
-                      ? "bg-stone-200 text-stone-800 hover:bg-stone-300 dark:bg-raised dark:text-stone-100"
-                      : "bg-amber-700 text-white hover:bg-amber-800"
+                      ? "bg-stone-200 text-stone-800 dark:bg-raised dark:text-stone-100"
+                      : "bg-amber-700 text-white"
                   }`}
                 >
-                  {active ? "Current plan" : plan.id === "free" ? "Choose Free" : "Pay now"}
+                  {active ? "Current plan" : "Unavailable"}
                 </button>
               </div>
             );
@@ -116,7 +101,7 @@ export default function SubscriptionPage() {
         </div>
 
         <p className="mt-6 text-center text-xs text-stone-500 dark:text-stone-400">
-          Payments are processed securely. By subscribing you agree to the terms of service.
+          Payments are not enabled yet. Subscriptions cannot be purchased at this time.
         </p>
       </div>
     </div>

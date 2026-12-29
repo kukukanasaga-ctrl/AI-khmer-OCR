@@ -68,6 +68,9 @@ async def subscription_status(user: dict = Depends(require_user)):
 
 @router.post("/subscribe")
 async def subscribe(payload: SubscribeRequest, user: dict = Depends(require_user)):
+    # Payments are not wired to a real provider yet, so we do not grant
+    # access through this endpoint.
+    raise HTTPException(status_code=501, detail="Payment processing is not available yet.")
     if payload.plan_id not in PLAN_IDS:
         raise HTTPException(status_code=400, detail="Unknown plan.")
     if payload.plan_id == "free":
