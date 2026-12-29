@@ -19,7 +19,7 @@ export default function AuthBrand({ className }: { className?: string }) {
         </svg>
       </div>
       <div className="flex flex-col">
-        <span className="text-sm font-bold uppercase tracking-wide text-amber-900 dark:text-gold">{copy.brand}</span>
+        <span className="font-heading text-sm font-bold uppercase leading-none tracking-wide text-amber-900 dark:text-gold">{copy.brand}</span>
         <span className="font-khmer text-xs text-stone-600 dark:text-stone-400">{copy.tagline}</span>
       </div>
     </div>

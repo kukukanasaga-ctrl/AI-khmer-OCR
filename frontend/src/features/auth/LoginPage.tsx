@@ -54,7 +54,7 @@ type FieldErrors = Partial<Record<FieldKey, string>>;
 function Field({ id, label, error, hint, children }: { id: string; label: string; error?: string; hint?: string; children: ReactNode }) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="text-xs font-medium text-stone-700 dark:text-stone-300">
+      <label htmlFor={id} className="text-xs font-semibold text-stone-700 dark:text-stone-300">
         {label}
       </label>
       {children}
@@ -210,7 +210,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen w-full items-center justify-center bg-[#f9f7f2] p-4 font-sans sm:p-6 lg:p-8 dark:bg-basalt">
+    <div className="flex min-h-screen w-full items-center justify-center bg-[#f9f7f2] px-4 py-6 font-sans sm:px-8 sm:py-8 dark:bg-basalt">
       <div className="grid w-full max-w-5xl grid-cols-1 overflow-hidden rounded-2xl border border-stone-200 bg-[#f9f7f2] shadow-xl lg:grid-cols-2 dark:border-line-strong dark:bg-panel">
         <AuthBrandPanel copy={t} />
 
@@ -257,7 +257,7 @@ export default function LoginPage() {
           </div>
 
           <div className="mx-auto w-full max-w-sm">
-            <h2 className="mb-1 text-2xl font-bold text-stone-900 dark:text-stone-100">
+            <h2 className="mb-1 font-heading text-2xl font-bold text-stone-900 dark:text-stone-100">
               {isSignup ? t.signUpTitle : t.signInTitle}
             </h2>
             <p className="mb-6 text-sm text-stone-500 dark:text-stone-400">
