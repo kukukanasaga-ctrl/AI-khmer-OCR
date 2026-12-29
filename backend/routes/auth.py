@@ -47,6 +47,9 @@ class UserResponse(BaseModel):
     role: str
     avatar: Optional[str] = None
     created_at: float
+    plan: str = "free"
+    subscription_status: str = "inactive"
+    subscription_expires_at: Optional[float] = None
 
 
 class AuthResponse(BaseModel):
@@ -126,6 +129,9 @@ async def register(req: RegisterRequest):
             role=user["role"],
             avatar=user.get("avatar"),
             created_at=user["created_at"],
+            plan=user.get("plan", "free"),
+            subscription_status=user.get("subscription_status", "inactive"),
+            subscription_expires_at=user.get("subscription_expires_at"),
         ),
     )
 
@@ -162,6 +168,9 @@ async def login(req: LoginRequest):
             role=user["role"],
             avatar=user.get("avatar"),
             created_at=user["created_at"],
+            plan=user.get("plan", "free"),
+            subscription_status=user.get("subscription_status", "inactive"),
+            subscription_expires_at=user.get("subscription_expires_at"),
         ),
     )
 
@@ -253,6 +262,9 @@ async def google_login(req: GoogleLoginRequest):
             role=user["role"],
             avatar=user.get("avatar"),
             created_at=user["created_at"],
+            plan=user.get("plan", "free"),
+            subscription_status=user.get("subscription_status", "inactive"),
+            subscription_expires_at=user.get("subscription_expires_at"),
         ),
     )
 
@@ -286,6 +298,9 @@ async def guest_login():
             role="guest",
             avatar=None,
             created_at=now,
+            plan="free",
+            subscription_status="inactive",
+            subscription_expires_at=None,
         ),
     )
 
@@ -302,6 +317,9 @@ async def get_me(user: Optional[dict] = Depends(get_current_user)):
         role=user.get("role", "member"),
         avatar=user.get("avatar"),
         created_at=user["created_at"],
+        plan=user.get("plan", "free"),
+        subscription_status=user.get("subscription_status", "inactive"),
+        subscription_expires_at=user.get("subscription_expires_at"),
     )
 
 
@@ -333,6 +351,9 @@ async def update_profile(
         role=updated.get("role", "member"),
         avatar=updated.get("avatar"),
         created_at=updated["created_at"],
+        plan=updated.get("plan", "free"),
+        subscription_status=updated.get("subscription_status", "inactive"),
+        subscription_expires_at=updated.get("subscription_expires_at"),
     )
 
 

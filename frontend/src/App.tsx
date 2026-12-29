@@ -58,6 +58,7 @@ const SettingsPage = lazy(() => import("./components/SettingsPage"));
 const EditorView = lazy(() => import("./features/workspace/editor/EditorView"));
 const LearningView = lazy(() => import("./features/learning/LearningView"));
 const NewsView = lazy(() => import("./features/news/NewsPanel"));
+const SubscriptionPage = lazy(() => import("./features/subscription/SubscriptionPage"));
 
 const PageFallback = () => (
   <div className="flex h-full items-center justify-center">
@@ -539,6 +540,8 @@ export default function App() {
 
   const isChat = route.name === "chat";
   const isEmptyChat = isChat && messages.length === 0;
+  const hasDocumentAccess =
+    currentUser?.role === "admin" || currentUser?.role === "guest" || currentUser?.subscription_status === "active";
   const composer = (
     <ChatInput onSend={handleSend} onStop={handleStop} disabled={isStreaming} isStreaming={isStreaming} />
   );
@@ -580,7 +583,15 @@ export default function App() {
         />
 
         <div className="relative z-10 flex min-w-0 flex-1 flex-col overflow-hidden">
-          {route.name === "edit" && (
+          {route.name === "edit" && !hasDocumentAccess && (
+            <div className="relative min-h-0 flex-1 bg-basalt">
+              <Suspense fallback={<PageFallback />}>
+                <SubscriptionPage />
+              </Suspense>
+            </div>
+          )}
+
+          {route.name === "edit" && hasDocumentAccess && (
             <div className="relative min-h-0 flex-1">
               <Suspense fallback={<PageFallback />}>
                 <EditorView key={route.fileId} fileId={route.fileId} />
@@ -589,7 +600,15 @@ export default function App() {
           )}
 
           {/* My files (the chat stays mounted underneath, so its scroll state survives) */}
-          {route.name === "files" && (
+          {route.name === "files" && !hasDocumentAccess && (
+            <div className="relative min-h-0 flex-1 bg-basalt">
+              <Suspense fallback={<PageFallback />}>
+                <SubscriptionPage />
+              </Suspense>
+            </div>
+          )}
+
+          {route.name === "files" && hasDocumentAccess && (
             <div className="relative min-h-0 flex-1">
               <Suspense fallback={<PageFallback />}>
                 <FilesView folderId={route.folderId} />
@@ -609,6 +628,14 @@ export default function App() {
             <div className="relative min-h-0 flex-1 bg-basalt">
               <Suspense fallback={<PageFallback />}>
                 <NewsView />
+              </Suspense>
+            </div>
+          )}
+
+          {route.name === "subscription" && (
+            <div className="relative min-h-0 flex-1 bg-basalt">
+              <Suspense fallback={<PageFallback />}>
+                <SubscriptionPage />
               </Suspense>
             </div>
           )}

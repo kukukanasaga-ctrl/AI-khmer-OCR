@@ -20,6 +20,11 @@ class UserDB(Base):
     created_at = Column(Float, default=time.time, nullable=False)
     updated_at = Column(Float, default=time.time, onupdate=time.time, nullable=False)
 
+    # Subscription / payment state
+    plan = Column(String(32), default="free", server_default="free", nullable=False)  # free, pro, team
+    subscription_status = Column(String(32), default="inactive", server_default="inactive", nullable=False)  # inactive, active, cancelled
+    subscription_expires_at = Column(Float, nullable=True)
+
     # Relationships
     sessions = relationship("ChatSessionDB", back_populates="user", cascade="all, delete-orphan")
 

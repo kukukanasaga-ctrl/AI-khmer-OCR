@@ -7,6 +7,9 @@ export interface UserProfile {
   role: string;
   avatar?: string;
   createdAt: number;
+  plan?: string;
+  subscription_status?: string;
+  subscription_expires_at?: number | null;
 }
 
 interface AuthState {

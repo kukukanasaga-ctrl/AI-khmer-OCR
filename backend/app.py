@@ -21,6 +21,7 @@ from routes import (
     learning,
     news,
     ocr,
+    subscription,
     tools,
     tts,
     workspace,
@@ -161,6 +162,7 @@ app.include_router(tools.router)
 app.include_router(agent.router)
 app.include_router(workspace.router)
 app.include_router(news.router)
+app.include_router(subscription.router)
 app.include_router(demo.router)
 app.include_router(learning.router)
 app.include_router(code_lab.router)

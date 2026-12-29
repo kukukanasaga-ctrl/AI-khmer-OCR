@@ -17,6 +17,7 @@ export type Route =
   | { name: "edit"; fileId: string }
   | { name: "learn"; major?: string; topic?: string; code?: string }
   | { name: "news" }
+  | { name: "subscription" }
   | { name: "settings"; tab?: SettingsTab };
 
 const SETTINGS_TABS: readonly SettingsTab[] = ["general", "appearance", "provider", "account", "privacy"];
@@ -36,6 +37,7 @@ export function parseHash(hash: string): Route {
     return parts[2] && ID.test(parts[2]) ? { name: "learn", major: parts[1], topic: parts[2] } : { name: "learn", major: parts[1] };
   }
   if (parts[0] === "news") return { name: "news" };
+  if (parts[0] === "subscription") return { name: "subscription" };
   if (parts[0] === "settings") return isSettingsTab(parts[1]) ? { name: "settings", tab: parts[1] } : { name: "settings" };
   return { name: "chat" };
 }
@@ -46,6 +48,7 @@ export function routeToHash(route: Route): string {
   if (route.name === "learn" && route.code) return `#/learn/code/${route.code}`;
   if (route.name === "learn") return route.major ? `#/learn/${route.major}${route.topic ? `/${route.topic}` : ""}` : "#/learn";
   if (route.name === "news") return "#/news";
+  if (route.name === "subscription") return "#/subscription";
   if (route.name === "settings") return route.tab && route.tab !== "general" ? `#/settings/${route.tab}` : "#/settings";
   return "#/";
 }

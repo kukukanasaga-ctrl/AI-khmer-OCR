@@ -1,4 +1,4 @@
 """Route package exports."""
-from routes import chat, health, documents, tools
+from routes import chat, health, documents, tools, subscription
 
-__all__ = ["chat", "health", "documents", "tools"]
+__all__ = ["chat", "health", "documents", "tools", "subscription"]

@@ -122,8 +122,8 @@ def decode_access_token(token: str) -> Optional[Dict[str, Any]]:
         return None
 
 
-USER_FIELDS = ("id", "email", "name", "password_hash", "role", "status", "avatar", "created_at")
-UPDATABLE_FIELDS = ("name", "avatar", "role", "password_hash", "status")
+USER_FIELDS = ("id", "email", "name", "password_hash", "role", "status", "avatar", "created_at", "plan", "subscription_status", "subscription_expires_at")
+UPDATABLE_FIELDS = ("name", "avatar", "role", "password_hash", "status", "plan", "subscription_status", "subscription_expires_at")
 
 
 def _user_dict(u: UserDB) -> dict:

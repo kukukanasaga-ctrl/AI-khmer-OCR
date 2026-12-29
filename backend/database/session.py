@@ -136,6 +136,17 @@ async def sync_column_types(conn):
         "ALTER TABLE users ADD COLUMN IF NOT EXISTS status VARCHAR(32) NOT NULL DEFAULT 'active'"
     ))
 
+    # Subscription / payment state.
+    await conn.execute(text(
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS plan VARCHAR(32) NOT NULL DEFAULT 'free'"
+    ))
+    await conn.execute(text(
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS subscription_status VARCHAR(32) NOT NULL DEFAULT 'inactive'"
+    ))
+    await conn.execute(text(
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS subscription_expires_at DOUBLE PRECISION"
+    ))
+
     # Chat turns gained image attachments; backfill the column on existing tables.
     await conn.execute(text(
         "ALTER TABLE chat_turns ADD COLUMN IF NOT EXISTS images JSON NOT NULL DEFAULT '[]'::json"
