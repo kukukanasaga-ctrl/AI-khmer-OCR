@@ -59,13 +59,15 @@ class Settings(BaseSettings):
     # Production frontends must be listed explicitly in ALLOWED_ORIGINS
     # (e.g. https://sastra.example.com). Same-origin deployments behind the
     # bundled nginx proxy don't need CORS at all.
-    allowed_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
-    # Local development and LAN testing (phones on the same Wi-Fi) only. This
-    # used to also match every *.vercel.app / *.pages.dev / *.hf.space /
-    # *.onrender.com / *.koyeb.app site — i.e. anyone's app on those hosts.
+    allowed_origins: str = "http://localhost:5173,http://127.0.0.1:5173,https://sastra-five.vercel.app"
+    # Local development and LAN testing (phones on the same Wi-Fi), plus this
+    # project's own Vercel frontend (production and preview deployments such as
+    # sastra-five.vercel.app). Anyone else's app on *.vercel.app is still
+    # blocked — the host must start with "sastra".
     cors_origin_regex: str = (
         r"^https?://(localhost|127\.0\.0\.1|192\.168\.\d{1,3}\.\d{1,3}|"
-        r"172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3})(:\d+)?$"
+        r"172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|"
+        r"sastra(-[a-zA-Z0-9-]+)?\.vercel\.app)(:\d+)?$"
     )
 
     # --- RAG / Embeddings ---
