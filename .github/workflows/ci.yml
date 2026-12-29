@@ -48,9 +48,11 @@ jobs:
           enable-cache: true
           cache-dependency-glob: "backend/uv.lock"
 
-      - name: Export locked dependencies (CPU-only torch)
+      - name: Export locked dependencies (CPU-only torch, with dev tools)
         run: |
-          uv export --frozen --no-dev --no-hashes --no-emit-project -o /tmp/requirements.txt
+          # The dev group is included on purpose: it holds pytest and pytest-asyncio, which
+          # the test step runs. Exporting with --no-dev left the runner without pytest.
+          uv export --frozen --no-hashes --no-emit-project -o /tmp/requirements.txt
           grep -vE '^(nvidia-|triton|cuda-)' /tmp/requirements.txt > /tmp/requirements-cpu.txt
 
       - name: Install dependencies
