@@ -376,10 +376,10 @@ export default memo(function Sidebar({
                       ) : (
                         <div
                           className={cn(
-                            "group/row flex items-center rounded-lg transition-colors",
+                            "group/row flex items-center rounded-xl border border-transparent transition-colors",
                             isActive
-                              ? "bg-amber-500/10 text-amber-700 dark:bg-white/[0.06] dark:text-amber-300"
-                              : "text-stone-600 hover:bg-raised hover:text-stone-950 dark:text-zinc-400 dark:hover:bg-white/[0.05] dark:hover:text-zinc-100",
+                              ? "border-amber-500/25 bg-amber-500/[0.09] text-amber-800 shadow-sm dark:border-amber-500/20 dark:bg-amber-500/[0.08] dark:text-amber-300"
+                              : "text-stone-600 hover:border-line hover:bg-raised/80 hover:text-stone-950 dark:text-zinc-400 dark:hover:border-white/[0.06] dark:hover:bg-white/[0.05] dark:hover:text-zinc-100",
                           )}
                         >
                           <button
@@ -388,11 +388,11 @@ export default memo(function Sidebar({
                             onClick={() => handleSelectConversation(conv)}
                             aria-current={isActive ? "true" : undefined}
                             title={`${conv.title}\n${formatFullDate(conv.updatedAt)}`}
-                            className="min-w-0 flex-1 px-3 py-1.5 text-left cursor-pointer"
+                            className="min-w-0 flex-1 cursor-pointer px-2.5 py-2 text-left focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-500/60"
                           >
                             <span
                               className={cn(
-                                "block truncate font-khmer text-[12.5px] leading-snug",
+                                "line-clamp-2 break-words font-khmer text-[12.5px] leading-[1.45]",
                                 isActive ? "font-semibold" : "font-medium",
                               )}
                             >
@@ -409,7 +409,7 @@ export default memo(function Sidebar({
                                 setRenameTitle(conv.title);
                                 setRenamingId(conv.id);
                               }}
-                              className="flex h-7 w-7 items-center justify-center rounded-md text-stone-500 transition-colors hover:bg-surface hover:text-amber-600 dark:text-zinc-400 dark:hover:text-amber-400 cursor-pointer"
+                              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-stone-500 transition-colors hover:bg-surface hover:text-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 dark:text-zinc-400 dark:hover:text-amber-400"
                               aria-label={`Rename conversation: ${conv.title}`}
                               title="Rename conversation"
                             >
@@ -418,7 +418,7 @@ export default memo(function Sidebar({
                             <button
                               type="button"
                               onClick={() => setConfirmingId(conv.id)}
-                              className="flex h-7 w-7 items-center justify-center rounded-md text-stone-500 transition-colors hover:bg-rose-500/10 hover:text-rose-500 dark:text-zinc-400 dark:hover:text-rose-400 cursor-pointer"
+                              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-stone-500 transition-colors hover:bg-rose-500/10 hover:text-rose-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/60 dark:text-zinc-400 dark:hover:text-rose-400"
                               title={t.nav.deleteConversation}
                               aria-label={`${t.nav.deleteConversation}: ${conv.title}`}
                             >
