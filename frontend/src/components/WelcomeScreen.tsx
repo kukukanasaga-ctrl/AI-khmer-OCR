@@ -39,7 +39,11 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
         </div>
         <h1 className="mt-4 text-center font-heading text-[26px] font-bold leading-snug tracking-tight text-stone-900 dark:text-white dark:drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] sm:text-[32px]">
           {t.welcome.greeting}
-          {firstName ? `, ${firstName}` : ""}
+          {firstName && (
+            <>
+              , <span className="text-amber-500">{firstName}</span>
+            </>
+          )}
         </h1>
         <p className="mt-2 max-w-xl text-center font-khmer text-[13.5px] leading-relaxed text-stone-600 dark:text-zinc-200/90 dark:drop-shadow-[0_1px_6px_rgba(0,0,0,0.6)] sm:text-[14.5px]">
           {t.welcome.subtitle}

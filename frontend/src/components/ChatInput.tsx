@@ -289,13 +289,14 @@ export default function ChatInput({
         {/* Quick prompt pills (empty state only) */}
         {showQuickPrompts && !pickerOpen && !plusMenuOpen && !mentionOpen && !value && workspaceDocs.length === 0 && (
           <div className="mb-3 flex flex-wrap items-center justify-center gap-2">
-            {[t.welcome.pills.popular, t.welcome.pills.angkor, t.welcome.pills.laws, t.welcome.pills.startup].map((pill) => (
+            {[t.welcome.pills.popular, t.welcome.pills.angkor, t.welcome.pills.laws, t.welcome.pills.startup].map((pill, index) => (
               <button
                 key={pill.label}
                 type="button"
                 disabled={disabled}
                 onClick={() => onSend(pill.prompt)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface/80 px-3.5 py-1.5 text-xs font-medium text-stone-700 backdrop-blur-md transition-colors hover:border-amber-500/50 hover:bg-amber-500/15 disabled:opacity-50 cursor-pointer dark:border-white/15 dark:bg-black/50 dark:text-zinc-50"
+                className="animate-float-in-left inline-flex items-center gap-1.5 rounded-full border border-line bg-surface/80 px-3.5 py-1.5 text-xs font-medium text-stone-700 backdrop-blur-md transition-colors hover:border-amber-500/50 hover:bg-amber-500/15 disabled:opacity-50 cursor-pointer dark:border-white/15 dark:bg-black/50 dark:text-zinc-50"
+                style={{ animationDelay: `${index * 90}ms` }}
               >
                 <Sparkles className="h-3 w-3 text-amber-500 dark:text-amber-400" aria-hidden="true" />
                 {pill.label}

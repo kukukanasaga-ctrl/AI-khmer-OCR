@@ -33,7 +33,8 @@ describe("WelcomeScreen", () => {
     );
     expect(screen.queryByRole("list")).toBeNull();
     expect(screen.queryByRole("button")).toBeNull();
-    expect(screen.getByText(/, Dara/)).toBeTruthy();
+    const greeting = screen.getByRole("heading", { name: "Hello, Dara" });
+    expect(within(greeting).getByText("Dara").className).toContain("text-amber-500");
   });
 
   it("hides decorative images from screen readers", () => {
