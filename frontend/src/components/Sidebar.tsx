@@ -231,14 +231,25 @@ export default memo(function Sidebar({
                 </span>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-stone-600 transition-colors hover:bg-raised md:hidden dark:border-white/10 dark:text-zinc-300 cursor-pointer"
-              aria-label={t.nav.collapseSidebar}
-            >
-              <X className="h-4 w-4" />
-            </button>
+            <div className="flex shrink-0 items-center gap-1">
+              <button
+                type="button"
+                onClick={onToggleCollapse}
+                className="hidden h-8 w-8 items-center justify-center rounded-lg text-stone-500 transition-colors hover:bg-raised hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 md:flex dark:text-zinc-400 dark:hover:bg-white/[0.06] dark:hover:text-zinc-100"
+                title={t.nav.collapseSidebar}
+                aria-label={t.nav.collapseSidebar}
+              >
+                <PanelLeftClose className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface text-stone-600 transition-colors hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 md:hidden dark:border-white/10 dark:text-zinc-300"
+                aria-label={t.nav.collapseSidebar}
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
           </div>
 
           {/* ── New chat + search ── */}
@@ -536,15 +547,6 @@ export default memo(function Sidebar({
             )}
 
             <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={onToggleCollapse}
-                className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-stone-600 transition-colors hover:border-amber-500/40 hover:bg-raised md:flex dark:border-white/10 dark:bg-white/[0.03] dark:text-zinc-300 cursor-pointer"
-                title={t.nav.collapseSidebar}
-                aria-label={t.nav.collapseSidebar}
-              >
-                <PanelLeftClose className="h-4 w-4" />
-              </button>
               <button
                 type="button"
                 onClick={() => setAccountOpen((o) => !o)}
