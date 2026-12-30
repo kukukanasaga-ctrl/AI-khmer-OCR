@@ -319,8 +319,9 @@ function FollowUps({
                 >
                   <Thumbnail url={q.image_url} icon={q.icon} />
                   <span
+                    title={q.question}
                     className={cn(
-                      "min-w-0 flex-1 text-[13.5px] text-foreground/95 transition-colors group-hover:text-foreground",
+                      "min-w-0 flex-1 text-[13.5px] text-foreground/95 transition-colors group-hover:text-foreground line-clamp-2",
                       isKhmerQuestion ? "font-khmer leading-[1.6]" : "leading-snug",
                     )}
                   >

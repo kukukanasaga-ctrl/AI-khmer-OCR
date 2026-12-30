@@ -68,6 +68,8 @@ export default memo(function Sidebar({
   const [renameTitle, setRenameTitle] = useState("");
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [showAllHistory, setShowAllHistory] = useState(false);
+  const visibleConversations = showAllHistory ? conversations : conversations.slice(0, 8);
   const accountRef = useRef<HTMLDivElement>(null);
   const now = new Date();
 
@@ -112,6 +114,19 @@ export default memo(function Sidebar({
     } catch {
       return iso.slice(0, 16).replace("T", " ");
     }
+  };
+  const formatRelative = (iso: string): string => {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return "";
+    const diff = Date.now() - d.getTime();
+    const mins = Math.floor(diff / 60000);
+    if (mins < 1) return "now";
+    if (mins < 60) return `${mins}m`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return `${hrs}h`;
+    const days = Math.floor(hrs / 24);
+    if (days < 7) return `${days}d`;
+    return formatFullDate(iso).split(",")[0] || "";
   };
   const commitRename = (conv: SavedConversation) => {
     const trimmed = renameTitle.trim();
@@ -298,11 +313,11 @@ export default memo(function Sidebar({
               </div>
             ) : (
               <ul className="min-h-0 flex-1 overflow-y-auto scrollbar-thin pr-1 pb-2">
-                {conversations.map((conv, index) => {
+                {visibleConversations.map((conv, index) => {
                   const isActive = route.name === "chat" && conv.sessionId === activeSessionId;
                   const group = conversationGroup(conv.updatedAt, now);
                   const startsGroup =
-                    index === 0 || conversationGroup(conversations[index - 1].updatedAt, now) !== group;
+                    index === 0 || conversationGroup(visibleConversations[index - 1].updatedAt, now) !== group;
                   const isRenaming = renamingId === conv.id;
                   const isConfirming = confirmingId === conv.id;
                   return (
@@ -383,6 +398,9 @@ export default memo(function Sidebar({
                             >
                               {conv.title}
                             </span>
+                            <span className="mt-0.5 block text-[10px] tabular-nums text-stone-400 dark:text-zinc-500">
+                              {formatRelative(conv.updatedAt)}
+                            </span>
                           </button>
                           <div className="mr-1 flex shrink-0 items-center md:hidden md:group-hover/row:flex md:group-focus-within/row:flex">
                             <button
@@ -412,6 +430,17 @@ export default memo(function Sidebar({
                     </li>
                   );
                 })}
+                {conversations.length > 8 && (
+                  <li className="px-1 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setShowAllHistory((v) => !v)}
+                      className="w-full rounded-lg px-3 py-1.5 text-center text-[11.5px] font-medium text-stone-500 transition-colors hover:bg-raised hover:text-amber-700 dark:text-zinc-400 dark:hover:text-amber-300 cursor-pointer"
+                    >
+                      {showAllHistory ? "Show less" : `Show ${conversations.length - 8} more`}
+                    </button>
+                  </li>
+                )}
               </ul>
             )}
           </section>
