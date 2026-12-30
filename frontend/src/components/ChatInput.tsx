@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState, useCallback, type KeyboardEvent, type DragEvent } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-hot-toast";
-import { Send, Square, X, Mic, MicOff, Paperclip, FileText, Newspaper, GraduationCap, Globe, Sparkles, ChevronDown, Plus } from "lucide-react";
-import { selectModel } from "../features/provider/providerSlice";
+import { Send, Square, X, Mic, MicOff, Paperclip, FileText, Newspaper, GraduationCap, Sparkles, Plus } from "lucide-react";
 import { cn } from "../lib/utils";
 import { useTranslation } from "../i18n/useTranslation";
 import {
@@ -13,7 +12,6 @@ import {
   removeWorkspaceDoc,
   sameRef,
   setWorkspaceDocs,
-  setUseTools,
 } from "../features/chat/chatSlice";
 import DocPicker, { type DocPickerHandle } from "../features/workspace/DocPicker";
 import MentionPicker, { type MentionPickerHandle } from "../features/chat/MentionPicker";
@@ -72,10 +70,6 @@ export default function ChatInput({
 
   const attachments = useSelector((s: RootState) => s.chat.attachments);
   const workspaceDocs = useSelector((s: RootState) => s.chat.workspaceDocs);
-  const useTools = useSelector((s: RootState) => s.chat.useTools);
-  const models = useSelector((s: RootState) => s.provider.models);
-  const selectedModelId = useSelector((s: RootState) => s.provider.selectedModelId);
-  const currentModel = models.find((m) => m.id === selectedModelId) ?? models[0];
   // "/" at the start opens the picker of the user's Files folders and documents.
   const pickerOpen = value.startsWith("/");
 
@@ -491,42 +485,6 @@ export default function ChatInput({
                 aria-label={t.input.attachImages}
               >
                 <Paperclip className="h-[18px] w-[18px]" />
-              </button>
-
-              {currentModel && (
-                <label className="relative hidden h-9 max-w-[7.5rem] items-center gap-1 rounded-full px-2 text-[11px] font-medium text-stone-600 transition-colors hover:bg-black/[0.05] focus-within:bg-black/[0.05] dark:text-zinc-300 dark:hover:bg-white/[0.08] dark:focus-within:bg-white/[0.08] sm:flex">
-                  <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-500" aria-hidden="true" />
-                  <select
-                    aria-label="AI model"
-                    value={currentModel.id}
-                    onChange={(e) => dispatch(selectModel(e.target.value))}
-                    className="min-w-0 cursor-pointer appearance-none truncate bg-transparent pr-3 text-[11px] font-medium text-stone-700 focus:outline-none dark:text-zinc-200"
-                  >
-                    {models.map((m) => (
-                      <option key={m.id} value={m.id} className="bg-surface text-stone-900 dark:text-zinc-100">
-                        {m.name}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown className="pointer-events-none absolute right-0.5 h-3.5 w-3.5 text-stone-400" aria-hidden="true" />
-                </label>
-              )}
-
-              <button
-                type="button"
-                onClick={() => dispatch(setUseTools(!useTools))}
-                aria-pressed={useTools}
-                className={cn(
-                  "flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full px-2 text-[12px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 cursor-pointer sm:w-9 sm:px-0 lg:w-auto lg:px-3",
-                  useTools
-                    ? "bg-amber-500/15 text-amber-800 dark:text-amber-300"
-                    : "text-stone-500 hover:bg-black/[0.06] hover:text-stone-900 dark:text-zinc-300 dark:hover:bg-white/[0.08] dark:hover:text-white",
-                )}
-                title="Web search"
-                aria-label="Web search"
-              >
-                <Globe className="h-4 w-4 shrink-0" />
-                <span className="hidden lg:inline">Web search</span>
               </button>
 
               {speech.supported && (

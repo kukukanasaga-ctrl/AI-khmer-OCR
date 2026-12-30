@@ -1,11 +1,12 @@
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, type ComponentType, type KeyboardEvent, type Ref } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { AtSign, BookOpen, Check, CheckCircle2, ChevronLeft, ChevronRight, FileImage, FileText, GraduationCap, Layers, Loader2, Newspaper, Sparkles } from "lucide-react";
+import { AtSign, BookOpen, Check, CheckCircle2, ChevronLeft, ChevronRight, FileImage, FileText, Globe, GraduationCap, Layers, Loader2, Newspaper, Sparkles } from "lucide-react";
 import { useTranslation } from "../../i18n/useTranslation";
 import { cn } from "../../lib/utils";
 import { fmt } from "../../lib/route";
 import type { MessageRef } from "../../types/chat";
 import { GEMINI_MODEL, selectModel, type ModelInfo } from "../provider/providerSlice";
+import { setUseTools } from "./chatSlice";
 import type { RootState } from "../../store";
 import { useListAllFilesQuery, useListFoldersQuery } from "../workspace/workspaceApi";
 import type { WorkspaceFile } from "../workspace/types";
@@ -76,6 +77,7 @@ export default function MentionPicker({ query, onPick, onResetQuery, onClose, pl
   const dispatch = useDispatch();
   const t = all.input;
   const { selectedModelId, models: configuredModels } = useSelector((s: RootState) => s.provider);
+  const useTools = useSelector((s: RootState) => s.chat.useTools);
   const models = useMemo(
     () => configuredModels.filter((model) => model.provider === "gemini"),
     [configuredModels],
@@ -158,6 +160,15 @@ export default function MentionPicker({ query, onPick, onResetQuery, onClose, pl
         subtitle: activeModel.name,
         opens: true,
         choose: () => enter({ kind: "models" }),
+      }, {
+        key: "web-search",
+        icon: Globe,
+        title: t.webSearch,
+        selected: useTools,
+        choose: () => {
+          dispatch(setUseTools(!useTools));
+          onClose();
+        },
       }] : []),
       { key: "docs", icon: FileText, title: t.mentionDocuments, subtitle: t.mentionDocumentsHint, opens: true, choose: () => enter({ kind: "docs" }) },
       { key: "news", icon: Newspaper, title: t.mentionNews, subtitle: t.mentionNewsHint, opens: true, choose: () => enter({ kind: "news" }) },
@@ -348,7 +359,7 @@ export default function MentionPicker({ query, onPick, onResetQuery, onClose, pl
                 type="button"
                 role={plusMenu ? "button" : "option"}
                 aria-selected={plusMenu ? undefined : i === active}
-                aria-pressed={level.kind === "models" ? !!r.selected : undefined}
+                aria-pressed={r.key === "web-search" || level.kind === "models" ? !!r.selected : undefined}
                 aria-disabled={r.disabled || undefined}
                 data-index={i}
                 onMouseDown={(e) => e.preventDefault()}

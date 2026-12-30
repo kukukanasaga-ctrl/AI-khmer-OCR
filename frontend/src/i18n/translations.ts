@@ -277,6 +277,7 @@ export interface TranslationSchema {
     shortcuts: string;
     shortcutsHelp: string;
     attachImages: string;
+    webSearch: string;
     voiceInput: string;
     stopListening: string;
     sendMessage: string;
@@ -1197,6 +1198,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       shortcuts: "ចុច Enter ដើម្បីផ្ញើ · Shift + Enter ដើម្បីចុះបន្ទាត់ · វាយ / សម្រាប់ផ្លូវកាត់ · វាយ @ ដើម្បីភ្ជាប់ឯកសារ ព័ត៌មាន ឬមេរៀន",
       shortcutsHelp: "↑ ↓ ជ្រើសរើស · Enter បញ្ជាក់ · Esc បិទ",
       attachImages: "ភ្ជាប់រូបភាព",
+      webSearch: "ស្វែងរកតាមអ៊ីនធឺណិត",
       voiceInput: "បញ្ចូលសំឡេង",
       stopListening: "បញ្ឈប់ការស្តាប់",
       sendMessage: "ផ្ញើសារ (Enter)",
@@ -2197,6 +2199,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       shortcuts: "Enter to send · Shift + Enter for new line · Type / for shortcuts · @ to add a document, news or a lesson",
       shortcutsHelp: "↑ ↓ navigate · Enter select · Esc close",
       attachImages: "Attach images",
+      webSearch: "Web search",
       voiceInput: "Voice input",
       stopListening: "Stop listening",
       sendMessage: "Send message (Enter)",
@@ -3197,6 +3200,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       shortcuts: "Entrée pour envoyer · Maj + Entrée pour un saut de ligne · Tapez / pour les raccourcis · @ pour joindre un document, une actualité ou une leçon",
       shortcutsHelp: "↑ ↓ naviguer · Entrée sélectionner · Échap fermer",
       attachImages: "Joindre des images",
+      webSearch: "Recherche Web",
       voiceInput: "Saisie vocale",
       stopListening: "Arrêter l'écoute",
       sendMessage: "Envoyer le message (Entrée)",
@@ -4197,6 +4201,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       shortcuts: "按 Enter 发送 · Shift + Enter 换行 · 输入 / 触发快捷菜单 · 输入 @ 添加文档、新闻或课程",
       shortcutsHelp: "↑ ↓ 导航 · Enter 选择 · Esc 关闭",
       attachImages: "上传图片",
+      webSearch: "搜索网络",
       voiceInput: "语音输入",
       stopListening: "停止录音",
       sendMessage: "发送消息 (Enter)",

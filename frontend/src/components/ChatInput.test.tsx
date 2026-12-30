@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { setResponseLanguage } from "../features/chat/chatSlice";
@@ -38,9 +38,10 @@ describe("ChatInput quick prompts", () => {
     expect(onSend).toHaveBeenCalledWith("Summarize the latest major news in Cambodia and cite your sources.");
   });
 
-  it("keeps attachment, web search, model, and send controls in the compact composer", () => {
+  it("keeps the composer uncluttered and moves model and web search into the plus menu", () => {
     const store = makeStore();
     store.dispatch(setResponseLanguage("en"));
+    const initiallyEnabled = store.getState().chat.useTools;
     render(
       <Provider store={store}>
         <ChatInput onSend={vi.fn()} onStop={vi.fn()} disabled={false} isStreaming={false} />
@@ -49,12 +50,16 @@ describe("ChatInput quick prompts", () => {
 
     expect(screen.getByRole("button", { name: "Add to your message" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Attach images" })).toBeTruthy();
-    expect(screen.getByLabelText("AI model")).toBeTruthy();
-
-    const webSearch = screen.getByRole("button", { name: "Web search" });
-    const initiallyPressed = webSearch.getAttribute("aria-pressed");
-    fireEvent.click(webSearch);
-    expect(webSearch.getAttribute("aria-pressed")).not.toBe(initiallyPressed);
     expect(screen.getByRole("button", { name: "Send message (Enter)" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Web search" })).toBeNull();
+    expect(screen.queryByLabelText("AI model")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Add to your message" }));
+    const menu = screen.getByRole("dialog", { name: "Add to your message" });
+    expect(within(menu).getByRole("button", { name: /AI Models/ })).toBeTruthy();
+    const webSearch = within(menu).getByRole("button", { name: "Web search" });
+    expect(webSearch.getAttribute("aria-pressed")).toBe(String(initiallyEnabled));
+    fireEvent.click(webSearch);
+    expect(store.getState().chat.useTools).toBe(!initiallyEnabled);
   });
 });
