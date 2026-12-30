@@ -501,6 +501,7 @@ export default function ChatInput({
                     : "border-amber-500/40 bg-amber-500/10 text-amber-700 hover:bg-amber-500/15 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-300",
                 )}
                 title="Web search"
+                aria-label="Web search"
               >
                 <Globe className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Web Search</span>

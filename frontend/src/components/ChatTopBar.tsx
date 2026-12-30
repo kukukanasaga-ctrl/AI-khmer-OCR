@@ -1,5 +1,5 @@
-import { memo } from "react";
-import { MessageSquare, Share2, Download, Plus, Sparkles, ChevronRight } from "lucide-react";
+import { memo, useEffect, useRef, useState } from "react";
+import { MessageSquare, Share2, Download, Plus, Sparkles, ChevronRight, MoreHorizontal } from "lucide-react";
 import { toast } from "react-hot-toast";
 import type { Message } from "../types/chat";
 
@@ -22,6 +22,16 @@ export default memo(function ChatTopBar({
   messages: Message[];
   onNewChat: () => void;
 }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const close = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
+    };
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, [menuOpen]);
   const handleShare = async () => {
     const text = transcript(title, messages);
     try {
@@ -72,24 +82,38 @@ export default memo(function ChatTopBar({
             <span className="max-w-[9rem] truncate">{modelName}</span>
           </span>
         )}
-        <button
-          type="button"
-          onClick={() => void handleShare()}
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface/70 px-2.5 text-[12px] font-medium text-stone-600 transition-colors hover:border-amber-500/40 hover:text-amber-700 dark:border-white/10 dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:text-amber-300 cursor-pointer"
-          title="Share conversation"
-        >
-          <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-          <span className="hidden sm:inline">Share</span>
-        </button>
-        <button
-          type="button"
-          onClick={handleExport}
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface/70 px-2.5 text-[12px] font-medium text-stone-600 transition-colors hover:border-amber-500/40 hover:text-amber-700 dark:border-white/10 dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:text-amber-300 cursor-pointer"
-          title="Export conversation"
-        >
-          <Download className="h-3.5 w-3.5" aria-hidden="true" />
-          <span className="hidden sm:inline">Export</span>
-        </button>
+        <div className="relative" ref={menuRef}>
+          <button
+            type="button"
+            onClick={() => setMenuOpen((o) => !o)}
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface/70 px-2.5 text-[12px] font-medium text-stone-600 transition-colors hover:border-amber-500/40 hover:text-amber-700 dark:border-white/10 dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:text-amber-300 cursor-pointer"
+            title="More actions"
+            aria-label="More actions"
+            aria-expanded={menuOpen}
+          >
+            <MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+          {menuOpen && (
+            <div className="absolute right-0 top-full z-30 mt-1.5 w-40 rounded-xl border border-line-strong bg-surface/95 p-1.5 shadow-xl backdrop-blur-md dark:border-white/10">
+              <button
+                type="button"
+                onClick={() => { setMenuOpen(false); void handleShare(); }}
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12px] font-medium text-stone-700 transition-colors hover:bg-raised hover:text-amber-700 dark:text-zinc-200 dark:hover:text-amber-300 cursor-pointer"
+              >
+                <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Share
+              </button>
+              <button
+                type="button"
+                onClick={() => { setMenuOpen(false); handleExport(); }}
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12px] font-medium text-stone-700 transition-colors hover:bg-raised hover:text-amber-700 dark:text-zinc-200 dark:hover:text-amber-300 cursor-pointer"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                Export
+              </button>
+            </div>
+          )}
+        </div>
         <button
           type="button"
           onClick={onNewChat}
