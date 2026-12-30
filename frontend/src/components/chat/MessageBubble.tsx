@@ -183,7 +183,7 @@ export const MessageBubble = memo(function MessageBubble({
               <span className="font-khmer text-[13px] text-stone-600 dark:text-[#A3AA9E]">{stageLabel}</span>
             </div>
           ) : (
-            <div className="markdown lesson-content max-w-prose text-stone-900 dark:text-stone-100 text-[15.5px] sm:text-[16px] leading-[1.85]">
+            <div className="lesson-content max-w-prose">
               {cleanContent && (
                 <MarkdownContent content={formattedContent} />
               )}

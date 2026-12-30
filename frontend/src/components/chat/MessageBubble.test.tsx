@@ -62,7 +62,9 @@ describe("assistant reply header", () => {
 
   it("renders the assistant reply without a chat bubble background or border", () => {
     const { container } = show("The answer");
-    const body = container.querySelector(".markdown")?.parentElement;
+    const body = container.querySelector(".lesson-content");
+    expect(body).not.toBeNull();
+    expect(body?.classList.contains("markdown")).toBe(false);
     expect(body?.className).not.toContain("bg-surface");
     expect(body?.className).not.toContain("border-line");
   });
