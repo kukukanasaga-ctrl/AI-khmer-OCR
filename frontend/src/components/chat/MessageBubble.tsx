@@ -111,7 +111,7 @@ export const MessageBubble = memo(function MessageBubble({
                   "chat-copy w-fit rounded-2xl rounded-tr-md bg-amber-500/10 border border-amber-500/25 px-4 py-2.5 text-left text-stone-900 shadow-sm backdrop-blur-sm dark:bg-amber-500/[0.08] dark:text-zinc-100",
                   isImageOnly && "border-0 bg-transparent p-0 shadow-none",
                 )
-              : "w-full py-1 text-stone-900 dark:text-zinc-100",
+              : "w-full py-1 text-stone-900 dark:text-zinc-100 glass-panel rounded-2xl shadow-[0_10px_32px_rgba(0,0,0,0.12)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.55)]",
             hasError &&
               "border border-destructive/40 bg-destructive/10 text-destructive p-3 rounded-xl",
             !isUser && isEmpty && isStreaming && "!w-fit min-w-48 py-2",
@@ -183,7 +183,7 @@ export const MessageBubble = memo(function MessageBubble({
               <span className="font-khmer text-[13px] text-stone-600 dark:text-[#A3AA9E]">{stageLabel}</span>
             </div>
           ) : (
-            <div className="markdown text-stone-900 dark:text-stone-100 text-[15.5px] sm:text-[16px]">
+            <div className="markdown lesson-content max-w-prose text-stone-900 dark:text-stone-100 text-[15.5px] sm:text-[16px]">
               {cleanContent && (
                 <MarkdownContent content={formattedContent} />
               )}
