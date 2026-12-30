@@ -60,6 +60,13 @@ describe("assistant reply header", () => {
     expect(container.querySelectorAll("time")).toHaveLength(1);
   });
 
+  it("renders the assistant reply without a chat bubble background or border", () => {
+    const { container } = show("The answer");
+    const body = container.querySelector(".markdown")?.parentElement;
+    expect(body?.className).not.toContain("bg-surface");
+    expect(body?.className).not.toContain("border-line");
+  });
+
   it("offers copy, listen, share, pin and feedback, but no export or download", () => {
     show("The answer");
     expect(screen.getByRole("button", { name: /copy/i })).toBeTruthy();
