@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useCallback, type KeyboardEvent, type DragEvent } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-hot-toast";
-import { Send, Square, X, Mic, MicOff, Paperclip, FileText, Newspaper, GraduationCap, Plus, Globe, Sparkles, ChevronDown } from "lucide-react";
+import { Send, Square, X, Mic, MicOff, Paperclip, FileText, Newspaper, GraduationCap, Globe, Sparkles, ChevronDown } from "lucide-react";
 import { selectModel } from "../features/provider/providerSlice";
 import { cn } from "../lib/utils";
 import { useTranslation } from "../i18n/useTranslation";
@@ -287,9 +287,9 @@ export default function ChatInput({
                 type="button"
                 disabled={disabled}
                 onClick={() => onSend(pill.prompt)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/50 px-3.5 py-1.5 text-xs font-medium text-zinc-50 backdrop-blur-md transition-colors hover:border-amber-500/50 hover:bg-amber-500/15 disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface/80 px-3.5 py-1.5 text-xs font-medium text-stone-700 backdrop-blur-md transition-colors hover:border-amber-500/50 hover:bg-amber-500/15 disabled:opacity-50 cursor-pointer dark:border-white/15 dark:bg-black/50 dark:text-zinc-50"
               >
-                <Sparkles className="h-3 w-3 text-amber-400" aria-hidden="true" />
+                <Sparkles className="h-3 w-3 text-amber-500 dark:text-amber-400" aria-hidden="true" />
                 {pill.label}
               </button>
             ))}
@@ -461,8 +461,7 @@ export default function ChatInput({
                 aria-expanded={plusMenuOpen}
                 data-plus-menu-trigger
               >
-                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Attach</span>
+                <span>+ Attach</span>
               </button>
               <button
                 type="button"
@@ -499,7 +498,7 @@ export default function ChatInput({
                   "flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 cursor-pointer",
                   useTools
                     ? "border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-300"
-                    : "border-line bg-surface/70 text-stone-600 hover:border-amber-500/50 hover:bg-raised dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-300",
+                    : "border-amber-500/40 bg-amber-500/10 text-amber-700 hover:bg-amber-500/15 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-300",
                 )}
                 title="Web search"
               >
@@ -563,7 +562,7 @@ export default function ChatInput({
                   onClick={handleSubmit}
                   disabled={!value.trim() && attachments.length === 0}
                   className={cn(
-                    "flex h-9 w-9 items-center justify-center rounded-xl transition-[filter,transform,background-color,color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface cursor-pointer",
+                    "flex h-9 w-9 items-center justify-center rounded-full transition-[filter,transform,background-color,color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface cursor-pointer",
                     value.trim() || attachments.length > 0
                       ? "amber-cta active:scale-95"
                       : "cursor-not-allowed border border-line bg-raised text-stone-400 dark:border-white/10 dark:text-zinc-500",

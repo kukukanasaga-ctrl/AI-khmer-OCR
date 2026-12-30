@@ -6,7 +6,6 @@ import {
   Newspaper,
   Settings,
   PanelLeftClose,
-  Plus,
   X,
   Trash2,
   MessageSquare,
@@ -237,8 +236,7 @@ export default memo(function Sidebar({
               }}
               className="amber-cta flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-[13px] font-semibold transition-all cursor-pointer active:scale-[0.99]"
             >
-              <Plus className="h-4 w-4 stroke-[2.5]" />
-              New conversation
+              + New conversation
             </button>
             <button
               type="button"
