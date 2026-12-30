@@ -67,6 +67,15 @@ describe("assistant reply header", () => {
     expect(body?.className).not.toContain("border-line");
   });
 
+  it("keeps response actions lightweight and the timestamp aligned to the edge", () => {
+    const { container } = show("The answer");
+    const copyButton = screen.getByRole("button", { name: /copy message/i });
+    const toolbar = copyButton.parentElement;
+    expect(toolbar?.className).not.toContain("border-line");
+    expect(toolbar?.className).not.toContain("bg-surface");
+    expect(container.querySelector("time")?.className).toContain("ml-auto");
+  });
+
   it("offers copy, listen, share, pin and feedback, but no export or download", () => {
     show("The answer");
     expect(screen.getByRole("button", { name: /copy/i })).toBeTruthy();

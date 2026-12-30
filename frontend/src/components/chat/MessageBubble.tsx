@@ -267,8 +267,8 @@ export const MessageBubble = memo(function MessageBubble({
         {!isEmpty && !(isLast && isStreaming) && (
           <div
             className={cn(
-              "mt-0.5 flex flex-wrap items-center gap-0.5 rounded-xl border border-line/70 bg-surface/40 px-1.5 py-1 text-stone-500 backdrop-blur-sm transition-colors duration-200 hover:border-amber-500/30 dark:border-white/[0.07] dark:bg-white/[0.025] dark:text-zinc-400",
-              isUser ? "flex-row-reverse" : "flex-row",
+              "mt-1 flex items-center gap-1 text-stone-500 dark:text-zinc-400",
+              isUser ? "flex-row-reverse" : "w-full",
             )}
           >
             <CopyButton text={message.content} />
@@ -281,7 +281,7 @@ export const MessageBubble = memo(function MessageBubble({
                   <PinButton message={message} />
                   <ShareResponseButton text={cleanContent} />
                 </span>
-                <time dateTime={message.timestamp} className="ml-1.5 tabular-nums text-xs font-sans">
+                <time dateTime={message.timestamp} className="ml-auto px-1 tabular-nums text-[11px] font-sans text-muted-foreground">
                   {formatTime(message.timestamp)}
                 </time>
               </>

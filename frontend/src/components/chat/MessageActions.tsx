@@ -89,7 +89,7 @@ export function CopyButton({ text }: { text: string }) {
     <button
       type="button"
       onClick={handleCopy}
-      className="inline-flex h-9 sm:h-7 min-w-9 sm:min-w-0 justify-center items-center gap-1 rounded-lg px-2 text-xs font-medium text-stone-600 dark:text-zinc-400 transition-colors hover:bg-raised hover:text-amber-700 dark:hover:text-amber-300"
+      className="inline-flex h-8 min-w-9 items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-medium text-stone-600 transition-colors hover:bg-raised hover:text-amber-700 dark:text-zinc-400 dark:hover:text-amber-300"
       aria-label="Copy message"
       title="Copy"
     >
