@@ -21,6 +21,18 @@ describe("ChatTopBar", () => {
     expect(container.querySelector(".lucide-sparkles")).toBeNull();
   });
 
+  it("renders a fully transparent top bar", () => {
+    const { container } = render(
+      <Provider store={makeStore()}>
+        <ChatTopBar title="Current conversation" messages={[]} onNewChat={() => {}} />
+      </Provider>,
+    );
+
+    const header = container.querySelector("header");
+    expect(header?.className).toContain("bg-transparent");
+    expect(header?.className).not.toContain("backdrop-blur");
+  });
+
   it("restores a collapsed sidebar when its header control is clicked", () => {
     const toggle = vi.fn();
     render(

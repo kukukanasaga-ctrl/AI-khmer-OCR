@@ -63,7 +63,7 @@ export default memo(function ChatTopBar({
   };
 
   return (
-    <header className="relative z-20 flex shrink-0 items-center gap-2 border-b border-line bg-basalt/80 px-3 py-2.5 backdrop-blur-md sm:px-5 dark:border-white/[0.07]">
+    <header className="relative z-20 flex shrink-0 items-center gap-2 border-b border-line bg-transparent px-3 py-2.5 sm:px-5 dark:border-white/[0.07]">
       <SidebarToggle className="h-8 w-8 rounded-lg border-transparent bg-transparent shadow-none hover:bg-raised" />
       <nav
         aria-label="Conversation breadcrumb"
