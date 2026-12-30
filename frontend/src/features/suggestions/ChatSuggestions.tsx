@@ -278,7 +278,7 @@ function FollowUps({
       {status === "loading" ? (
         <div className="space-y-1.5" aria-label={ts.loading}>
           {[0, 1, 2].map((i) => (
-            <div key={i} aria-hidden="true" className="flex items-center gap-2.5 rounded-lg border border-line/70 bg-surface/75 px-2.5 py-1.5">
+            <div key={i} aria-hidden="true" className="flex items-center gap-2.5 rounded-lg border border-amber-500/20 bg-amber-500/5 px-2.5 py-1.5">
               <span className="h-8 w-8 shrink-0 rounded-md bg-raised motion-safe:animate-pulse" />
               <span className="h-3 flex-1 rounded bg-raised motion-safe:animate-pulse" style={{ maxWidth: `${74 - i * 12}%` }} />
               <span className="h-6 w-6 shrink-0 rounded-md bg-raised/70 motion-safe:animate-pulse" />
@@ -312,7 +312,7 @@ function FollowUps({
                   disabled={disabled || refreshing}
                   aria-label={ts.askQuestion.replace("{question}", q.question)}
                   className={cn(
-                    "group flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl border border-black/10 bg-white/55 px-3 py-2 text-left backdrop-blur-md dark:border-white/10 dark:bg-white/[0.035]",
+                    "group flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-left backdrop-blur-md dark:border-amber-500/40 dark:bg-amber-500/10",
                     "transition-all duration-150 hover:border-amber-500/45 hover:bg-amber-500/[0.08] hover:shadow-[0_6px_20px_-8px_rgba(245,158,11,0.4)] active:scale-[0.998] disabled:cursor-not-allowed disabled:opacity-60",
                     FOCUS,
                   )}
