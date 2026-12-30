@@ -137,7 +137,7 @@ export function LessonPanel({ t, major, practice = false, path, language, locale
 
   return (
     <aside
-      className="flex h-full min-h-0 flex-col overflow-hidden rounded-[4px] border border-line bg-panel shadow-[0_10px_32px_rgba(0,0,0,0.12)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.55)]"
+      className="glass-panel flex h-full min-h-0 flex-col overflow-hidden rounded-2xl shadow-[0_10px_32px_rgba(0,0,0,0.12)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.55)]"
       aria-label={label(topic, locale)}
     >
       <header className="shrink-0 border-b border-line px-4 py-3 sm:px-5">
@@ -197,7 +197,7 @@ export function LessonPanel({ t, major, practice = false, path, language, locale
           </div>
         )}
         {lesson && (
-          <article className="lesson-content" aria-busy={status === "streaming"}>
+          <article className="lesson-content max-w-prose" aria-busy={status === "streaming"}>
             <MarkdownContent
               content={lesson}
               codeAction={(code, lang) => (status === "done" && fileForSnippet(lang) ? <OpenExample code={code} language={lang} lab={lab} label={codeT.openInLab} failed={codeT.openFailed} /> : null)}

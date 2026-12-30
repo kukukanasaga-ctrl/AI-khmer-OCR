@@ -8,13 +8,16 @@
      (Tailwind: bg-basalt, bg-panel, bg-surface, bg-raised, border-line,
      border-line-strong), so the whole UI can be lightened or darkened here. */
   :root {
-    --sa-basalt: 255 255 255;    /* #FFFFFF white page */
-    --sa-panel: 247 248 246;     /* #F7F8F6 sidebar, top bar */
+    --sa-basalt: 250 249 246;    /* #FAF9F6 warm white page */
+    --sa-panel: 244 243 239;     /* #F4F3EF sidebar, top bar */
     --sa-surface: 255 255 255;   /* #FFFFFF cards, inputs, menus */
-    --sa-raised: 239 241 237;    /* #EFF1ED hover, selected */
-    --sa-line: 223 227 220;      /* #DFE3DC borders */
-    --sa-line-strong: 194 200 190;/* #C2C8BE emphasised borders */
-    --sa-ink: 20 24 19;          /* #141813 primary text */
+    --sa-raised: 238 236 231;    /* #EEECE7 hover, selected */
+    --sa-line: 226 223 216;      /* #E2DFD8 borders */
+    --sa-line-strong: 200 196 187;/* #C8C4BB emphasised borders */
+    --sa-ink: 24 24 27;          /* #18181B primary text */
+    --sa-glass: 255 255 255;     /* glassmorphic cards (light) */
+    --sa-gold: 245 158 11;       /* #F59E0B amber (Cambodian gold) */
+    --sa-gold-light: 251 191 36; /* #FBBF24 light gold */
   }
 
   /* ═══════════════ LIGHT THEME (Clean White & Angkor Gold) ═══════════════ */
@@ -66,51 +69,54 @@
 
   /* ═══════════════ DARK THEME (Obsidian Black & Radiant Gold) ═══════════════ */
   .dark {
-    --sa-basalt: 11 13 10;       /* #0B0D0A black page */
-    --sa-panel: 17 20 16;        /* #111410 sidebar, top bar */
-    --sa-surface: 25 30 23;      /* #191E17 cards, inputs, menus */
-    --sa-raised: 35 42 32;       /* #232A20 hover, selected */
-    --sa-line: 50 58 46;         /* #323A2E borders */
-    --sa-line-strong: 76 88 70;  /* #4C5846 emphasised borders */
-    --sa-ink: 245 243 234;       /* #F5F3EA primary text */
+    --sa-basalt: 11 12 14;       /* #0B0C0E obsidian page */
+    --sa-panel: 18 20 23;        /* #121417 sidebar, top bar */
+    --sa-surface: 24 26 31;      /* #181A1F cards, inputs, menus */
+    --sa-raised: 34 37 43;       /* #22252B hover, selected */
+    --sa-line: 44 47 55;         /* #2C2F37 borders */
+    --sa-line-strong: 68 72 82;  /* #444852 emphasised borders */
+    --sa-ink: 244 244 245;       /* #F4F4F5 primary text */
+    --sa-glass: 24 26 31;        /* rgba(24, 26, 31, .7) glass cards */
+    --sa-gold: 245 158 11;       /* #F59E0B amber */
+    --sa-gold-light: 251 191 36; /* #FBBF24 */
 
-    --background: 108 14% 5%;
-    --foreground: 48 33% 94%;
-    --card: 108 13% 9%;
-    --card-foreground: 48 33% 94%;
-    --primary: 43 88% 56%;
-    --primary-foreground: 108 14% 7%;
-    --secondary: 108 12% 15%;
-    --secondary-foreground: 48 33% 94%;
-    --muted: 108 12% 14%;
-    --muted-foreground: 96 7% 65%;
-    --accent: 43 88% 56%;
-    --accent-foreground: 108 14% 7%;
+    --background: 220 12% 5%;
+    --foreground: 240 5% 96%;
+    --card: 220 12% 8%;
+    --card-foreground: 240 5% 96%;
+    --primary: 38 92% 50%;
+    --primary-foreground: 220 12% 6%;
+    --secondary: 220 10% 13%;
+    --secondary-foreground: 240 5% 96%;
+    --muted: 220 10% 12%;
+    --muted-foreground: 220 7% 65%;
+    --accent: 38 92% 50%;
+    --accent-foreground: 220 12% 6%;
     --destructive: 0 72% 58%;
     --destructive-foreground: 0 0% 100%;
-    --border: 102 12% 20%;
-    --input: 102 12% 19%;
-    --ring: 43 88% 56%;
+    --border: 220 10% 18%;
+    --input: 220 10% 18%;
+    --ring: 38 92% 50%;
     --radius: 0.95rem;
 
     /* Chat-specific colors */
-    --chat-user: 43 88% 56%;
-    --chat-user-foreground: 108 14% 7%;
-    --chat-assistant: 108 13% 9%;
-    --chat-assistant-foreground: 48 33% 94%;
-    --chat-ai-accent: 160 70% 45%;
+    --chat-user: 38 92% 50%;
+    --chat-user-foreground: 220 12% 6%;
+    --chat-assistant: 220 12% 8%;
+    --chat-assistant-foreground: 240 5% 96%;
+    --chat-ai-accent: 38 92% 50%;
 
     /* Code block */
-    --code-bg: 108 14% 7%;
-    --code-header: 108 13% 11%;
-    --code-border: 102 12% 20%;
+    --code-bg: 220 12% 6%;
+    --code-header: 220 12% 10%;
+    --code-border: 220 10% 18%;
 
     /* Sidebar */
-    --sidebar-bg: 108 13% 8%;
-    --sidebar-border: 102 12% 18%;
+    --sidebar-bg: 220 13% 7%;
+    --sidebar-border: 220 10% 16%;
 
     /* Scrollbar */
-    --scrollbar-thumb: 102 12% 24%;
+    --scrollbar-thumb: 220 8% 28%;
   }
 
   /* ═══════════════ LOCAL AUTHENTIC KHMER FONTS ═══════════════ */
@@ -295,6 +301,45 @@
 }
 
 @layer utilities {
+  /* ── Glassmorphic surfaces (obsidian glass in dark, frosted white in light) ── */
+  .glass-panel {
+    border: 1px solid rgba(0, 0, 0, 0.07);
+    background-color: rgb(var(--sa-glass) / 0.74);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .dark .glass-panel {
+    border-color: rgba(255, 255, 255, 0.1);
+    background-color: rgb(var(--sa-glass) / 0.7);
+  }
+  .glass-card {
+    border: 1px solid rgba(0, 0, 0, 0.07);
+    background-color: rgb(var(--sa-glass) / 0.62);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+  }
+  .dark .glass-card {
+    border-color: rgba(255, 255, 255, 0.09);
+    background-color: rgb(var(--sa-glass) / 0.62);
+  }
+  .glass-card:hover {
+    border-color: rgba(245, 158, 11, 0.4);
+  }
+  /* ── Amber gradient primary action (Cambodian gold) ── */
+  .amber-cta {
+    background-image: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: #140e04;
+    box-shadow: 0 6px 20px -6px rgba(245, 158, 11, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+  .amber-cta:hover {
+    filter: brightness(1.07);
+    box-shadow: 0 8px 26px -6px rgba(245, 158, 11, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  }
+  .amber-glow {
+    box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.4), 0 10px 34px -10px rgba(245, 158, 11, 0.5);
+  }
+
   /* ── Hidden scrollbar (swipeable rows) ── */
   .scrollbar-none {
     scrollbar-width: none;
@@ -449,11 +494,11 @@
     font-size: 1.65rem;
     font-weight: 700;
     line-height: 1.35;
-    color: #171C15;
+    color: #18181B;
     letter-spacing: normal;
   }
   .dark .markdown h1 {
-    color: #F5F3EA;
+    color: #F4F4F5;
   }
   
   .markdown h2 {
@@ -463,11 +508,11 @@
     font-size: 1.35rem;
     font-weight: 600;
     line-height: 1.4;
-    color: #171C15;
+    color: #18181B;
     letter-spacing: normal;
   }
   .dark .markdown h2 {
-    color: #F5F3EA;
+    color: #F4F4F5;
   }
   
   .markdown h3 {
@@ -477,11 +522,11 @@
     font-size: 1.15rem;
     font-weight: 600;
     line-height: 1.45;
-    color: #171C15;
+    color: #18181B;
     letter-spacing: normal;
   }
   .dark .markdown h3 {
-    color: #F5F3EA;
+    color: #F4F4F5;
   }
 
   .markdown strong {
@@ -496,18 +541,26 @@
     font-style: italic;
   }
 
-  .markdown blockquote {
+  .markdown blockquote,
+  .lesson-content blockquote {
     margin-top: 1.25rem;
     margin-bottom: 1.25rem;
     border-left: 3px solid #D97706;
-    padding: 0.85rem 1.2rem;
-    background: rgba(217, 119, 6, 0.08);
-    border-radius: 0.6rem;
-    line-height: 1.8;
+    border-top: 1px solid rgba(217, 119, 6, 0.16);
+    border-right: 1px solid rgba(217, 119, 6, 0.16);
+    border-bottom: 1px solid rgba(217, 119, 6, 0.16);
+    padding: 0.95rem 1.2rem;
+    background: rgba(245, 158, 11, 0.08);
+    border-radius: 0.75rem;
+    line-height: 1.85;
   }
-  .dark .markdown blockquote {
-    border-left-color: #FBBF24;
-    background: rgba(251, 191, 36, 0.08);
+  .dark .markdown blockquote,
+  .dark .lesson-content blockquote {
+    border-left-color: #F59E0B;
+    border-top-color: rgba(245, 158, 11, 0.22);
+    border-right-color: rgba(245, 158, 11, 0.22);
+    border-bottom-color: rgba(245, 158, 11, 0.22);
+    background: rgba(245, 158, 11, 0.08);
   }
 
   .markdown a {

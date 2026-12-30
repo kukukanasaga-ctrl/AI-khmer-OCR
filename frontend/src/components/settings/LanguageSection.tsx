@@ -7,9 +7,11 @@ import { useTranslation } from "../../i18n/useTranslation";
 import { SettingsSection } from "./SettingsSection";
 
 const OPTION =
-  "flex flex-col items-center justify-center gap-0.5 rounded-xl border px-2 py-2.5 text-center transition-colors cursor-pointer";
-const OPTION_ON = "border-gold bg-gold/15 text-amber-800 dark:text-gold";
-const OPTION_OFF = "border-line bg-surface text-stone-700 dark:text-stone-300 hover:border-gold/50 hover:bg-raised";
+  "relative flex flex-col items-start justify-center gap-1 rounded-xl border px-3 py-3 text-left transition-all duration-200 cursor-pointer";
+const OPTION_ON =
+  "border-amber-500/60 bg-amber-500/[0.08] text-amber-800 ring-1 ring-inset ring-amber-500/25 shadow-[0_10px_28px_-16px_rgba(245,158,11,0.55)] dark:text-amber-300";
+const OPTION_OFF =
+  "border-black/10 bg-white/55 text-stone-700 hover:border-amber-500/40 hover:bg-white/80 dark:border-white/10 dark:bg-white/[0.035] dark:text-zinc-300 dark:hover:bg-white/[0.06]";
 
 /** Language of menus, buttons and labels. */
 export function InterfaceLanguageSection() {
@@ -19,7 +21,7 @@ export function InterfaceLanguageSection() {
 
   return (
     <SettingsSection title={t.settings.prefs.interfaceLanguage} description={t.settings.prefs.interfaceLanguageDesc}>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2" role="radiogroup" aria-label={t.settings.prefs.interfaceLanguage}>
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4" role="radiogroup" aria-label={t.settings.prefs.interfaceLanguage}>
         {SUPPORTED_LANGUAGES.map((lang) => (
           <button
             key={lang.code}
@@ -29,9 +31,16 @@ export function InterfaceLanguageSection() {
             onClick={() => dispatch(setResponseLanguage(lang.code))}
             className={cn(OPTION, current === lang.code ? OPTION_ON : OPTION_OFF)}
           >
-            <span className="text-xl" aria-hidden="true">{lang.flag}</span>
+            <span className="flex w-full items-center justify-between">
+              <span className="text-xl leading-none" aria-hidden="true">{lang.flag}</span>
+              {current === lang.code && (
+                <span className="flex h-4 w-4 items-center justify-center rounded-full bg-amber-500 text-[#1a1204]" aria-hidden="true">
+                  <span className="text-[9px] font-bold">✓</span>
+                </span>
+              )}
+            </span>
             <span className="font-khmer text-[13px] font-semibold">{lang.name}</span>
-            {lang.enName !== lang.name && <span className="text-xs text-stone-500 dark:text-stone-400">{lang.enName}</span>}
+            {lang.enName !== lang.name && <span className="text-[11px] text-stone-500 dark:text-zinc-400">{lang.enName}</span>}
           </button>
         ))}
       </div>
@@ -51,7 +60,7 @@ export function ReplyLanguageSection() {
 
   return (
     <SettingsSection title={t.settings.prefs.replyLanguage} description={t.settings.prefs.replyLanguageDesc}>
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2" role="radiogroup" aria-label={t.settings.prefs.replyLanguage}>
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5" role="radiogroup" aria-label={t.settings.prefs.replyLanguage}>
         {options.map((o) => (
           <button
             key={o.code}
@@ -61,9 +70,16 @@ export function ReplyLanguageSection() {
             onClick={() => dispatch(setReplyLanguage(o.code))}
             className={cn(OPTION, current === o.code ? OPTION_ON : OPTION_OFF)}
           >
-            <span className="text-xl" aria-hidden="true">{o.flag}</span>
+            <span className="flex w-full items-center justify-between">
+              <span className="text-xl leading-none" aria-hidden="true">{o.flag}</span>
+              {current === o.code && (
+                <span className="flex h-4 w-4 items-center justify-center rounded-full bg-amber-500 text-[#1a1204]" aria-hidden="true">
+                  <span className="text-[9px] font-bold">✓</span>
+                </span>
+              )}
+            </span>
             <span className="font-khmer text-[13px] font-semibold">{o.name}</span>
-            {o.sub !== o.name && <span className="text-xs text-stone-500 dark:text-stone-400">{o.sub}</span>}
+            {o.sub !== o.name && <span className="text-[11px] leading-snug text-stone-500 dark:text-zinc-400">{o.sub}</span>}
           </button>
         ))}
       </div>

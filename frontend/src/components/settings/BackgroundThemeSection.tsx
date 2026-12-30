@@ -36,8 +36,8 @@ export function BackgroundThemeSection() {
               className={cn(
                 "group relative flex items-center gap-3.5 rounded-2xl border p-3.5 text-left transition-all cursor-pointer",
                 active
-                  ? "border-gold bg-gold/10 ring-1 ring-inset ring-gold/50"
-                  : "border-line bg-surface hover:border-gold/50 hover:bg-raised",
+                  ? "border-amber-500/60 bg-amber-500/[0.08] ring-1 ring-inset ring-amber-500/30 shadow-[0_10px_28px_-16px_rgba(245,158,11,0.55)]"
+                  : "border-black/10 bg-white/55 hover:border-amber-500/40 hover:bg-white/80 dark:border-white/10 dark:bg-white/[0.035] dark:hover:bg-white/[0.06]",
               )}
             >
               {/* Miniature color preview */}
@@ -47,16 +47,16 @@ export function BackgroundThemeSection() {
                   "flex h-12 w-16 shrink-0 flex-col justify-between rounded-xl border p-2 shadow-inner",
                   isWhite
                     ? "border-stone-300 bg-white text-stone-800"
-                    : "border-[#323A2E] bg-[#0B0D0A] text-[#DFB646]",
+                    : "border-white/15 bg-[#0B0C0E] text-[#F59E0B]",
                 )}
               >
                 <div className="flex items-center justify-between">
-                  <span className={cn("h-1.5 w-6 rounded-full", isWhite ? "bg-stone-800/80" : "bg-[#F5F3EA]/80")} />
+                  <span className={cn("h-1.5 w-6 rounded-full", isWhite ? "bg-stone-800/80" : "bg-zinc-200/80")} />
                   <Icon className="h-3 w-3" />
                 </div>
                 <div className="space-y-1">
-                  <span className={cn("block h-1 w-9 rounded-full", isWhite ? "bg-stone-300" : "bg-[#323A2E]")} />
-                  <span className={cn("block h-1 w-6 rounded-full", isWhite ? "bg-amber-600/70" : "bg-[#DFB646]/70")} />
+                  <span className={cn("block h-1 w-9 rounded-full", isWhite ? "bg-stone-300" : "bg-white/15")} />
+                  <span className={cn("block h-1 w-6 rounded-full", isWhite ? "bg-amber-600/70" : "bg-amber-500/80")} />
                 </div>
               </div>
 
@@ -66,7 +66,7 @@ export function BackgroundThemeSection() {
               </div>
 
               {active && (
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gold text-black">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-500 text-[#1a1204]">
                   <Check className="h-3 w-3 stroke-[3]" />
                 </span>
               )}

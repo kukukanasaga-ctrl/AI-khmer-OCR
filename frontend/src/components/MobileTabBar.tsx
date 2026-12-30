@@ -17,14 +17,24 @@ export default function MobileTabBar({ onOpenSettings }: { onOpenSettings: (tab:
 
   const item = (active: boolean) =>
     cn(
-      "flex flex-1 flex-col items-center gap-0.5 py-1.5 text-[11px] transition-colors cursor-pointer",
-      active ? "font-medium text-amber-700 dark:text-gold" : "text-stone-500 dark:text-stone-400",
+      "relative flex flex-1 flex-col items-center gap-0.5 py-2 text-[10.5px] transition-colors cursor-pointer",
+      active
+        ? "font-semibold text-amber-600 dark:text-amber-400"
+        : "text-stone-500 dark:text-zinc-500",
+    );
+
+  const dot = (active: boolean) =>
+    active && (
+      <span
+        aria-hidden="true"
+        className="absolute top-1 h-1 w-1 rounded-full bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.9)]"
+      />
     );
 
   return (
     <nav
       aria-label="Primary"
-      className="flex shrink-0 border-t border-line bg-panel pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="flex shrink-0 border-t border-line bg-panel/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md dark:border-white/[0.07] md:hidden"
     >
       <button
         type="button"
@@ -32,6 +42,7 @@ export default function MobileTabBar({ onOpenSettings }: { onOpenSettings: (tab:
         aria-current={route.name === "chat" ? "page" : undefined}
         className={item(route.name === "chat")}
       >
+        {dot(route.name === "chat")}
         <MessageSquare className="h-4 w-4" />
         <span>{t.nav.newChat}</span>
       </button>
@@ -41,6 +52,7 @@ export default function MobileTabBar({ onOpenSettings }: { onOpenSettings: (tab:
         aria-current={route.name === "files" ? "page" : undefined}
         className={item(route.name === "files")}
       >
+        {dot(route.name === "files")}
         <FolderOpen className="h-4 w-4" />
         <span>{t.files.navMyFiles}</span>
       </button>
@@ -50,6 +62,7 @@ export default function MobileTabBar({ onOpenSettings }: { onOpenSettings: (tab:
         aria-current={route.name === "learn" ? "page" : undefined}
         className={item(route.name === "learn")}
       >
+        {dot(route.name === "learn")}
         <GraduationCap className="h-4 w-4" />
         <span>{t.nav.learning}</span>
       </button>
@@ -60,6 +73,7 @@ export default function MobileTabBar({ onOpenSettings }: { onOpenSettings: (tab:
           aria-current={route.name === "news" ? "page" : undefined}
           className={item(route.name === "news")}
         >
+          {dot(route.name === "news")}
           <Newspaper className="h-4 w-4" />
           <span>{t.nav.news}</span>
         </button>
@@ -70,6 +84,7 @@ export default function MobileTabBar({ onOpenSettings }: { onOpenSettings: (tab:
         aria-current={route.name === "settings" ? "page" : undefined}
         className={item(route.name === "settings")}
       >
+        {dot(route.name === "settings")}
         <User className="h-4 w-4" />
         <span>You</span>
       </button>

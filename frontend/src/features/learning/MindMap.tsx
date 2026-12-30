@@ -15,17 +15,17 @@ type T = TranslationSchema["learning"];
 
 /** One colour per area of the roadmap (Tailwind needs whole class names). */
 const BRANCH_STYLES = [
-  "border-amber-300 bg-amber-50 dark:border-amber-700/70 dark:bg-amber-950/50",
-  "border-sky-300 bg-sky-50 dark:border-sky-700/70 dark:bg-sky-950/50",
-  "border-emerald-300 bg-emerald-50 dark:border-emerald-700/70 dark:bg-emerald-950/50",
-  "border-violet-300 bg-violet-50 dark:border-violet-700/70 dark:bg-violet-950/50",
-  "border-rose-300 bg-rose-50 dark:border-rose-700/70 dark:bg-rose-950/50",
-  "border-teal-300 bg-teal-50 dark:border-teal-700/70 dark:bg-teal-950/50",
-  "border-indigo-300 bg-indigo-50 dark:border-indigo-700/70 dark:bg-indigo-950/50",
-  "border-lime-300 bg-lime-50 dark:border-lime-700/70 dark:bg-lime-950/50",
-  "border-orange-300 bg-orange-50 dark:border-orange-700/70 dark:bg-orange-950/50",
-  "border-cyan-300 bg-cyan-50 dark:border-cyan-700/70 dark:bg-cyan-950/50",
-  "border-fuchsia-300 bg-fuchsia-50 dark:border-fuchsia-700/70 dark:bg-fuchsia-950/50",
+  "border-amber-500/40 bg-amber-500/[0.08]",
+  "border-black/10 bg-white/[0.03] dark:border-white/10",
+  "border-black/10 bg-white/[0.03] dark:border-white/10",
+  "border-black/10 bg-white/[0.03] dark:border-white/10",
+  "border-black/10 bg-white/[0.03] dark:border-white/10",
+  "border-black/10 bg-white/[0.03] dark:border-white/10",
+  "border-black/10 bg-white/[0.03] dark:border-white/10",
+  "border-black/10 bg-white/[0.03] dark:border-white/10",
+  "border-black/10 bg-white/[0.03] dark:border-white/10",
+  "border-black/10 bg-white/[0.03] dark:border-white/10",
+  "border-black/10 bg-white/[0.03] dark:border-white/10",
 ];
 const LINK_COLORS = ["#d97706", "#0284c7", "#059669", "#7c3aed", "#e11d48", "#0d9488", "#4f46e5", "#65a30d", "#ea580c", "#0891b2", "#c026d3"];
 
@@ -209,7 +209,7 @@ export function MindMap({ tree, locale, open, selectedId, done, t, onToggle, onS
     drag.current = null;
   };
 
-  const TOOL = "flex h-8 w-8 items-center justify-center rounded-lg text-stone-700 hover:bg-raised hover:text-stone-950 dark:text-stone-300 dark:hover:text-stone-50 cursor-pointer";
+  const TOOL = "flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 hover:bg-white/5 hover:text-zinc-100 cursor-pointer";
 
   return (
     <div
@@ -266,7 +266,7 @@ export function MindMap({ tree, locale, open, selectedId, done, t, onToggle, onS
                   aria-expanded={p.open}
                   aria-label={fmt(p.open ? t.closeBranch : t.openBranch, { name })}
                   title={fmt(p.open ? t.closeBranch : t.openBranch, { name })}
-                  className="absolute -right-3 top-1/2 z-[1] flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border border-line-strong bg-surface text-stone-700 shadow hover:border-gold hover:text-amber-700 dark:text-stone-200 dark:hover:text-gold cursor-pointer"
+                  className="absolute -right-3 top-1/2 z-[1] flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border border-black/10 bg-white/70 text-zinc-500 shadow hover:border-amber-500/50 hover:text-amber-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:text-amber-400 cursor-pointer"
                 >
                   {p.open ? <ChevronLeft className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
                 </button>
@@ -276,7 +276,7 @@ export function MindMap({ tree, locale, open, selectedId, done, t, onToggle, onS
         })}
       </div>
 
-      <div className="absolute right-3 top-16 flex items-center gap-0.5 rounded-xl border border-line bg-surface/95 p-1 shadow-lg backdrop-blur" role="toolbar" aria-label={t.title}>
+      <div className="absolute right-3 top-16 flex items-center gap-0.5 rounded-xl border border-black/10 bg-white/70 p-1 shadow-lg backdrop-blur-md dark:border-white/10" role="toolbar" aria-label={t.title}>
         <button type="button" onClick={() => zoomAt(1 / 1.2)} className={TOOL} aria-label={t.zoomOut} title={t.zoomOut}><Minus className="h-4 w-4" /></button>
         <span className="w-11 text-center text-xs tabular-nums text-stone-600 dark:text-stone-400">{Math.round(view.k * 100)}%</span>
         <button type="button" onClick={() => zoomAt(1.2)} className={TOOL} aria-label={t.zoomIn} title={t.zoomIn}><Plus className="h-4 w-4" /></button>

@@ -89,7 +89,7 @@ export function CopyButton({ text }: { text: string }) {
     <button
       type="button"
       onClick={handleCopy}
-      className="inline-flex h-9 sm:h-7 min-w-9 sm:min-w-0 justify-center items-center gap-1 rounded-lg px-2 text-xs font-medium text-stone-600 dark:text-stone-400 transition-colors hover:bg-raised hover:text-stone-900 dark:hover:text-stone-100"
+      className="inline-flex h-9 sm:h-7 min-w-9 sm:min-w-0 justify-center items-center gap-1 rounded-lg px-2 text-xs font-medium text-stone-600 dark:text-zinc-400 transition-colors hover:bg-raised hover:text-amber-700 dark:hover:text-amber-300"
       aria-label="Copy message"
       title="Copy"
     >
@@ -114,7 +114,7 @@ export function ShareResponseButton({ text }: { text: string }) {
     try { await navigator.share({ title: "Sastra AI response", text }); } catch { /* dismissed */ }
   };
   if (typeof navigator === "undefined" || !navigator.share) return null;
-  return <button type="button" onClick={() => void share()} aria-label="Share response" title="Share response" className="flex h-8 w-8 items-center justify-center rounded-lg text-stone-600 dark:text-[#A3AA9E] hover:bg-raised hover:text-stone-900 dark:hover:text-[#F5F3EA]"><Share2 className="h-3.5 w-3.5" /></button>;
+  return <button type="button" onClick={() => void share()} aria-label="Share response" title="Share response" className="flex h-7 w-7 items-center justify-center rounded-lg text-stone-600 dark:text-zinc-400 hover:bg-raised hover:text-amber-700 dark:hover:text-amber-300"><Share2 className="h-3.5 w-3.5" /></button>;
 }
 
 /** A new answer to the same message, replacing this one (latest reply only). */
@@ -123,11 +123,12 @@ export function RegenerateButton({ onClick, label }: { onClick: () => void; labe
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex h-9 sm:h-7 min-w-9 sm:min-w-0 justify-center items-center rounded-lg px-2 text-xs text-stone-600 dark:text-stone-400 transition-colors hover:bg-raised hover:text-stone-900 dark:hover:text-stone-100"
+      className="inline-flex h-9 sm:h-7 min-w-9 sm:min-w-0 justify-center items-center gap-1 rounded-lg px-2 text-xs font-medium text-stone-600 dark:text-zinc-400 transition-colors hover:bg-raised hover:text-amber-700 dark:hover:text-amber-300"
       aria-label={label}
       title={label}
     >
       <RotateCcw className="h-3 w-3" />
+      <span className="hidden sm:inline">Regenerate</span>
     </button>
   );
 }

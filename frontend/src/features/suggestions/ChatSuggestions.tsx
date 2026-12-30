@@ -1,6 +1,6 @@
 import { memo, useEffect, useId, useMemo, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { useSelector } from "react-redux";
-import { ArrowUpRight, ChevronDown, RefreshCw, Sparkles } from "lucide-react";
+import { ArrowRight, ChevronDown, RefreshCw, Sparkles } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { useTranslation } from "../../i18n/useTranslation";
 import type { RootState } from "../../store";
@@ -153,9 +153,10 @@ function QuickActions({
 }
 
 const CHIP =
-  "inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-line-strong/80 bg-surface/90 px-2.5 text-xs font-medium text-foreground shadow-sm " +
-  "transition-all duration-150 hover:-translate-y-px hover:border-gold/55 hover:bg-gold/10 active:translate-y-0 " +
-  "disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 sm:min-h-7 " +
+  "inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-obsidian-panel/80 px-3 text-xs font-medium text-zinc-200 shadow-sm backdrop-blur-md " +
+  "transition-all duration-150 hover:-translate-y-px hover:border-amber-500/50 hover:bg-amber-500/10 hover:text-amber-200 active:translate-y-0 " +
+  "disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 sm:min-h-8 " +
+  "border-black/10 text-stone-700 dark:border-white/10 dark:bg-white/[0.05] dark:text-zinc-200 " +
   FOCUS;
 
 function Chip({
@@ -311,8 +312,8 @@ function FollowUps({
                   disabled={disabled || refreshing}
                   aria-label={ts.askQuestion.replace("{question}", q.question)}
                   className={cn(
-                    "group flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-lg border border-line/80 bg-surface/85 px-2.5 py-1.5 text-left",
-                    "transition-all duration-150 hover:border-gold/50 hover:bg-raised/90 hover:shadow-sm active:scale-[0.998] disabled:cursor-not-allowed disabled:opacity-60",
+                    "group flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl border border-black/10 bg-white/55 px-3 py-2 text-left backdrop-blur-md dark:border-white/10 dark:bg-white/[0.035]",
+                    "transition-all duration-150 hover:border-amber-500/45 hover:bg-amber-500/[0.08] hover:shadow-[0_6px_20px_-8px_rgba(245,158,11,0.4)] active:scale-[0.998] disabled:cursor-not-allowed disabled:opacity-60",
                     FOCUS,
                   )}
                 >
@@ -325,8 +326,8 @@ function FollowUps({
                   >
                     {q.question}
                   </span>
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground/70 transition-all duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:bg-gold/15 group-hover:text-amber-700 dark:group-hover:text-gold">
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground/70 transition-all duration-150 group-hover:translate-x-0.5 group-hover:bg-amber-500/15 group-hover:text-amber-600 dark:group-hover:text-amber-300">
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
                 </button>
               </li>

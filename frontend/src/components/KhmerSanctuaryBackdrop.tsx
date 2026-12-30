@@ -193,11 +193,11 @@ export default memo(function KhmerSanctuaryBackdrop() {
 
       {/* 6. Balanced Ambient Scrim: Clear on Left/Right Edges with Readable Center */}
       <div
-        className="absolute inset-0 bg-gradient-to-r from-white/55 via-white/75 to-white/55 dark:from-basalt/15 dark:via-basalt/35 dark:to-basalt/15 pointer-events-none transition-opacity duration-500"
+        className="absolute inset-0 bg-gradient-to-r from-white/55 via-white/75 to-white/55 dark:from-black/25 dark:via-black/45 dark:to-black/35 pointer-events-none transition-opacity duration-500"
         aria-hidden="true"
       />
       <div
-        className="absolute inset-0 bg-gradient-to-b from-white/70 via-white/30 to-white/80 dark:from-basalt/25 dark:via-transparent dark:to-basalt/45 pointer-events-none"
+        className="absolute inset-0 bg-gradient-to-b from-white/70 via-white/30 to-white/80 dark:from-black/35 dark:via-black/15 dark:to-black/65 pointer-events-none"
         aria-hidden="true"
       />
 

@@ -172,14 +172,16 @@ export function MajorsHome() {
   };
 
   return (
-    <div className="h-full min-h-0 overflow-y-auto scrollbar-thin">
+    <div className="h-full min-h-0 overflow-y-auto bg-basalt scrollbar-thin">
       <div className="mx-auto w-full max-w-[1440px] px-4 pb-10 sm:px-6 lg:px-8">
-        <header className="sticky top-0 z-20 -mx-4 flex flex-wrap items-center gap-3 bg-basalt/95 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <header className="sticky top-0 z-20 -mx-4 flex flex-wrap items-center gap-3 border-b border-black/5 bg-basalt/90 px-4 py-4 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 dark:border-white/[0.06]">
           <SidebarToggle />
-          <GraduationCap className="h-7 w-7 shrink-0 text-amber-700 dark:text-gold" aria-hidden="true" />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-500/30 bg-gradient-to-br from-amber-500/20 to-amber-700/5 text-amber-600 dark:text-amber-400">
+            <GraduationCap className="h-5 w-5" aria-hidden="true" />
+          </div>
           <div className="min-w-0 flex-1">
-            <h1 className="font-khmer text-2xl font-bold tracking-tight text-stone-900 dark:text-[#F5F3EA]">{t.title}</h1>
-            <p className="font-khmer text-sm text-stone-600 dark:text-stone-400">{t.subtitle}</p>
+            <h1 className="font-khmer text-2xl font-bold tracking-tight text-stone-900 dark:text-zinc-50">{t.title}</h1>
+            <p className="font-khmer text-[13px] text-stone-500 dark:text-zinc-400">{t.subtitle}</p>
           </div>
           <div role="search" className="relative w-full md:w-96">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" aria-hidden="true" />
@@ -190,7 +192,7 @@ export function MajorsHome() {
               onKeyDown={(e) => e.key === "Escape" && setQuery("")}
               placeholder={t.searchPlaceholder}
               aria-label={t.searchPlaceholder}
-              className="h-11 w-full rounded-xl border border-line bg-surface pl-10 pr-10 font-khmer text-sm text-stone-900 shadow-sm placeholder:text-stone-500 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30 dark:text-stone-100 [&::-webkit-search-cancel-button]:hidden"
+              className="h-11 w-full rounded-xl border border-black/10 bg-white/60 pl-10 pr-10 font-khmer text-sm text-stone-900 shadow-sm backdrop-blur-md placeholder:text-stone-500 focus:border-amber-500/60 focus:outline-none focus:ring-2 focus:ring-amber-500/25 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-100 [&::-webkit-search-cancel-button]:hidden"
             />
             {query && (
               <button
@@ -240,14 +242,14 @@ export function MajorsHome() {
                         aria-pressed={category === c.id}
                         onClick={() => setCategory(c.id)}
                         className={cn(
-                          "shrink-0 rounded-full border px-4 py-1.5 font-khmer text-sm transition-colors cursor-pointer",
+                          "shrink-0 rounded-full border px-4 py-1.5 font-khmer text-[13px] transition-all cursor-pointer",
                           category === c.id
-                            ? "border-gold bg-gold-light/70 font-semibold text-stone-900 dark:bg-gold dark:text-stone-950"
-                            : "border-line bg-surface text-stone-700 hover:border-gold/60 hover:text-stone-900 dark:text-stone-300 dark:hover:text-stone-100",
+                            ? "amber-cta border-transparent font-semibold"
+                            : "border-black/10 bg-white/55 text-stone-600 hover:border-amber-500/45 hover:text-stone-900 dark:border-white/10 dark:bg-white/[0.035] dark:text-zinc-300 dark:hover:bg-white/[0.06] dark:hover:text-zinc-100",
                         )}
                       >
                         {c.name}
-                        <span className="ml-1.5 text-xs tabular-nums opacity-60">{c.count}</span>
+                        <span className="ml-1.5 text-xs tabular-nums opacity-65">{c.count}</span>
                       </button>
                     ))}
                   </div>
@@ -263,14 +265,14 @@ export function MajorsHome() {
                     <select
                       value={sort}
                       onChange={(e) => setSort(e.target.value as Sort)}
-                      className="h-9 rounded-lg border border-line bg-surface px-2.5 font-khmer text-sm font-medium text-stone-900 focus:border-gold focus:outline-none dark:text-stone-100 cursor-pointer"
+                      className="h-9 rounded-lg border border-black/10 bg-white/60 px-2.5 font-khmer text-sm font-medium text-stone-900 backdrop-blur-md focus:border-amber-500/60 focus:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-100 cursor-pointer"
                     >
                       <option value="recommended">{t.sortRecommended}</option>
                       <option value="name">{t.sortName}</option>
                       <option value="progress">{t.sortProgress}</option>
                     </select>
                   </label>
-                  <div className="flex rounded-lg border border-line bg-surface p-0.5">
+                  <div className="flex rounded-lg border border-black/10 bg-white/55 p-0.5 backdrop-blur-md dark:border-white/10 dark:bg-white/[0.035]">
                     {([["grid", LayoutGrid, t.gridView], ["list", List, t.listView]] as const).map(([v, Icon, name]) => (
                       <button
                         key={v}
@@ -281,7 +283,7 @@ export function MajorsHome() {
                         onClick={() => changeView(v)}
                         className={cn(
                           "flex h-8 w-8 items-center justify-center rounded-md transition-colors cursor-pointer",
-                          view === v ? "bg-gold-light/70 text-stone-900 dark:bg-gold dark:text-stone-950" : "text-stone-500 hover:bg-raised hover:text-stone-800 dark:hover:text-stone-200",
+                          view === v ? "amber-cta" : "text-stone-500 hover:bg-black/5 hover:text-stone-800 dark:hover:bg-white/[0.06] dark:hover:text-zinc-200",
                         )}
                       >
                         <Icon className="h-4 w-4" />
@@ -295,7 +297,7 @@ export function MajorsHome() {
                     {searching ? fmt(t.noResults, { q: query.trim() }) : t.noCourses}
                   </p>
                 ) : (
-                  <ul className={view === "grid" ? "grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-4" : "flex flex-col gap-2.5"}>
+                  <ul className={view === "grid" ? "grid gap-5 sm:grid-cols-2 xl:grid-cols-3" : "flex flex-col gap-2.5"}>
                     {courses.map((m) => (
                       <MajorCard key={m.id} m={m} km={km} t={t} view={view} done={progress.get(m.id)?.count ?? 0} started={started(m)} />
                     ))}
@@ -337,17 +339,17 @@ function Hero({ t, major, km, locale, started, done, next, finished }: {
   const pct = percent(done, major.lessons);
   const go = () => navigate(started && next ? { name: "learn", major: major.id, topic: next.id } : { name: "learn", major: major.id });
   return (
-    <section aria-labelledby="learning-hero" className="relative overflow-hidden rounded-3xl bg-stone-950 text-white shadow-lg">
+    <section aria-labelledby="learning-hero" className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0B0C0E] text-white shadow-[0_24px_60px_-28px_rgba(0,0,0,0.8)]">
       <img src={heroImage} alt="" className="absolute inset-0 h-full w-full object-cover object-[right_22%]" />
       {/* Dark behind the text, clear over the temple. */}
-      <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/55 via-45% to-black/10 md:to-transparent" aria-hidden="true" />
-      <div className="relative flex min-h-[240px] flex-col justify-center gap-3 p-6 sm:p-8 md:max-w-[65%]">
-        <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-gold-light px-3 py-1 font-khmer text-xs font-semibold text-stone-900">
+      <div className="absolute inset-0 bg-gradient-to-r from-[#0B0C0E]/95 via-[#0B0C0E]/65 via-45% to-black/10 md:to-transparent" aria-hidden="true" />
+      <div className="relative flex min-h-[260px] flex-col justify-center gap-3 p-6 sm:p-8 md:max-w-[65%]">
+        <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/15 px-3 py-1 font-khmer text-xs font-semibold text-amber-300 backdrop-blur-sm">
           <CirclePlay className="h-3.5 w-3.5" aria-hidden="true" />
           {started ? t.continueBadge : t.startBadge}
         </span>
         <h2 id="learning-hero" className="font-khmer text-3xl font-bold leading-tight drop-shadow sm:text-4xl">{km ? major.km : major.en}</h2>
-        <p className="line-clamp-2 font-khmer text-sm leading-relaxed text-white/85">{km ? major.desc_km : major.desc_en}</p>
+        <p className="line-clamp-2 font-khmer text-sm leading-relaxed text-zinc-200/90">{km ? major.desc_km : major.desc_en}</p>
         {started && (next || finished) && (
           <p className="flex min-w-0 items-center gap-1.5 font-khmer text-xs text-gold-light">
             {next ? <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> : <CircleCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
@@ -362,7 +364,7 @@ function Hero({ t, major, km, locale, started, done, next, finished }: {
           <button
             type="button"
             onClick={go}
-            className="inline-flex items-center gap-2 rounded-full bg-gold-light px-5 py-2.5 font-khmer text-sm font-semibold text-stone-900 shadow-md transition-colors hover:bg-gold cursor-pointer"
+            className="amber-cta inline-flex items-center gap-2 rounded-xl px-5 py-2.5 font-khmer text-sm font-semibold transition-all cursor-pointer active:scale-[0.98]"
           >
             {started ? (finished ? t.reviewCta : t.continueCta) : t.start}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -381,7 +383,7 @@ function TopicResults({ t, locale, query, loading, hits }: {
   hits: { major: Major; node: RoadmapNode; path: RoadmapNode[]; ready: boolean }[];
 }) {
   return (
-    <section aria-labelledby="topic-results" className="rounded-2xl border border-line bg-surface p-4 shadow-sm">
+    <section aria-labelledby="topic-results" className="rounded-2xl border border-black/10 bg-white/50 p-4 backdrop-blur-md shadow-sm dark:border-white/10 dark:bg-white/[0.03]">
       <h2 id="topic-results" className="mb-2 px-2 font-khmer text-base font-semibold text-stone-900 dark:text-[#F5F3EA]">{t.topicResults}</h2>
       {loading ? (
         <p className="flex items-center gap-2 px-2 py-3 font-khmer text-sm text-stone-500"><Loader2 className="h-4 w-4 animate-spin" />{t.searching}</p>
@@ -423,9 +425,11 @@ function MajorCard({ m, km, t, view, done, started }: { m: Major; km: boolean; t
   const tile = (
     <span
       className={cn(
-        "flex shrink-0 items-center justify-center rounded-xl",
+        "flex shrink-0 items-center justify-center rounded-xl border",
         list ? "h-10 w-10" : "h-12 w-12",
-        m.available ? "bg-gold/15 text-amber-700 dark:text-gold" : "bg-raised text-stone-500 dark:text-stone-400",
+        m.available
+          ? "border-amber-500/30 bg-amber-500/15 text-amber-600 dark:text-amber-400"
+          : "border-line bg-raised text-stone-500 dark:border-white/10 dark:text-zinc-400",
       )}
     >
       <Icon className={list ? "h-5 w-5" : "h-6 w-6"} />
@@ -439,7 +443,7 @@ function MajorCard({ m, km, t, view, done, started }: { m: Major; km: boolean; t
       </div>
       <span
         aria-hidden="true"
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold/20 text-amber-800 transition-colors group-hover:bg-gold group-hover:text-stone-950 dark:text-gold"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-amber-600 transition-colors group-hover:bg-amber-500 group-hover:text-[#1a1204] dark:text-amber-400"
       >
         <Play className="h-3.5 w-3.5 fill-current" />
       </span>
@@ -462,9 +466,11 @@ function MajorCard({ m, km, t, view, done, started }: { m: Major; km: boolean; t
         className={cn(
           "group w-full border text-left transition-all",
           list ? "flex items-center gap-4 rounded-xl px-4 py-3" : "flex h-full flex-col gap-3 rounded-2xl p-4",
-          m.available ? "bg-surface shadow-sm hover:border-gold hover:shadow-md cursor-pointer" : "border-line bg-surface/60 opacity-75 cursor-not-allowed",
-          m.available && !list && "hover:-translate-y-0.5 hover:shadow-lg",
-          started ? "border-gold bg-gold/[0.05] ring-1 ring-gold/25" : "border-line",
+          m.available
+            ? "cursor-pointer border-black/10 bg-white/60 shadow-sm backdrop-blur-md hover:border-amber-500/45 hover:shadow-[0_16px_36px_-20px_rgba(245,158,11,0.45)] dark:border-white/10 dark:bg-white/[0.035] dark:hover:bg-white/[0.05]"
+            : "cursor-not-allowed border-black/5 bg-white/40 opacity-70 dark:border-white/[0.06] dark:bg-white/[0.02]",
+          m.available && !list && "hover:-translate-y-0.5",
+          started && "border-amber-500/45 bg-amber-500/[0.05] ring-1 ring-amber-500/20",
         )}
       >
         {list ? (
@@ -493,9 +499,9 @@ function MajorCard({ m, km, t, view, done, started }: { m: Major; km: boolean; t
 
 function Panel({ icon: Icon, title, children }: { icon: ComponentType<{ className?: string }>; title: string; children: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
-      <h2 className="mb-4 flex items-center gap-2.5 font-khmer text-lg font-bold text-stone-900 dark:text-[#F5F3EA]">
-        <Icon className="h-5 w-5 shrink-0 text-amber-700 dark:text-gold" aria-hidden="true" />
+    <section className="glass-panel rounded-2xl p-5 shadow-[0_18px_44px_-26px_rgba(0,0,0,0.6)]">
+      <h2 className="mb-4 flex items-center gap-2.5 font-khmer text-[17px] font-bold text-stone-900 dark:text-zinc-50">
+        <Icon className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
         {title}
       </h2>
       {children}
@@ -614,7 +620,7 @@ function LearningGoal({ t }: { t: Strings }) {
                 onClick={() => choose(n)}
                 className={cn(
                   "h-10 rounded-lg border text-sm font-semibold tabular-nums transition-colors cursor-pointer",
-                  goal === n ? "border-gold bg-gold-light/70 text-stone-900 dark:bg-gold dark:text-stone-950" : "border-line text-stone-700 hover:border-gold/60 dark:text-stone-300",
+                  goal === n ? "amber-cta border-transparent" : "border-black/10 bg-white/50 text-stone-700 hover:border-amber-500/50 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-300",
                 )}
               >
                 {n}

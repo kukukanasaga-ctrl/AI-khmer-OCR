@@ -48,8 +48,11 @@ export default {
         raised: "rgb(var(--sa-raised) / <alpha-value>)", // hover, selected
         line: "rgb(var(--sa-line) / <alpha-value>)", // borders
         "line-strong": "rgb(var(--sa-line-strong) / <alpha-value>)", // emphasised borders
-        gold: "#D4AF37",
-        "gold-light": "#F5D061",
+        glass: "rgb(var(--sa-glass) / <alpha-value>)", // glassmorphic containers (use /70)
+        obsidian: "#0B0C0E",
+        "obsidian-panel": "#121417",
+        gold: "rgb(var(--sa-gold) / <alpha-value>)",
+        "gold-light": "rgb(var(--sa-gold-light) / <alpha-value>)",
         terracotta: "#A0522D",
         crimson: "#8B0000",
         jade: "#00A86B",

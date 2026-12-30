@@ -39,6 +39,7 @@ import { navigate, useRoute } from "./lib/route";
 import Sidebar from "./components/Sidebar";
 import ChatContainer from "./components/ChatContainer";
 import ChatInput from "./components/ChatInput";
+import ChatTopBar from "./components/ChatTopBar";
 import WelcomeScreen from "./components/WelcomeScreen";
 import Dock from "./components/dock/Dock";
 import MobileTabBar from "./components/MobileTabBar";
@@ -79,6 +80,9 @@ export default function App() {
   const currentMode = useSelector((s: RootState) => s.modes.current);
   const currentProvider = useSelector((s: RootState) => s.provider.current);
   const currentModel = useSelector((s: RootState) => s.provider.currentModel);
+  const currentModelInfo = useSelector(
+    (s: RootState) => s.provider.models.find((m) => m.id === s.provider.selectedModelId) ?? s.provider.models[0],
+  );
   const currentUser = useSelector((s: RootState) => s.auth.user);
   const isAuthenticated = useSelector((s: RootState) => s.auth.isAuthenticated);
   const responseLanguage = useSelector((s: RootState) => s.chat.responseLanguage || "km");
@@ -543,8 +547,18 @@ export default function App() {
   const hasDocumentAccess =
     currentUser?.role === "admin" || currentUser?.role === "guest" || currentUser?.subscription_status === "active";
   const composer = (
-    <ChatInput onSend={handleSend} onStop={handleStop} disabled={isStreaming} isStreaming={isStreaming} />
+    <ChatInput
+      onSend={handleSend}
+      onStop={handleStop}
+      disabled={isStreaming}
+      isStreaming={isStreaming}
+      showQuickPrompts={isEmptyChat}
+    />
   );
+  const conversationTitle = (() => {
+    const firstUser = messages.find((m) => m.role === "user" && m.content?.trim());
+    return firstUser ? firstUser.content.trim().slice(0, 60) : "New conversation";
+  })();
 
   return (
     <SidebarControlContext.Provider value={sidebarControl}>
@@ -591,7 +605,7 @@ export default function App() {
                 </Suspense>
               </div>
               <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-md p-4">
-                <div className="max-h-[85vh] w-full max-w-5xl overflow-y-auto rounded-2xl bg-basalt shadow-2xl">
+                <div className="max-h-[85vh] w-full max-w-5xl overflow-y-auto rounded-3xl border border-black/10 bg-[rgb(var(--sa-glass)/0.92)] shadow-2xl backdrop-blur-xl dark:border-white/10">
                   <Suspense fallback={<PageFallback />}>
                     <SubscriptionPage />
                   </Suspense>
@@ -617,7 +631,7 @@ export default function App() {
                 </Suspense>
               </div>
               <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-md p-4">
-                <div className="max-h-[85vh] w-full max-w-5xl overflow-y-auto rounded-2xl bg-basalt shadow-2xl">
+                <div className="max-h-[85vh] w-full max-w-5xl overflow-y-auto rounded-3xl border border-black/10 bg-[rgb(var(--sa-glass)/0.92)] shadow-2xl backdrop-blur-xl dark:border-white/10">
                   <Suspense fallback={<PageFallback />}>
                     <SubscriptionPage />
                   </Suspense>
@@ -668,6 +682,14 @@ export default function App() {
 
           {isChat && (
             <div className="relative flex min-h-0 flex-1 flex-col">
+              {messages.length > 0 && (
+                <ChatTopBar
+                  title={conversationTitle}
+                  modelName={currentModelInfo?.name ?? currentModel}
+                  messages={messages}
+                  onNewChat={handleNewChat}
+                />
+              )}
               <div ref={scrollRef} className="relative min-h-0 flex-1 overflow-y-auto scrollbar-thin px-3 pb-4 sm:px-6">
                 {messages.length === 0 ? (
                   <WelcomeScreen composer={composer} />

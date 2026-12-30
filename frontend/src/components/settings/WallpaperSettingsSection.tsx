@@ -23,7 +23,7 @@ export function WallpaperSettingsSection() {
       <div className="flex flex-wrap items-center gap-3">
         <div
           className={cn(
-            "inline-flex items-center gap-1 rounded-xl border border-line bg-surface p-1 transition-opacity",
+            "inline-flex items-center gap-1 rounded-xl border border-black/10 bg-white/55 p-1 backdrop-blur-md transition-opacity dark:border-white/10 dark:bg-white/[0.035]",
             noWallpaper && "opacity-45",
           )}
           role="radiogroup"
@@ -42,8 +42,8 @@ export function WallpaperSettingsSection() {
                 className={cn(
                   "rounded-lg px-3.5 py-1.5 text-[13px] font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed",
                   active
-                    ? "bg-gold text-black"
-                    : "text-stone-700 dark:text-stone-300 hover:bg-raised hover:text-stone-900 dark:hover:text-stone-100",
+                    ? "amber-cta"
+                    : "text-stone-600 hover:bg-black/5 hover:text-stone-900 dark:text-zinc-400 dark:hover:bg-white/[0.06] dark:hover:text-zinc-100",
                 )}
               >
                 {lvl.label}

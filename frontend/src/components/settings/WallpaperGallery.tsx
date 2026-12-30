@@ -16,7 +16,7 @@ export function WallpaperGallery() {
 
   return (
     <SettingsSection title={t.settings.prefs.wallpaper} description={t.settings.prefs.wallpaperDesc}>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {/* No Wallpaper (Solid Background) option */}
         <button
           type="button"
@@ -28,8 +28,8 @@ export function WallpaperGallery() {
           className={cn(
             "group relative flex flex-col rounded-2xl border text-left overflow-hidden cursor-pointer transition-all duration-200",
             noWallpaperSelected
-              ? "border-gold bg-raised shadow-lg shadow-gold/20 ring-1 ring-gold/60"
-              : "border-line bg-surface hover:border-gold/60 hover:bg-raised",
+              ? "border-amber-500/60 bg-amber-500/[0.06] ring-2 ring-amber-500/70 shadow-[0_14px_36px_-16px_rgba(245,158,11,0.6)]"
+              : "border-black/10 bg-white/55 hover:border-amber-500/45 hover:bg-white/80 dark:border-white/10 dark:bg-white/[0.035] dark:hover:bg-white/[0.06]",
           )}
         >
           <div
@@ -46,7 +46,7 @@ export function WallpaperGallery() {
             </div>
 
             {noWallpaperSelected && (
-              <div className="absolute top-2 right-2 flex items-center gap-1 rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold text-black shadow-md">
+              <div className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-gradient-to-r from-[#F59E0B] to-[#D97706] px-2 py-0.5 text-[10px] font-bold text-[#1a1204] shadow-md">
                 <Check className="h-3 w-3 stroke-[3]" />
                 <span>Active</span>
               </div>
@@ -88,8 +88,8 @@ export function WallpaperGallery() {
               className={cn(
                 "group relative flex flex-col rounded-2xl border text-left overflow-hidden cursor-pointer transition-all duration-200",
                 isSelected
-                  ? "border-gold bg-raised shadow-lg shadow-gold/20 ring-1 ring-gold/60"
-                  : "border-line bg-surface hover:border-gold/60 hover:bg-raised"
+                  ? "border-amber-500/60 bg-amber-500/[0.06] ring-2 ring-amber-500/70 shadow-[0_14px_36px_-16px_rgba(245,158,11,0.6)]"
+                  : "border-black/10 bg-white/55 hover:border-amber-500/45 hover:bg-white/80 dark:border-white/10 dark:bg-white/[0.035] dark:hover:bg-white/[0.06]"
               )}
             >
               {/* Image Thumbnail Aspect Ratio */}
@@ -110,7 +110,7 @@ export function WallpaperGallery() {
 
                 {/* Selected Checkmark Badge */}
                 {isSelected && (
-                  <div className="absolute top-2 right-2 flex items-center gap-1 rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold text-black shadow-md">
+                  <div className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-gradient-to-r from-[#F59E0B] to-[#D97706] px-2 py-0.5 text-[10px] font-bold text-[#1a1204] shadow-md">
                     <Check className="h-3 w-3 stroke-[3]" />
                     <span>Active</span>
                   </div>

@@ -18,6 +18,8 @@ import {
   UserCheck,
   Palette,
   SlidersHorizontal,
+  BadgeCheck,
+  MessageCircle,
 } from "lucide-react";
 import { navigate, useRoute } from "../lib/route";
 
@@ -43,11 +45,12 @@ interface SidebarProps {
 }
 
 const NAV_ITEM =
-  "group/nav relative flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium text-stone-700 transition-colors hover:bg-raised hover:text-stone-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 dark:text-stone-300 dark:hover:text-stone-100 cursor-pointer text-left";
+  "group/nav relative flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium text-stone-600 transition-colors hover:bg-raised hover:text-stone-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 dark:text-zinc-400 dark:hover:bg-white/[0.06] dark:hover:text-zinc-100 cursor-pointer text-left";
 
-const NAV_ITEM_ACTIVE = "bg-raised text-amber-800 dark:text-gold before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2 before:h-5 before:w-0.5 before:rounded-full before:bg-amber-700 dark:before:bg-gold";
+const NAV_ITEM_ACTIVE =
+  "bg-amber-500/10 text-amber-700 dark:bg-white/[0.07] dark:text-amber-300 dark:shadow-[inset_0_0_0_1px_rgba(245,158,11,0.22)]";
 
-
+const NAV_DOT = "ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.9)]";
 
 export default memo(function Sidebar({
   open,
@@ -138,6 +141,41 @@ export default memo(function Sidebar({
     onClose();
   };
 
+  const navItems = [
+    {
+      key: "chat",
+      to: { name: "chat" } as const,
+      active: route.name === "chat",
+      icon: MessageCircle,
+      label: "Chat",
+      show: true,
+    },
+    {
+      key: "files",
+      to: { name: "files" } as const,
+      active: route.name === "files",
+      icon: FolderOpen,
+      label: t.files.navMyFiles,
+      show: true,
+    },
+    {
+      key: "learn",
+      to: { name: "learn" } as const,
+      active: route.name === "learn",
+      icon: GraduationCap,
+      label: t.nav.learning,
+      show: true,
+    },
+    {
+      key: "news",
+      to: { name: "news" } as const,
+      active: route.name === "news",
+      icon: Newspaper,
+      label: t.nav.news,
+      show: isAuthenticated && !isGuest,
+    },
+  ];
+
   return (
     <>
       {open && (
@@ -151,29 +189,30 @@ export default memo(function Sidebar({
       <aside
         className={cn(
           "fixed inset-y-0 left-0 z-50 flex h-full shrink-0 flex-col bg-panel select-none overflow-hidden md:relative",
+          "border-r border-line dark:border-white/[0.07]",
           "transition-[width,transform,opacity] duration-300 ease-in-out motion-reduce:transition-none",
           collapsed
             ? "md:w-0 md:opacity-0 md:pointer-events-none md:border-r-0"
-            : "md:w-[17rem] md:opacity-100 md:pointer-events-auto md:border-r md:border-line",
-          "w-[17rem] max-w-[85vw]",
+            : "md:w-64 md:opacity-100 md:pointer-events-auto",
+          "w-64 max-w-[85vw]",
           open
-            ? "translate-x-0 opacity-100 pointer-events-auto border-r border-line"
-            : "-translate-x-full md:translate-x-0 opacity-0 md:opacity-100 pointer-events-none md:pointer-events-auto border-r-0 md:border-r md:border-line",
+            ? "translate-x-0 opacity-100 pointer-events-auto"
+            : "-translate-x-full md:translate-x-0 opacity-0 md:opacity-100 pointer-events-none md:pointer-events-auto",
         )}
         aria-label="Sidebar"
       >
-        <div className="flex h-full w-[17rem] min-w-[17rem] max-w-[85vw] flex-col p-3 shrink-0 overflow-hidden">
+        <div className="flex h-full w-64 min-w-[16rem] max-w-[85vw] flex-col p-3 shrink-0 overflow-hidden">
           {/* ── Brand: lives here and nowhere else ── */}
-          <div className="flex shrink-0 items-center justify-between pb-3">
+          <div className="flex shrink-0 items-center justify-between pb-3 pt-0.5">
             <div className="flex min-w-0 items-center gap-2.5">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-amber-700/20 p-1">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-amber-500/30 bg-gradient-to-br from-amber-500/25 to-amber-700/10 p-1 shadow-[0_0_18px_-4px_rgba(245,158,11,0.55)]">
                 <img src="/images/khmer-assets/khmer-medallion-lotus-4.webp" alt="" className="h-full w-full object-contain" />
               </div>
               <div className="flex min-w-0 flex-col">
-                <span className="truncate font-heading text-[15px] font-bold leading-none text-amber-700 dark:text-gold">
+                <span className="truncate font-heading text-[15px] font-bold leading-none text-amber-600 dark:text-amber-400">
                   Sastra AI
                 </span>
-                <span className="mt-1 truncate font-khmer text-[11px] leading-none text-stone-500 dark:text-stone-400">
+                <span className="mt-1 truncate font-khmer text-[10.5px] leading-none text-stone-500 dark:text-zinc-400">
                   {t.common.tagline}
                 </span>
               </div>
@@ -181,7 +220,7 @@ export default memo(function Sidebar({
             <button
               type="button"
               onClick={onClose}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-stone-600 transition-colors hover:bg-raised md:hidden dark:text-stone-300 cursor-pointer"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-stone-600 transition-colors hover:bg-raised md:hidden dark:border-white/10 dark:text-zinc-300 cursor-pointer"
               aria-label={t.nav.collapseSidebar}
             >
               <X className="h-4 w-4" />
@@ -189,91 +228,73 @@ export default memo(function Sidebar({
           </div>
 
           {/* ── New chat + search ── */}
-          <div className="flex shrink-0 flex-col gap-1.5">
+          <div className="flex shrink-0 flex-col gap-2">
             <button
               type="button"
               onClick={() => {
                 onNewChat?.();
                 onClose();
               }}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-amber-700 px-2.5 py-2 text-[13px] font-medium text-white transition-colors hover:bg-amber-800 cursor-pointer"
+              className="amber-cta flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-[13px] font-semibold transition-all cursor-pointer active:scale-[0.99]"
             >
-              <Plus className="h-4 w-4 text-white" />
+              <Plus className="h-4 w-4 stroke-[2.5]" />
               New conversation
             </button>
             <button
               type="button"
               onClick={() => onOpenSearch?.()}
-              className="flex w-full items-center justify-between gap-2 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[13px] text-stone-600 transition-colors hover:border-gold/50 hover:bg-raised dark:text-stone-400 cursor-pointer"
+              className="flex w-full items-center justify-between gap-2 rounded-xl border border-line bg-surface/70 px-3 py-2 text-[12.5px] text-stone-500 transition-colors hover:border-amber-500/40 hover:bg-raised hover:text-stone-800 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-400 dark:hover:text-zinc-100 cursor-pointer"
             >
               <span className="flex items-center gap-2">
                 <Search className="h-3.5 w-3.5" />
-                Search
+                {t.common.search}
               </span>
-              <span className="text-[11px] text-stone-500 dark:text-stone-400">⌘K</span>
+              <kbd className="rounded-md border border-line bg-panel px-1.5 py-0.5 font-mono text-[10px] text-stone-500 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-400">
+                ⌘K
+              </kbd>
             </button>
           </div>
 
           {/* ── Destinations: every one of them is a route ── */}
-          <nav className="mt-3 shrink-0 space-y-0.5" aria-label="Main">
-            <button
-              type="button"
-              onClick={() => go({ name: "chat" })}
-              aria-current={route.name === "chat" ? "page" : undefined}
-              className={cn(NAV_ITEM, route.name === "chat" && NAV_ITEM_ACTIVE)}
-            >
-              <MessageSquare className="h-4 w-4 shrink-0" />
-              <span className="truncate">Chat</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => go({ name: "files" })}
-              aria-current={route.name === "files" ? "page" : undefined}
-              className={cn(NAV_ITEM, route.name === "files" && NAV_ITEM_ACTIVE)}
-            >
-              <FolderOpen className="h-4 w-4 shrink-0" />
-              <span className="truncate">{t.files.navMyFiles}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => go({ name: "learn" })}
-              aria-current={route.name === "learn" ? "page" : undefined}
-              className={cn(NAV_ITEM, route.name === "learn" && NAV_ITEM_ACTIVE)}
-            >
-              <GraduationCap className="h-4 w-4 shrink-0" />
-              <span className="truncate">{t.nav.learning}</span>
-            </button>
-            {isAuthenticated && !isGuest && (
+          <nav className="mt-3 shrink-0 space-y-1" aria-label="Main">
+            {navItems.filter((item) => item.show).map(({ key, to, active, icon: Icon, label }) => (
               <button
+                key={key}
                 type="button"
-                onClick={() => go({ name: "news" })}
-                aria-current={route.name === "news" ? "page" : undefined}
-                className={cn(NAV_ITEM, route.name === "news" && NAV_ITEM_ACTIVE)}
+                onClick={() => go(to)}
+                aria-current={active ? "page" : undefined}
+                className={cn(NAV_ITEM, active && NAV_ITEM_ACTIVE)}
               >
-                <Newspaper className="h-4 w-4 shrink-0" />
-                <span className="truncate">{t.nav.news}</span>
+                <Icon className="h-4 w-4 shrink-0" />
+                <span className="truncate">{label}</span>
+                {active && <span className={NAV_DOT} aria-hidden="true" />}
               </button>
-            )}
+            ))}
           </nav>
 
           {/* ── History ── */}
-          <section className="mt-3 flex min-h-0 flex-1 flex-col border-t border-line pt-3" aria-labelledby="recent-heading">
-            <div className="mb-1 flex shrink-0 items-center justify-between px-2.5">
+          <section
+            className="mt-3 flex min-h-0 flex-1 flex-col border-t border-line pt-3 dark:border-white/[0.07]"
+            aria-labelledby="recent-heading"
+          >
+            <div className="mb-1 flex shrink-0 items-center justify-between px-3">
               <h2
                 id="recent-heading"
-                className="font-heading text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400"
+                className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-stone-500 dark:text-zinc-500"
               >
                 {t.nav.history}
               </h2>
               {conversations.length > 0 && (
-                <span className="text-[11px] font-medium tabular-nums text-stone-500">{conversations.length}</span>
+                <span className="text-[11px] font-medium tabular-nums text-stone-500 dark:text-zinc-500">
+                  {conversations.length}
+                </span>
               )}
             </div>
 
             {conversations.length === 0 ? (
-              <div className="mx-1 mt-1 flex flex-col items-center gap-2 rounded-xl border border-dashed border-line px-4 py-6 text-center">
-                <MessageSquare className="h-5 w-5 text-stone-500" aria-hidden="true" />
-                <p className="font-khmer text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">
+              <div className="mx-1 mt-1 flex flex-col items-center gap-2 rounded-xl border border-dashed border-line px-4 py-6 text-center dark:border-white/10">
+                <MessageSquare className="h-5 w-5 text-stone-400 dark:text-zinc-500" aria-hidden="true" />
+                <p className="font-khmer text-[12.5px] leading-relaxed text-stone-500 dark:text-zinc-400">
                   {t.nav.conversationsHint}
                 </p>
               </div>
@@ -289,7 +310,7 @@ export default memo(function Sidebar({
                   return (
                     <li key={conv.id}>
                       {startsGroup && (
-                        <p className="sticky top-0 z-[1] bg-panel px-2.5 pb-1 pt-2.5 text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                        <p className="sticky top-0 z-[1] bg-panel px-3 pb-1 pt-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-stone-400 dark:text-zinc-500">
                           {groupLabel(group)}
                         </p>
                       )}
@@ -306,7 +327,7 @@ export default memo(function Sidebar({
                             }}
                             maxLength={120}
                             aria-label={`Rename conversation: ${conv.title}`}
-                            className="w-full rounded-lg border border-gold/60 bg-surface px-2.5 py-1.5 font-khmer text-[13px] text-stone-900 focus:outline-none dark:text-stone-100"
+                            className="w-full rounded-lg border border-amber-500/60 bg-surface px-2.5 py-1.5 font-khmer text-[13px] text-stone-900 focus:outline-none dark:text-zinc-100"
                           />
                         </div>
                       ) : isConfirming ? (
@@ -334,7 +355,7 @@ export default memo(function Sidebar({
                             type="button"
                             autoFocus
                             onClick={() => setConfirmingId(null)}
-                            className="rounded-md px-2 py-1 text-[11px] font-medium text-stone-600 transition hover:bg-raised dark:text-stone-300 cursor-pointer"
+                            className="rounded-md px-2 py-1 text-[11px] font-medium text-stone-600 transition hover:bg-raised dark:text-zinc-300 cursor-pointer"
                           >
                             {t.files.cancel}
                           </button>
@@ -344,8 +365,8 @@ export default memo(function Sidebar({
                           className={cn(
                             "group/row flex items-center rounded-lg transition-colors",
                             isActive
-                              ? "bg-raised text-amber-800 dark:text-gold"
-                              : "text-stone-700 hover:bg-raised hover:text-stone-950 dark:text-stone-300 dark:hover:text-stone-100",
+                              ? "bg-amber-500/10 text-amber-700 dark:bg-white/[0.06] dark:text-amber-300"
+                              : "text-stone-600 hover:bg-raised hover:text-stone-950 dark:text-zinc-400 dark:hover:bg-white/[0.05] dark:hover:text-zinc-100",
                           )}
                         >
                           <button
@@ -354,11 +375,11 @@ export default memo(function Sidebar({
                             onClick={() => handleSelectConversation(conv)}
                             aria-current={isActive ? "true" : undefined}
                             title={`${conv.title}\n${formatFullDate(conv.updatedAt)}`}
-                            className="min-w-0 flex-1 px-2.5 py-1.5 text-left cursor-pointer"
+                            className="min-w-0 flex-1 px-3 py-1.5 text-left cursor-pointer"
                           >
                             <span
                               className={cn(
-                                "block truncate font-khmer text-[13px] leading-snug",
+                                "block truncate font-khmer text-[12.5px] leading-snug",
                                 isActive ? "font-semibold" : "font-medium",
                               )}
                             >
@@ -372,7 +393,7 @@ export default memo(function Sidebar({
                                 setRenameTitle(conv.title);
                                 setRenamingId(conv.id);
                               }}
-                              className="flex h-7 w-7 items-center justify-center rounded-md text-stone-500 transition-colors hover:bg-surface hover:text-amber-700 dark:text-stone-400 dark:hover:text-gold cursor-pointer"
+                              className="flex h-7 w-7 items-center justify-center rounded-md text-stone-500 transition-colors hover:bg-surface hover:text-amber-600 dark:text-zinc-400 dark:hover:text-amber-400 cursor-pointer"
                               aria-label={`Rename conversation: ${conv.title}`}
                               title="Rename conversation"
                             >
@@ -381,7 +402,7 @@ export default memo(function Sidebar({
                             <button
                               type="button"
                               onClick={() => setConfirmingId(conv.id)}
-                              className="flex h-7 w-7 items-center justify-center rounded-md text-stone-500 transition-colors hover:bg-rose-500/10 hover:text-rose-500 dark:text-stone-400 dark:hover:text-rose-400 cursor-pointer"
+                              className="flex h-7 w-7 items-center justify-center rounded-md text-stone-500 transition-colors hover:bg-rose-500/10 hover:text-rose-500 dark:text-zinc-400 dark:hover:text-rose-400 cursor-pointer"
                               title={t.nav.deleteConversation}
                               aria-label={`${t.nav.deleteConversation}: ${conv.title}`}
                             >
@@ -398,11 +419,11 @@ export default memo(function Sidebar({
           </section>
 
           {/* ── Account cluster: account, theme, language and settings ── */}
-          <div ref={accountRef} className="relative mt-2 shrink-0 border-t border-line pt-2">
+          <div ref={accountRef} className="relative mt-2 shrink-0 border-t border-line pt-2 dark:border-white/[0.07]">
             {accountOpen && (
-              <div className="absolute bottom-full left-0 right-0 z-50 mb-2 max-h-[calc(100dvh-5.5rem)] overflow-y-auto scrollbar-thin rounded-xl border border-line-strong bg-surface p-1.5 shadow-[0_18px_48px_rgba(0,0,0,0.24)]">
+              <div className="absolute bottom-full left-0 right-0 z-50 mb-2 max-h-[calc(100dvh-5.5rem)] overflow-y-auto scrollbar-thin rounded-xl border border-line-strong bg-surface/95 p-1.5 shadow-[0_18px_48px_rgba(0,0,0,0.45)] backdrop-blur-md dark:border-white/10">
                 {isAuthenticated && user && (
-                  <div className="mb-1 flex items-center gap-2.5 border-b border-line px-2 py-2">
+                  <div className="mb-1 flex items-center gap-2.5 border-b border-line px-2 py-2 dark:border-white/[0.07]">
                     <KhmerProfileAvatar
                       name={user.name}
                       avatar={user.avatar}
@@ -411,8 +432,8 @@ export default memo(function Sidebar({
                       showCrown={user.role === "admin"}
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13px] font-medium text-stone-900 dark:text-stone-100">{user.name}</p>
-                      <p className="truncate font-mono text-[11px] text-stone-500 dark:text-stone-400">{user.email}</p>
+                      <p className="truncate text-[13px] font-medium text-stone-900 dark:text-zinc-100">{user.name}</p>
+                      <p className="truncate font-mono text-[11px] text-stone-500 dark:text-zinc-400">{user.email}</p>
                     </div>
                   </div>
                 )}
@@ -428,21 +449,21 @@ export default memo(function Sidebar({
                       openSettings("account");
                     }
                   }}
-                  className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-[13px] text-stone-800 transition-colors hover:bg-raised dark:text-stone-200 cursor-pointer"
+                  className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-[13px] text-stone-800 transition-colors hover:bg-raised dark:text-zinc-200 dark:hover:bg-white/[0.06] cursor-pointer"
                 >
-                  <UserCheck className="h-4 w-4 text-stone-500 dark:text-stone-400" />
+                  <UserCheck className="h-4 w-4 text-stone-500 dark:text-zinc-400" />
                   <span>{isGuest ? t.topbar.createAccount : t.topbar.profile}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => dispatch(toggleTheme())}
-                  className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-[13px] text-stone-800 transition-colors hover:bg-raised dark:text-stone-200 cursor-pointer"
+                  className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-[13px] text-stone-800 transition-colors hover:bg-raised dark:text-zinc-200 dark:hover:bg-white/[0.06] cursor-pointer"
                 >
                   {currentTheme === "dark" ? (
-                    <Sun className="h-4 w-4 text-stone-500 dark:text-stone-400" />
+                    <Sun className="h-4 w-4 text-stone-500 dark:text-zinc-400" />
                   ) : (
-                    <Moon className="h-4 w-4 text-stone-500 dark:text-stone-400" />
+                    <Moon className="h-4 w-4 text-stone-500 dark:text-zinc-400" />
                   )}
                   <span>{currentTheme === "dark" ? t.topbar.lightBackground : t.topbar.darkBackground}</span>
                 </button>
@@ -454,23 +475,23 @@ export default memo(function Sidebar({
                 <button
                   type="button"
                   onClick={() => openSettings("appearance")}
-                  className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-[13px] text-stone-800 transition-colors hover:bg-raised dark:text-stone-200 cursor-pointer"
+                  className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-[13px] text-stone-800 transition-colors hover:bg-raised dark:text-zinc-200 dark:hover:bg-white/[0.06] cursor-pointer"
                 >
-                  <Palette className="h-4 w-4 text-stone-500 dark:text-stone-400" />
+                  <Palette className="h-4 w-4 text-stone-500 dark:text-zinc-400" />
                   <span>{t.settings.tabs.appearance}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => openSettings("general")}
-                  className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-[13px] text-stone-800 transition-colors hover:bg-raised dark:text-stone-200 cursor-pointer"
+                  className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-[13px] text-stone-800 transition-colors hover:bg-raised dark:text-zinc-200 dark:hover:bg-white/[0.06] cursor-pointer"
                 >
-                  <SlidersHorizontal className="h-4 w-4 text-stone-500 dark:text-stone-400" />
+                  <SlidersHorizontal className="h-4 w-4 text-stone-500 dark:text-zinc-400" />
                   <span>{t.nav.settings}</span>
                 </button>
 
                 {isAuthenticated && (
-                  <div className="mt-1 border-t border-line pt-1">
+                  <div className="mt-1 border-t border-line pt-1 dark:border-white/[0.07]">
                     <button
                       type="button"
                       onClick={() => {
@@ -491,7 +512,7 @@ export default memo(function Sidebar({
               <button
                 type="button"
                 onClick={onToggleCollapse}
-                className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-stone-600 transition-colors hover:border-gold/50 hover:bg-raised md:flex dark:text-stone-300 cursor-pointer"
+                className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-stone-600 transition-colors hover:border-amber-500/40 hover:bg-raised md:flex dark:border-white/10 dark:bg-white/[0.03] dark:text-zinc-300 cursor-pointer"
                 title={t.nav.collapseSidebar}
                 aria-label={t.nav.collapseSidebar}
               >
@@ -502,7 +523,7 @@ export default memo(function Sidebar({
                 onClick={() => setAccountOpen((o) => !o)}
                 aria-expanded={accountOpen}
                 aria-label={t.topbar.account}
-                className="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-raised cursor-pointer"
+                className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-line bg-surface/60 px-2 py-1.5 text-left transition-colors hover:border-amber-500/40 hover:bg-raised dark:border-white/[0.08] dark:bg-white/[0.03] dark:hover:bg-white/[0.06] cursor-pointer"
               >
                 {isAuthenticated && user ? (
                   <>
@@ -514,25 +535,42 @@ export default memo(function Sidebar({
                       showCrown={user.role === "admin"}
                     />
                     <div className="min-w-0 flex-1">
-                      <span className="block truncate text-[13px] font-medium text-stone-800 dark:text-stone-200">
-                        {user.name}
+                      <span className="flex items-center gap-1.5">
+                        <span className="truncate text-[13px] font-semibold text-stone-800 dark:text-zinc-100">
+                          {user.name}
+                        </span>
                       </span>
-                      <span className="block truncate text-[11px] text-stone-500 dark:text-stone-400">
-                        {user.role === "admin" ? "Administrator" : "User"}
+                      <span className="mt-0.5 flex items-center gap-1 truncate text-[10.5px] text-stone-500 dark:text-zinc-400">
+                        {user.role === "admin" ? (
+                          "Administrator"
+                        ) : isGuest ? (
+                          "User"
+                        ) : (
+                          <>
+                            <BadgeCheck className="h-3 w-3 shrink-0 text-amber-500" aria-hidden="true" />
+                            <span className="truncate">Verified Member</span>
+                          </>
+                        )}
                       </span>
                     </div>
-                    <span aria-hidden="true" className="shrink-0 text-amber-700/70 dark:text-gold/60">
-                      ⇕
-                    </span>
                   </>
                 ) : (
                   <>
                     <Settings className="h-4 w-4 shrink-0 text-stone-500" />
-                    <span className="min-w-0 flex-1 truncate text-[13px] text-stone-700 dark:text-stone-300">
+                    <span className="min-w-0 flex-1 truncate text-[13px] text-stone-700 dark:text-zinc-300">
                       {t.topbar.signIn}
                     </span>
                   </>
                 )}
+              </button>
+              <button
+                type="button"
+                onClick={() => openSettings("general")}
+                title={t.nav.settings}
+                aria-label={t.nav.settings}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface/60 text-stone-500 transition-colors hover:border-amber-500/40 hover:text-amber-600 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-400 dark:hover:text-amber-400 cursor-pointer"
+              >
+                <Settings className="h-4 w-4" />
               </button>
             </div>
           </div>

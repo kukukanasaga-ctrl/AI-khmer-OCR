@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, useCallback, type KeyboardEvent, type DragEvent } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-hot-toast";
-import { Send, Square, X, Mic, MicOff, Paperclip, FileText, Newspaper, GraduationCap, Plus } from "lucide-react";
+import { Send, Square, X, Mic, MicOff, Paperclip, FileText, Newspaper, GraduationCap, Plus, Globe, Sparkles, ChevronDown } from "lucide-react";
+import { selectModel } from "../features/provider/providerSlice";
 import { cn } from "../lib/utils";
 import { useTranslation } from "../i18n/useTranslation";
 import {
@@ -12,6 +13,7 @@ import {
   removeWorkspaceDoc,
   sameRef,
   setWorkspaceDocs,
+  setUseTools,
 } from "../features/chat/chatSlice";
 import DocPicker, { type DocPickerHandle } from "../features/workspace/DocPicker";
 import MentionPicker, { type MentionPickerHandle } from "../features/chat/MentionPicker";
@@ -36,6 +38,8 @@ interface ChatInputProps {
   onStop: () => void;
   disabled: boolean;
   isStreaming: boolean;
+  /** Empty chat: show quick prompt pills above the dock. */
+  showQuickPrompts?: boolean;
 }
 
 function fileToDataUrl(file: File): Promise<string> {
@@ -52,6 +56,7 @@ export default function ChatInput({
   onStop,
   disabled,
   isStreaming,
+  showQuickPrompts = false,
 }: ChatInputProps) {
   const dispatch = useDispatch();
   const { t } = useTranslation();
@@ -67,6 +72,10 @@ export default function ChatInput({
 
   const attachments = useSelector((s: RootState) => s.chat.attachments);
   const workspaceDocs = useSelector((s: RootState) => s.chat.workspaceDocs);
+  const useTools = useSelector((s: RootState) => s.chat.useTools);
+  const models = useSelector((s: RootState) => s.provider.models);
+  const selectedModelId = useSelector((s: RootState) => s.provider.selectedModelId);
+  const currentModel = models.find((m) => m.id === selectedModelId) ?? models[0];
   // "/" at the start opens the picker of the user's Files folders and documents.
   const pickerOpen = value.startsWith("/");
 
@@ -269,6 +278,23 @@ export default function ChatInput({
   return (
     <div className="relative z-20 max-w-full px-3 pb-3 pt-1 sm:px-6 sm:pb-4">
       <div className="relative mx-auto max-w-[820px]">
+        {/* Quick prompt pills (empty state only) */}
+        {showQuickPrompts && !pickerOpen && !plusMenuOpen && !mentionOpen && !value && workspaceDocs.length === 0 && (
+          <div className="mb-3 flex flex-wrap items-center justify-center gap-2">
+            {[t.welcome.pills.popular, t.welcome.pills.angkor, t.welcome.pills.laws, t.welcome.pills.startup].map((pill) => (
+              <button
+                key={pill.label}
+                type="button"
+                disabled={disabled}
+                onClick={() => onSend(pill.prompt)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/50 px-3.5 py-1.5 text-xs font-medium text-zinc-50 backdrop-blur-md transition-colors hover:border-amber-500/50 hover:bg-amber-500/15 disabled:opacity-50 cursor-pointer"
+              >
+                <Sparkles className="h-3 w-3 text-amber-400" aria-hidden="true" />
+                {pill.label}
+              </button>
+            ))}
+          </div>
+        )}
         {pickerOpen && !plusMenuOpen && (
           <DocPicker
             ref={pickerRef}
@@ -305,9 +331,9 @@ export default function ChatInput({
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
           className={cn(
-            "group relative flex flex-col rounded-[22px] border border-line-strong/80 bg-surface/95 px-3 py-2.5 shadow-[0_10px_30px_rgba(0,0,0,0.08)] backdrop-blur-xl transition-[border-color,box-shadow,background-color]",
-            "focus-within:border-gold/70 focus-within:shadow-[0_12px_34px_rgba(212,175,55,0.12)] dark:shadow-[0_14px_38px_rgba(0,0,0,0.38)]",
-            dragOver && "border-gold ring-2 ring-gold/40 bg-gold/10",
+            "group relative flex flex-col rounded-2xl border border-black/10 bg-[rgb(var(--sa-glass)/0.72)] px-3 py-2.5 shadow-[0_18px_50px_rgba(0,0,0,0.14)] backdrop-blur-md transition-[border-color,box-shadow,background-color]",
+            "focus-within:border-amber-500/50 focus-within:shadow-[0_18px_50px_rgba(245,158,11,0.16)] dark:border-white/15 dark:shadow-[0_18px_50px_rgba(0,0,0,0.45)]",
+            dragOver && "border-amber-500 ring-2 ring-amber-500/40 bg-amber-500/10",
           )}
         >
           {dragOver && (
@@ -428,38 +454,81 @@ export default function ChatInput({
                   if (mention) setDismissedAt(mention.start);
                   ref.current?.focus();
                 }}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-raised/80 text-stone-600 transition-colors hover:border-gold/50 hover:bg-raised hover:text-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 dark:text-stone-300 dark:hover:text-gold cursor-pointer"
+                className="flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-surface/70 px-2.5 text-[12px] font-medium text-stone-600 transition-colors hover:border-amber-500/50 hover:bg-raised hover:text-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:text-amber-300 cursor-pointer"
                 title={t.input.mentionTitle}
                 aria-label={t.input.mentionTitle}
                 aria-haspopup="dialog"
                 aria-expanded={plusMenuOpen}
                 data-plus-menu-trigger
               >
-                <Plus className="h-4 w-4" aria-hidden="true" />
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Attach</span>
               </button>
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="flex h-9 items-center gap-1.5 rounded-lg border border-line px-2.5 text-[12px] font-medium text-stone-600 transition-colors hover:border-gold/50 hover:bg-raised hover:text-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 dark:text-stone-300 dark:hover:text-gold cursor-pointer"
+                className="flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-surface/70 px-2.5 text-[12px] font-medium text-stone-600 transition-colors hover:border-amber-500/50 hover:bg-raised hover:text-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:text-amber-300 cursor-pointer"
                 title={t.input.attachImages}
                 aria-label={t.input.attachImages}
               >
                 <Paperclip className="h-3.5 w-3.5" />
-                <span className="hidden md:inline">Attach</span>
+                <span className="hidden md:inline">Image</span>
+              </button>
+              {speech.supported && (
+                <button
+                  type="button"
+                  onClick={speech.listening ? speech.stop : speech.start}
+                  className={cn(
+                    "flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 cursor-pointer",
+                    speech.listening
+                      ? "animate-pulse border-rose-500/40 bg-rose-500/15 text-rose-500 dark:text-rose-400"
+                      : "border-line bg-surface/70 text-stone-600 hover:border-amber-500/50 hover:bg-raised hover:text-amber-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:text-amber-300",
+                  )}
+                  title={speech.listening ? t.input.stopListening : t.input.voiceInput}
+                  aria-label={speech.listening ? t.input.stopListening : t.input.voiceInput}
+                >
+                  {speech.listening ? <MicOff className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5" />}
+                  <span className="hidden sm:inline">{speech.listening ? "Listening" : "Voice"}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => dispatch(setUseTools(!useTools))}
+                aria-pressed={useTools}
+                className={cn(
+                  "flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 cursor-pointer",
+                  useTools
+                    ? "border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+                    : "border-line bg-surface/70 text-stone-600 hover:border-amber-500/50 hover:bg-raised dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-300",
+                )}
+                title="Web search"
+              >
+                <Globe className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Web Search</span>
               </button>
             </div>
 
-            {/* Keyboard hints */}
-            <div className="mr-1 hidden shrink-0 items-center gap-1.5 whitespace-nowrap text-[10px] text-stone-500 xl:flex" aria-hidden="true">
-              <kbd className="rounded border border-line bg-panel px-1 py-0.5 font-mono">↵</kbd>
-              <span>Send</span>
-              <span aria-hidden="true">·</span>
-              <kbd className="rounded border border-line bg-panel px-1 py-0.5 font-mono">Shift + ↵</kbd>
-              <span>New line</span>
-            </div>
-
             {/* Right Action Tools */}
-            <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
+            <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+              {/* Model dropdown */}
+              {currentModel && (
+                <label className="relative hidden h-9 items-center gap-1.5 rounded-lg border border-line bg-surface/70 pl-2.5 pr-2 text-[12px] font-medium text-stone-700 transition-colors hover:border-amber-500/40 focus-within:border-amber-500/50 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-200 sm:flex">
+                  <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-500" aria-hidden="true" />
+                  <select
+                    aria-label="AI model"
+                    value={currentModel.id}
+                    onChange={(e) => dispatch(selectModel(e.target.value))}
+                    className="max-w-[9.5rem] cursor-pointer appearance-none truncate bg-transparent pr-4 text-[12px] font-medium text-stone-700 focus:outline-none dark:text-zinc-200"
+                  >
+                    {models.map((m) => (
+                      <option key={m.id} value={m.id} className="bg-surface text-stone-900 dark:text-zinc-100">
+                        {m.name}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-1.5 h-3.5 w-3.5 text-stone-400" aria-hidden="true" />
+                </label>
+              )}
               {/* Character counter (only when longer than 200 chars) */}
               {value.length > 200 && (
                 <span className="mr-1 select-none font-mono text-[10px] tabular-nums text-stone-500">
@@ -477,30 +546,12 @@ export default function ChatInput({
                 onChange={handleFileChange}
               />
 
-              {/* Voice input button */}
-              {speech.supported && (
-                <button
-                  type="button"
-                  onClick={speech.listening ? speech.stop : speech.start}
-                  className={cn(
-                    "flex h-10 w-10 items-center justify-center rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 cursor-pointer",
-                    speech.listening
-                      ? "animate-pulse bg-rose-500/20 text-rose-500 dark:text-rose-400"
-                      : "text-stone-600 hover:bg-raised hover:text-amber-700 dark:text-stone-400 dark:hover:text-gold",
-                  )}
-                  title={speech.listening ? t.input.stopListening : t.input.voiceInput}
-                  aria-label={speech.listening ? t.input.stopListening : t.input.voiceInput}
-                >
-                  {speech.listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-                </button>
-              )}
-
-              {/* Main Golden Circular Send Button */}
+              {/* Main Amber Send Button */}
               {isStreaming ? (
                 <button
                   type="button"
                   onClick={onStop}
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-[#DFB646] text-[#111510] shadow-[0_6px_18px_rgba(212,175,55,0.24)] transition-[filter,transform] hover:brightness-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-surface cursor-pointer"
+                  className="amber-cta flex h-9 w-9 items-center justify-center rounded-xl transition-[filter,transform] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface cursor-pointer"
                   title={t.input.stopGenerating}
                   aria-label={t.input.stopGenerating}
                 >
@@ -512,10 +563,10 @@ export default function ChatInput({
                   onClick={handleSubmit}
                   disabled={!value.trim() && attachments.length === 0}
                   className={cn(
-                    "flex h-10 w-10 items-center justify-center rounded-full transition-[filter,transform,background-color,color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-surface cursor-pointer",
+                    "flex h-9 w-9 items-center justify-center rounded-xl transition-[filter,transform,background-color,color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface cursor-pointer",
                     value.trim() || attachments.length > 0
-                      ? "bg-[#DFB646] text-[#111510] font-bold hover:brightness-110 active:scale-95"
-                      : "bg-raised text-stone-400 dark:text-stone-500 cursor-not-allowed border border-line-strong",
+                      ? "amber-cta active:scale-95"
+                      : "cursor-not-allowed border border-line bg-raised text-stone-400 dark:border-white/10 dark:text-zinc-500",
                   )}
                   title={t.input.sendMessage}
                   aria-label={t.input.sendMessage}

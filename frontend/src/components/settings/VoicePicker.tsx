@@ -1,6 +1,6 @@
 import { SettingsSection } from "./SettingsSection";
 import { useTranslation } from "../../i18n/useTranslation";
-import { CheckCircle2, Play, Square } from "lucide-react";
+import { Play, Square, CheckCircle2 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { cn } from "../../lib/utils";
 import { KHMER_VOICE_PERSONAS, type VoicePersona } from "./constants";
@@ -12,6 +12,25 @@ interface VoicePickerProps {
   onPreviewVoice: (v: VoicePersona, e: React.MouseEvent) => void;
 }
 
+/** Decorative waveform that reacts while a voice is being previewed. */
+function Waveform({ active }: { active: boolean }) {
+  const bars = [3, 7, 5, 10, 6, 12, 8, 4, 9, 6, 11, 5, 8, 3];
+  return (
+    <span className="flex h-5 items-center gap-[2px]" aria-hidden="true">
+      {bars.map((h, i) => (
+        <span
+          key={i}
+          className={cn(
+            "w-[2px] rounded-full",
+            active ? "bg-amber-500 motion-safe:animate-pulse" : "bg-stone-300 dark:bg-zinc-600",
+          )}
+          style={{ height: `${h}px`, animationDelay: `${i * 60}ms` }}
+        />
+      ))}
+    </span>
+  );
+}
+
 export function VoicePicker({
   selectedVoice,
   setSelectedVoice,
@@ -21,7 +40,7 @@ export function VoicePicker({
   const { t } = useTranslation();
   return (
     <SettingsSection title={t.settings.prefs.voice} description={t.settings.prefs.voiceDesc}>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+      <div className="grid grid-cols-1 gap-2.5 pt-1 sm:grid-cols-2">
         {KHMER_VOICE_PERSONAS.map((v) => {
           const isSelected = selectedVoice === v.id;
           const isPreviewing = previewingVoice === v.id;
@@ -34,42 +53,39 @@ export function VoicePicker({
                 toast.success(`បានកំណត់សំឡេង៖ ${v.name}`);
               }}
               className={cn(
-                "group relative rounded-xl border p-3 cursor-pointer transition-all flex flex-col justify-between select-none",
+                "group relative flex cursor-pointer select-none flex-col justify-between rounded-xl border p-3.5 transition-all duration-200",
                 isSelected
-                  ? "border-gold bg-gold/15 shadow-sm shadow-gold/20"
-                  : "border-line bg-surface hover:border-gold/40 hover:bg-surface",
+                  ? "border-amber-500/60 bg-amber-500/[0.08] shadow-[0_10px_28px_-16px_rgba(245,158,11,0.55)] ring-1 ring-inset ring-amber-500/25"
+                  : "border-black/10 bg-white/55 hover:border-amber-500/40 hover:bg-white/80 dark:border-white/10 dark:bg-white/[0.035] dark:hover:bg-white/[0.06]",
               )}
             >
               <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-stone-900 dark:text-stone-100 group-hover:text-amber-700 dark:group-hover:text-gold transition-colors truncate">
-                    {v.name}
-                  </span>
-                  {isSelected && <CheckCircle2 className="h-3.5 w-3.5 text-amber-700 dark:text-gold shrink-0" />}
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="block truncate text-[13px] font-bold text-stone-900 transition-colors group-hover:text-amber-700 dark:text-zinc-100 dark:group-hover:text-amber-300">
+                      {v.name}
+                    </span>
+                    <p className="mt-0.5 text-[11px] text-stone-500 dark:text-zinc-400">{v.role}</p>
+                  </div>
+                  {isSelected && (
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-amber-500" aria-hidden="true" />
+                  )}
                 </div>
-                <div className="flex items-center gap-1.5 mt-0.5">
-                  <span className="text-[9px] px-1.5 py-0.5 rounded bg-gold/10 text-amber-800 dark:text-gold font-medium border border-gold/25">
-                    {v.role}
-                  </span>
-                </div>
-                <p className="text-[11px] text-stone-600 dark:text-stone-400 mt-1.5 leading-relaxed line-clamp-2">
+                <p className="mt-2 line-clamp-2 text-[11px] leading-relaxed text-stone-600 dark:text-zinc-500">
                   {v.desc}
                 </p>
               </div>
 
-              {/* Audition Play Button */}
-              <div className="mt-2.5 pt-2 border-t border-line/60 flex items-center justify-between gap-2">
-                <span className="text-[10px] text-stone-500 dark:text-stone-400 italic truncate max-w-[160px]">
-                  "{v.sampleText}"
-                </span>
+              <div className="mt-3 flex items-center justify-between gap-2 border-t border-black/5 pt-2.5 dark:border-white/[0.07]">
+                <Waveform active={isPreviewing} />
                 <button
                   type="button"
                   onClick={(e) => onPreviewVoice(v, e)}
                   className={cn(
-                    "flex items-center gap-1 text-[10px] font-semibold px-2 py-1 rounded-lg border transition-all cursor-pointer shrink-0",
+                    "flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-all cursor-pointer",
                     isPreviewing
-                      ? "bg-gold text-black border-gold shadow-sm"
-                      : "bg-raised text-amber-800 dark:text-gold/90 border-line-strong hover:bg-gold/20 hover:border-gold/50",
+                      ? "amber-cta border-transparent"
+                      : "border-black/10 bg-white/70 text-amber-700 hover:border-amber-500/45 hover:bg-amber-500/10 dark:border-white/10 dark:bg-white/[0.05] dark:text-amber-300",
                   )}
                   title="ចុចដើម្បីស្តាប់សំណាកសំឡេង"
                 >
@@ -81,7 +97,7 @@ export function VoicePicker({
                   ) : (
                     <>
                       <Play className="h-2.5 w-2.5 fill-current" />
-                      <span>ស្តាប់</span>
+                      <span>Play</span>
                     </>
                   )}
                 </button>

@@ -15,6 +15,7 @@ import { formatToolName, getToolIcon } from "./toolCalls";
 import { CopyButton, FeedbackButtons, RegenerateButton, ShareResponseButton } from "./MessageActions";
 import { SpeakButton } from "./SpeakButton";
 import { useTranslation } from "../../i18n/useTranslation";
+import { KhmerLotusMedallion } from "../KhmerOrnaments";
 
 export const MessageBubble = memo(function MessageBubble({
   message,
@@ -82,13 +83,22 @@ export const MessageBubble = memo(function MessageBubble({
         {/* Header Metadata — user messages only. Replies carry no logo or name (the answer
             speaks for itself); their time sits in the action row below instead. */}
         {isUser && (
-          <div className="flex flex-row-reverse items-center gap-2 px-1 font-sans text-[11px] text-[#A3AA9E]">
+          <div className="flex flex-row-reverse items-center gap-2 px-1 font-sans text-[11px] text-stone-500 dark:text-zinc-400">
             <time
               dateTime={message.timestamp}
-              className="tabular-nums text-xs text-stone-500 dark:text-stone-400 font-sans"
+              className="tabular-nums text-xs text-stone-500 dark:text-zinc-400 font-sans"
             >
               {formatTime(message.timestamp)}
             </time>
+          </div>
+        )}
+
+        {/* Golden Sastra emblem above each AI reply */}
+        {!isUser && !(isEmpty && isStreaming) && (
+          <div className="mb-0.5 flex items-center gap-2 px-0.5" aria-hidden="true">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-amber-500/35 bg-gradient-to-br from-amber-500/25 to-amber-700/10 text-amber-500 shadow-[0_0_14px_-4px_rgba(245,158,11,0.6)] dark:text-amber-400">
+              <KhmerLotusMedallion className="h-4.5 w-4.5" />
+            </span>
           </div>
         )}
 
@@ -98,10 +108,10 @@ export const MessageBubble = memo(function MessageBubble({
             "relative text-[15px] leading-[1.75] break-words [overflow-wrap:anywhere]",
             isUser
               ? cn(
-                  "chat-copy w-fit rounded-2xl rounded-tr-md bg-[#F4F1E7] dark:bg-[#292F25] border border-[#D8CDA9]/70 dark:border-line/70 px-4 py-2.5 text-left text-stone-900 dark:text-[#F5F3EA]",
-                  isImageOnly && "border-0 bg-transparent p-0",
+                  "chat-copy w-fit rounded-2xl rounded-tr-md bg-amber-500/10 border border-amber-500/25 px-4 py-2.5 text-left text-stone-900 shadow-sm backdrop-blur-sm dark:bg-amber-500/[0.08] dark:text-zinc-100",
+                  isImageOnly && "border-0 bg-transparent p-0 shadow-none",
                 )
-              : "w-full py-1 text-stone-900 dark:text-[#F5F3EA]",
+              : "w-full py-1 text-stone-900 dark:text-zinc-100",
             hasError &&
               "border border-destructive/40 bg-destructive/10 text-destructive p-3 rounded-xl",
             !isUser && isEmpty && isStreaming && "!w-fit min-w-48 py-2",
@@ -257,7 +267,7 @@ export const MessageBubble = memo(function MessageBubble({
         {!isEmpty && !(isLast && isStreaming) && (
           <div
             className={cn(
-              "flex items-center gap-1 text-stone-500 dark:text-stone-400 transition-opacity duration-200 opacity-80 sm:opacity-0 group-hover:opacity-100 focus-within:opacity-100 px-1",
+              "mt-0.5 flex flex-wrap items-center gap-0.5 rounded-xl border border-line/70 bg-surface/40 px-1.5 py-1 text-stone-500 backdrop-blur-sm transition-colors duration-200 hover:border-amber-500/30 dark:border-white/[0.07] dark:bg-white/[0.025] dark:text-zinc-400",
               isUser ? "flex-row-reverse" : "flex-row",
             )}
           >
