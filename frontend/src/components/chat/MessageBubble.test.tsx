@@ -65,6 +65,8 @@ describe("assistant reply header", () => {
     const { container } = show("The answer");
     const body = container.querySelector(".lesson-content");
     expect(body).not.toBeNull();
+    expect(body?.className).toContain("w-full");
+    expect(body?.className).not.toContain("max-w-prose");
     expect(body?.classList.contains("markdown")).toBe(false);
     expect(body?.className).not.toContain("bg-surface");
     expect(body?.className).not.toContain("border-line");
