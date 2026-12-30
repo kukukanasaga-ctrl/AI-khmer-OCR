@@ -111,7 +111,7 @@ export const MessageBubble = memo(function MessageBubble({
                   "chat-copy w-fit rounded-2xl rounded-tr-md bg-amber-500/10 border border-amber-500/25 px-4 py-2.5 text-left text-stone-900 shadow-sm backdrop-blur-sm dark:bg-amber-500/[0.08] dark:text-zinc-100",
                   isImageOnly && "border-0 bg-transparent p-0 shadow-none",
                 )
-              : "w-full py-1 text-stone-900 dark:text-zinc-100 glass-panel rounded-2xl shadow-[0_10px_32px_rgba(0,0,0,0.12)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.55)]",
+              : "w-full rounded-2xl border border-line/80 bg-surface/80 px-4 py-4 text-stone-900 shadow-sm dark:bg-surface/70 sm:px-5 sm:py-5",
             hasError &&
               "border border-destructive/40 bg-destructive/10 text-destructive p-3 rounded-xl",
             !isUser && isEmpty && isStreaming && "!w-fit min-w-48 py-2",

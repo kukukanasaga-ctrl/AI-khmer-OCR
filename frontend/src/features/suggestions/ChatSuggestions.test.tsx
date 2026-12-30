@@ -74,9 +74,8 @@ describe("chat suggestions", () => {
     const bodies = stubFetch(EN_SET);
     const { container } = show(setup(), conversation());
     expect(await screen.findByText("When was Angkor Wat built?")).toBeTruthy();
-    // No visible headings; each part keeps its name for screen readers.
-    expect(screen.queryByText("Continue with quick actions")).toBeNull();
-    expect(screen.queryByText("Suggested follow-up questions")).toBeNull();
+    expect(screen.getByRole("heading", { name: "Continue with quick actions" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Suggested follow-up questions" })).toBeTruthy();
     expect(screen.getByRole("region", { name: "Continue with quick actions" })).toBeTruthy();
     expect(screen.getByRole("region", { name: "Suggested follow-up questions" })).toBeTruthy();
     for (const label of ["Explain more", "Summarize", "Create a table", "Find sources", "Translate", "Get examples"]) {

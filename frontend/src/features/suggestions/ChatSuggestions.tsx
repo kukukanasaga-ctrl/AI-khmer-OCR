@@ -75,7 +75,7 @@ export default memo(function ChatSuggestions({ messages, isStreaming, generation
 
   if (!target || status === "idle" || status === "hidden") return null;
   return (
-    <div className="mt-2 space-y-2.5 border-t border-line/70 pt-3" data-testid="chat-suggestions">
+    <div className="mt-3 space-y-3 border-t border-line/70 pt-4" data-testid="chat-suggestions">
       {status !== "error" && (
         <QuickActions
           trailing={
@@ -134,6 +134,9 @@ function QuickActions({
   if (!loading && actions.length === 0 && !trailing) return null;
   return (
     <section aria-label={ts.quickActionsTitle}>
+      <h3 className="mb-2 text-[11px] font-semibold tracking-wide text-muted-foreground">
+        {ts.quickActionsTitle}
+      </h3>
       <div className="flex flex-wrap items-center gap-1.5">
         {loading
           ? [84, 96, 104, 88, 80].map((width, i) => (
@@ -153,10 +156,10 @@ function QuickActions({
 }
 
 const CHIP =
-  "inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-obsidian-panel/80 px-3 text-xs font-medium text-zinc-200 shadow-sm backdrop-blur-md " +
-  "transition-all duration-150 hover:-translate-y-px hover:border-amber-500/50 hover:bg-amber-500/10 hover:text-amber-200 active:translate-y-0 " +
+  "inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-line-strong/70 bg-surface px-3 text-xs font-medium text-foreground shadow-sm " +
+  "transition-all duration-150 hover:-translate-y-px hover:border-amber-500/50 hover:bg-amber-500/[0.06] active:translate-y-0 " +
   "disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 sm:min-h-8 " +
-  "border-black/10 text-stone-700 dark:border-white/10 dark:bg-white/[0.05] dark:text-zinc-200 " +
+  "dark:border-white/10 dark:bg-white/[0.05] dark:text-zinc-100 " +
   FOCUS;
 
 function Chip({
@@ -275,10 +278,13 @@ function FollowUps({
 
   return (
     <section aria-label={ts.followUpsTitle} aria-busy={status === "loading" || refreshing}>
+      <h3 className="mb-2 text-[11px] font-semibold tracking-wide text-muted-foreground">
+        {ts.followUpsTitle}
+      </h3>
       {status === "loading" ? (
         <div className="space-y-1.5" aria-label={ts.loading}>
           {[0, 1, 2].map((i) => (
-            <div key={i} aria-hidden="true" className="flex items-center gap-2.5 rounded-lg border border-amber-500/20 bg-amber-500/5 px-2.5 py-1.5">
+            <div key={i} aria-hidden="true" className="flex items-center gap-2.5 rounded-lg border border-line bg-surface/70 px-2.5 py-1.5">
               <span className="h-8 w-8 shrink-0 rounded-md bg-raised motion-safe:animate-pulse" />
               <span className="h-3 flex-1 rounded bg-raised motion-safe:animate-pulse" style={{ maxWidth: `${74 - i * 12}%` }} />
               <span className="h-6 w-6 shrink-0 rounded-md bg-raised/70 motion-safe:animate-pulse" />
@@ -312,8 +318,8 @@ function FollowUps({
                   disabled={disabled || refreshing}
                   aria-label={ts.askQuestion.replace("{question}", q.question)}
                   className={cn(
-                    "group flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-left backdrop-blur-md dark:border-amber-500/40 dark:bg-amber-500/10",
-                    "transition-all duration-150 hover:border-amber-500/45 hover:bg-amber-500/[0.08] hover:shadow-[0_6px_20px_-8px_rgba(245,158,11,0.4)] active:scale-[0.998] disabled:cursor-not-allowed disabled:opacity-60",
+                    "group flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-surface px-3 py-2 text-left dark:border-white/10 dark:bg-white/[0.025]",
+                    "transition-all duration-150 hover:border-amber-500/40 hover:bg-amber-500/[0.04] hover:shadow-sm active:scale-[0.998] disabled:cursor-not-allowed disabled:opacity-60",
                     FOCUS,
                   )}
                 >
