@@ -2,6 +2,7 @@ import { memo, useEffect, useRef, useState } from "react";
 import { Share2, Download, Plus, Sparkles, ChevronRight, MoreHorizontal } from "lucide-react";
 import { toast } from "react-hot-toast";
 import type { Message } from "../types/chat";
+import { SidebarToggle } from "./SidebarToggle";
 
 function transcript(title: string, messages: Message[]): string {
   const body = messages
@@ -65,6 +66,7 @@ export default memo(function ChatTopBar({
 
   return (
     <header className="relative z-20 flex shrink-0 items-center gap-2 border-b border-line bg-basalt/80 px-3 py-2.5 backdrop-blur-md sm:px-5 dark:border-white/[0.07]">
+      <SidebarToggle className="h-8 w-8 rounded-lg border-transparent bg-transparent shadow-none hover:bg-raised" />
       <nav
         aria-label="Conversation breadcrumb"
         className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px]"

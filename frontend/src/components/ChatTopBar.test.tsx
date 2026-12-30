@@ -1,5 +1,8 @@
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { Provider } from "react-redux";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { SidebarControlContext } from "../lib/sidebarControl";
+import { makeStore } from "../store";
 import ChatTopBar from "./ChatTopBar";
 
 afterEach(cleanup);
@@ -7,11 +10,27 @@ afterEach(cleanup);
 describe("ChatTopBar", () => {
   it("keeps the chat breadcrumb without repeating the sidebar icon", () => {
     const { container } = render(
-      <ChatTopBar title="Current conversation" messages={[]} onNewChat={() => {}} />,
+      <Provider store={makeStore()}>
+        <ChatTopBar title="Current conversation" messages={[]} onNewChat={() => {}} />
+      </Provider>,
     );
 
     expect(screen.getByRole("navigation", { name: "Conversation breadcrumb" }).textContent)
       .toContain("Chat");
     expect(container.querySelector(".lucide-message-square")).toBeNull();
+  });
+
+  it("restores a collapsed sidebar when its header control is clicked", () => {
+    const toggle = vi.fn();
+    render(
+      <Provider store={makeStore()}>
+        <SidebarControlContext.Provider value={{ collapsed: true, toggle }}>
+          <ChatTopBar title="Current conversation" messages={[]} onNewChat={() => {}} />
+        </SidebarControlContext.Provider>
+      </Provider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Expand sidebar" }));
+    expect(toggle).toHaveBeenCalledOnce();
   });
 });
