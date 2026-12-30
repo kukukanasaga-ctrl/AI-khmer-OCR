@@ -207,15 +207,15 @@ export default memo(function Sidebar({
           "transition-[width,transform,opacity] duration-300 ease-in-out motion-reduce:transition-none",
           collapsed
             ? "md:w-0 md:opacity-0 md:pointer-events-none md:border-r-0"
-            : "md:w-64 md:opacity-100 md:pointer-events-auto",
-          "w-64 max-w-[85vw]",
+            : "md:w-72 md:opacity-100 md:pointer-events-auto",
+          "w-72 max-w-[85vw]",
           open
             ? "translate-x-0 opacity-100 pointer-events-auto"
             : "-translate-x-full md:translate-x-0 opacity-0 md:opacity-100 pointer-events-none md:pointer-events-auto",
         )}
         aria-label="Sidebar"
       >
-        <div className="flex h-full w-64 min-w-[16rem] max-w-[85vw] flex-col p-3 shrink-0 overflow-hidden">
+        <div className="flex h-full w-full max-w-[85vw] flex-col p-3 shrink-0 overflow-hidden">
           {/* ── Brand: lives here and nowhere else ── */}
           <div className="flex shrink-0 items-center justify-between pb-3 pt-0.5">
             <div className="flex min-w-0 items-center gap-2.5">
