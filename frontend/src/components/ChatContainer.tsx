@@ -4,8 +4,6 @@ import type { AiProvider } from "../features/provider/providerSlice";
 import type { ChatState } from "../features/chat/chatSlice";
 import { ImageLightbox, type LightboxState } from "./chat/ImageLightbox";
 import { MessageBubble } from "./chat/MessageBubble";
-import ChatSuggestions from "../features/suggestions/ChatSuggestions";
-import type { SuggestionSendOptions } from "../features/suggestions/types";
 
 interface ChatContainerProps {
   messages: Message[];
@@ -16,8 +14,6 @@ interface ChatContainerProps {
   onRetry: () => void;
   /** Answers the last message again, replacing the latest reply. */
   onRegenerate: () => void;
-  /** Sends a quick action or follow-up question like a typed message. */
-  onSend: (text: string, opts?: SuggestionSendOptions) => void;
   provider: AiProvider;
 }
 
@@ -29,7 +25,6 @@ export default function ChatContainer({
   generationStopped,
   onRetry,
   onRegenerate,
-  onSend,
   provider,
 }: ChatContainerProps) {
   const [lightbox, setLightbox] = useState<LightboxState | null>(null);
@@ -94,14 +89,6 @@ export default function ChatContainer({
           />
         ))}
 
-        {/* Quick actions and follow-up questions under the latest finished reply */}
-        <ChatSuggestions
-          messages={messages}
-          isStreaming={isStreaming}
-          generationError={generationError}
-          generationStopped={generationStopped}
-          onSend={onSend}
-        />
       </div>
     </>
   );

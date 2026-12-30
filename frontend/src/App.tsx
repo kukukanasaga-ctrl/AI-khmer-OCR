@@ -436,14 +436,6 @@ export default function App() {
     if (lastUser) void handleSend(lastUser.content, { retry: true, regenerate: true });
   }, [isStreaming, messages, handleSend]);
 
-  // Quick actions and follow-up questions are sent like typed messages.
-  const handleSuggestion = useCallback(
-    (text: string, opts?: { replyLanguage?: ReplyLanguage; images?: string[] }) => {
-      if (!isStreaming) void handleSend(text, { replyLanguage: opts?.replyLanguage, images: opts?.images });
-    },
-    [isStreaming, handleSend],
-  );
-
   const handleNewChat = useCallback(async () => {
     abortRef.current?.abort();
     if (messages.length > 0) {
@@ -698,7 +690,6 @@ export default function App() {
                     generationStopped={generationStopped}
                     onRetry={handleRetry}
                     onRegenerate={handleRegenerate}
-                    onSend={handleSuggestion}
                     provider={currentProvider}
                   />
                 )}
