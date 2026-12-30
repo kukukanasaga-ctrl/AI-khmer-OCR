@@ -400,7 +400,7 @@ class ChatService:
         image_urls: Optional[List[str]] = None,
         document_ids: Optional[List[str]] = None,
         use_tools: bool = False,
-        response_language: Optional[str] = "km",
+        response_language: Optional[str] = "en",
         rag_context: Optional[str] = None,
         attachment_note: Optional[str] = None,
     ) -> Dict[str, Any]:
@@ -424,7 +424,7 @@ class ChatService:
         # 1. Image Generation Intent
         if self.is_image_query(message, image_data) or mode == "image":
             ref_image = image_data[0] if (image_data and len(image_data) > 0) else None
-            res = await image_service.generate_image(prompt=message, reference_image_data=ref_image, language=response_language or "km")
+            res = await image_service.generate_image(prompt=message, reference_image_data=ref_image, language=response_language or "en")
             return {
                 "answer": res.get("markdown", ""),
                 "model": "flux-sastra-v1",
@@ -483,7 +483,7 @@ class ChatService:
         document_ids: Optional[List[str]] = None,
         rag_context: Optional[str] = None,
         use_tools: bool = False,
-        response_language: Optional[str] = "km",
+        response_language: Optional[str] = "en",
         attachment_note: Optional[str] = None,
     ) -> AsyncGenerator[str, None]:
         """Streams turn chunks incrementally with live grounding.
@@ -505,10 +505,21 @@ class ChatService:
         # 1. Image Generation Intent
         if self.is_image_query(message, image_data) or mode == "image":
             ref_image = image_data[0] if (image_data and len(image_data) > 0) else None
-            action_name = "កែប្រែរូបភាព (Editing Reference Image)" if ref_image else "បង្កើតរូបភាព (Generating Khmer Cultural Image)"
-            yield f"🎨 *កំពុងដំណើរការ{action_name} តាមការបញ្ជា...*\n\n"
+            language = (response_language or "en").lower()
+            if language == "km":
+                action_name = "កែប្រែរូបភាព (Editing Reference Image)" if ref_image else "បង្កើតរូបភាព (Generating Khmer Cultural Image)"
+                yield f"🎨 *កំពុងដំណើរការ{action_name} តាមការបញ្ជា...*\n\n"
+            elif language == "fr":
+                action_name = "Modification de l’image de référence" if ref_image else "Génération d’une image culturelle khmère"
+                yield f"🎨 *{action_name}…*\n\n"
+            elif language == "zh":
+                action_name = "正在编辑参考图像" if ref_image else "正在生成高棉文化图像"
+                yield f"🎨 *{action_name}…*\n\n"
+            else:
+                action_name = "Editing the reference image" if ref_image else "Generating a Khmer cultural image"
+                yield f"🎨 *{action_name}…*\n\n"
 
-            res = await image_service.generate_image(prompt=message, reference_image_data=ref_image, language=response_language or "km")
+            res = await image_service.generate_image(prompt=message, reference_image_data=ref_image, language=response_language or "en")
             yield res.get("markdown", "")
             return
 

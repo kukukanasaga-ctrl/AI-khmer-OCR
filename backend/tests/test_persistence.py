@@ -232,7 +232,7 @@ def test_cors_only_allows_configured_and_local_origins(client, origin, allowed):
     assert "access-control-allow-credentials" not in r.headers
 
 
-def test_auto_reply_language_reaches_the_model_as_the_message_language(client, monkeypatch):
+def test_chat_reply_language_defaults_to_english_and_auto_matches_the_message(client, monkeypatch):
     seen = []
 
     async def fake_ask(message, response_language=None, **_):
@@ -244,4 +244,5 @@ def test_auto_reply_language_reaches_the_model_as_the_message_language(client, m
     for msg in ("what can you do for me?", "តើអ្នកអាចជួយអ្វីខ្លះ?"):
         client.post("/api/chat", json={"message": msg, "response_language": "auto"}, headers=headers)
     client.post("/api/chat", json={"message": "hello", "response_language": "km"}, headers=headers)
-    assert seen == ["en", "km", "km"]
+    client.post("/api/chat", json={"message": "hello"}, headers=headers)
+    assert seen == ["en", "km", "km", "en"]

@@ -85,8 +85,8 @@ export default function App() {
   );
   const currentUser = useSelector((s: RootState) => s.auth.user);
   const isAuthenticated = useSelector((s: RootState) => s.auth.isAuthenticated);
-  const responseLanguage = useSelector((s: RootState) => s.chat.responseLanguage || "km");
-  const replyLanguage = useSelector((s: RootState) => s.chat.replyLanguage || "auto");
+  const responseLanguage = useSelector((s: RootState) => s.chat.responseLanguage || "en");
+  const replyLanguage = useSelector((s: RootState) => s.chat.replyLanguage || "en");
   useEffect(() => {
     dispatch(fetchModels());
   }, [dispatch]);
@@ -98,7 +98,7 @@ export default function App() {
       fr: "Sastra AI — Votre assistant pour numériser le khmer",
       zh: "Sastra AI — 高棉文数字化助手",
     };
-    document.title = titles[responseLanguage] || titles.km;
+    document.title = titles[responseLanguage] || titles.en;
   }, [responseLanguage]);
   const [clearSession] = useClearSessionMutation();
   const [sidebarOpen, setSidebarOpen] = useState(false);

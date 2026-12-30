@@ -98,27 +98,27 @@ export function MarkdownContent({ content, codeAction }: { content: string; code
       components={{
         p({ children }) {
           return (
-            <p className="my-3.5 first:mt-0 last:mb-0 leading-[1.75] text-stone-900 dark:text-stone-100 text-[15.5px] sm:text-[16px] font-normal tracking-normal">
+            <p className="my-3.5 first:mt-0 last:mb-0 leading-[1.8] text-foreground text-[16px] font-normal tracking-normal">
               {children}
             </p>
           );
         },
         ul({ children }) {
           return (
-            <ul className="my-3.5 ml-5 list-disc space-y-2 text-stone-900 dark:text-stone-100 marker:text-amber-600 dark:marker:text-gold">
+            <ul className="my-3.5 ml-5 list-disc space-y-2.5 text-foreground marker:text-amber-600 dark:marker:text-gold">
               {children}
             </ul>
           );
         },
         ol({ children }) {
           return (
-            <ol className="my-3.5 ml-5 list-decimal space-y-2 text-stone-900 dark:text-stone-100 marker:text-amber-600 dark:marker:text-gold">
+            <ol className="my-3.5 ml-5 list-decimal space-y-2.5 text-foreground marker:text-amber-600 dark:marker:text-gold">
               {children}
             </ol>
           );
         },
         li({ children }) {
-          return <li className="leading-[1.75] text-stone-900 dark:text-stone-100 text-[15.5px] sm:text-[16px] font-normal">{children}</li>;
+          return <li className="text-foreground text-[16px] font-normal leading-[1.8]">{children}</li>;
         },
         h1({ children }) {
           return (
@@ -146,7 +146,7 @@ export function MarkdownContent({ content, codeAction }: { content: string; code
         },
         strong({ children }) {
           return (
-            <strong className="font-bold text-black dark:text-white">
+            <strong className="font-semibold text-amber-800 dark:text-amber-300">
               {children}
             </strong>
           );

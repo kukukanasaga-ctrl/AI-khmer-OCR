@@ -46,7 +46,7 @@ class OllamaProvider(BaseProvider):
         mode: str = "chat",
         image_data: Optional[List[str]] = None,
         rag_context: Optional[str] = None,
-        response_language: Optional[str] = "km",
+        response_language: Optional[str] = "en",
     ) -> List[Dict[str, Any]]:
         system_instruction = prompt_builder.get_system_prompt(
             mode=mode, rag_context=rag_context, response_language=response_language
@@ -78,7 +78,7 @@ class OllamaProvider(BaseProvider):
         image_urls: Optional[List[str]] = None,
         rag_context: Optional[str] = None,
         use_tools: bool = False,
-        response_language: Optional[str] = "km",
+        response_language: Optional[str] = "en",
     ) -> Dict[str, Any]:
         msgs = self._build_messages(
             message, history, mode, image_data, rag_context, response_language=response_language
@@ -122,7 +122,7 @@ class OllamaProvider(BaseProvider):
         image_data: Optional[List[str]] = None,
         image_urls: Optional[List[str]] = None,
         rag_context: Optional[str] = None,
-        response_language: Optional[str] = "km",
+        response_language: Optional[str] = "en",
     ) -> AsyncGenerator[str, None]:
         msgs = self._build_messages(
             message, history, mode, image_data, rag_context, response_language=response_language

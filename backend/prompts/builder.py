@@ -23,7 +23,7 @@ def resolve_reply_language(message: str, requested: Optional[str]) -> str:
     prompt pulls it towards Khmer), so the language is decided here from the
     script the user wrote in, and then enforced like a fixed choice.
     """
-    lang = (requested or "km").lower().strip()
+    lang = (requested or "en").lower().strip()
     if lang != "auto":
         return lang
     text = message or ""
@@ -31,7 +31,7 @@ def resolve_reply_language(message: str, requested: Optional[str]) -> str:
     cjk = sum(1 for ch in text if "\u4e00" <= ch <= "\u9fff")
     latin = sum(1 for ch in text if ch.isascii() and ch.isalpha() or "\u00c0" <= ch <= "\u00ff")
     if not (khmer or cjk or latin):
-        return "km"  # e.g. an image with no text: Sastra AI's home language
+        return "en"
     if khmer >= max(cjk, latin):
         return "km"
     if cjk >= latin:
@@ -44,7 +44,7 @@ class PromptBuilder:
     def get_system_prompt(
         mode: str = "chat",
         rag_context: Optional[str] = None,
-        response_language: Optional[str] = "km",
+        response_language: Optional[str] = "en",
     ) -> str:
         """Retrieves and composes the final system instruction for a given mode, RAG state, and target response language."""
         from services.khmer_calendar import get_current_khmer_calendar_context
@@ -65,7 +65,7 @@ class PromptBuilder:
             "(e.g. ថ្ងៃច័ន្ទ ១១រោច ខែស្រាពណ៍ ឆ្នាំមមី អដ្ឋស័ក ព.ស. ២៥៧០) with holy day status.\n"
         )
 
-        lang = (response_language or "km").lower().strip()
+        lang = (response_language or "en").lower().strip()
         if lang == "auto":
             lang_directive = (
                 "========================================================================\n"
@@ -153,12 +153,12 @@ class PromptBuilder:
 
 
     @staticmethod
-    def wrap_user_message(message: str, response_language: Optional[str] = "km") -> str:
+    def wrap_user_message(message: str, response_language: Optional[str] = "en") -> str:
         """Wraps the current user message with clear output language guidance if an alternative language was chosen.
 
         "auto" (reply in the user's own language) needs no wrapper: the message itself is the signal.
         """
-        lang = (response_language or "km").lower().strip()
+        lang = (response_language or "en").lower().strip()
         if lang in ["en", "english"]:
             return f"[Output Language Requirement: English - Answer completely in English]\n{message}"
         elif lang in ["fr", "french", "france", "francais", "français"]:

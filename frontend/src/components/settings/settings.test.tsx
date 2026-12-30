@@ -24,9 +24,9 @@ beforeEach(() => localStorage.clear());
 afterEach(cleanup);
 
 describe("reply language", () => {
-  it("defaults to Auto, independent of the interface language", () => {
+  it("defaults to English, independent of the interface language", () => {
     const store = setup();
-    expect(store.getState().chat.replyLanguage).toBe("auto");
+    expect(store.getState().chat.replyLanguage).toBe("en");
     render(
       <Provider store={store}>
         <SettingsPage />
@@ -34,13 +34,19 @@ describe("reply language", () => {
     );
     // Opens on General, which says what it's for.
     expect(screen.getByText("Language and read-aloud voice")).toBeTruthy();
-    expect(screen.getByRole("radio", { name: /Auto/ }).getAttribute("aria-checked")).toBe("true");
-
     const replyGroup = screen.getByRole("radiogroup", { name: "Reply language" });
+    expect(within(replyGroup).getByRole("radio", { name: "English" }).getAttribute("aria-checked")).toBe("true");
+
     fireEvent.click(replyGroup.querySelector('[role="radio"]:nth-child(2)')!); // ភាសាខ្មែរ
     expect(store.getState().chat.replyLanguage).toBe("km");
     expect(store.getState().chat.responseLanguage).toBe("en"); // interface unchanged
     expect(localStorage.getItem("sastra_reply_language")).toBe('"km"');
+  });
+
+  it("defaults both the interface and reply language to English", () => {
+    const store = makeStore();
+    expect(store.getState().chat.responseLanguage).toBe("en");
+    expect(store.getState().chat.replyLanguage).toBe("en");
   });
 });
 

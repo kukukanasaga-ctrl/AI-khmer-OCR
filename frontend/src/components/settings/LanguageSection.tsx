@@ -17,7 +17,7 @@ const OPTION_OFF =
 export function InterfaceLanguageSection() {
   const dispatch = useDispatch();
   const { t } = useTranslation();
-  const current = useSelector((s: RootState) => s.chat.responseLanguage || "km");
+  const current = useSelector((s: RootState) => s.chat.responseLanguage || "en");
 
   return (
     <SettingsSection title={t.settings.prefs.interfaceLanguage} description={t.settings.prefs.interfaceLanguageDesc}>
@@ -52,7 +52,7 @@ export function InterfaceLanguageSection() {
 export function ReplyLanguageSection() {
   const dispatch = useDispatch();
   const { t } = useTranslation();
-  const current = useSelector((s: RootState) => s.chat.replyLanguage || "auto");
+  const current = useSelector((s: RootState) => s.chat.replyLanguage || "en");
   const options: { code: ReplyLanguage; flag: string; name: string; sub: string }[] = [
     { code: "auto", flag: "✨", name: t.settings.prefs.replyAuto, sub: t.settings.prefs.replyAutoDesc },
     ...SUPPORTED_LANGUAGES.map((l) => ({ code: l.code as ReplyLanguage, flag: l.flag, name: l.name, sub: l.enName })),

@@ -57,7 +57,7 @@ class CoarenaProvider(BaseProvider):
     async def ask(self, message: str, history: Optional[List[Dict[str, Any]]] = None,
                   mode: str = "chat", image_data: Optional[List[str]] = None,
                   image_urls: Optional[List[str]] = None, rag_context: Optional[str] = None,
-                  use_tools: bool = False, response_language: Optional[str] = "km") -> Dict[str, Any]:
+                  use_tools: bool = False, response_language: Optional[str] = "en") -> Dict[str, Any]:
         payload = {"model": self.default_model, "messages": self._messages(
             message, history, mode, image_data, image_urls, rag_context, response_language), "stream": False}
         async with _http() as client:
@@ -76,7 +76,7 @@ class CoarenaProvider(BaseProvider):
     async def ask_stream(self, message: str, history: Optional[List[Dict[str, Any]]] = None,
                          mode: str = "chat", image_data: Optional[List[str]] = None,
                          image_urls: Optional[List[str]] = None, rag_context: Optional[str] = None,
-                         response_language: Optional[str] = "km") -> AsyncGenerator[str, None]:
+                         response_language: Optional[str] = "en") -> AsyncGenerator[str, None]:
         payload = {"model": self.default_model, "messages": self._messages(
             message, history, mode, image_data, image_urls, rag_context, response_language), "stream": True}
         self.last_request_id = None

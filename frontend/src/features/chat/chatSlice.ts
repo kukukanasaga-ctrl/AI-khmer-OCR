@@ -94,8 +94,8 @@ const initialState: ChatState = {
   useTools: load<boolean>(TOOLS_KEY, true),
   attachments: [],
   workspaceDocs: [],
-  responseLanguage: load<ResponseLanguage>(RESPONSE_LANG_KEY, "km"),
-  replyLanguage: load<ReplyLanguage>(REPLY_LANG_KEY, "auto"),
+  responseLanguage: load<ResponseLanguage>(RESPONSE_LANG_KEY, "en"),
+  replyLanguage: load<ReplyLanguage>(REPLY_LANG_KEY, "en"),
 };
 
 const chatSlice = createSlice({

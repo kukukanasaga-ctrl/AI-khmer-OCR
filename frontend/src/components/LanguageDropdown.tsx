@@ -63,8 +63,8 @@ export const LanguageDropdown = memo(function LanguageDropdown({
   const dispatch = useDispatch();
   const { t } = useTranslation();
   const p = t.settings.prefs;
-  const interfaceLang = useSelector((s: RootState) => s.chat.responseLanguage || "km");
-  const replyLang = useSelector((s: RootState) => s.chat.replyLanguage || "auto");
+  const interfaceLang = useSelector((s: RootState) => s.chat.responseLanguage || "en");
+  const replyLang = useSelector((s: RootState) => s.chat.replyLanguage || "en");
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);

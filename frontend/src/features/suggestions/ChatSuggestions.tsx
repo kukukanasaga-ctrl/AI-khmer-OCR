@@ -28,7 +28,7 @@ const KHMER_SCRIPT_RE = /[\u1780-\u17ff]/;
  */
 export default memo(function ChatSuggestions({ messages, isStreaming, generationError, generationStopped, onSend }: ChatSuggestionsProps) {
   const sessionId = useSelector((s: RootState) => s.chat.sessionId);
-  const replyLanguage = useSelector((s: RootState) => s.chat.replyLanguage || "auto");
+  const replyLanguage = useSelector((s: RootState) => s.chat.replyLanguage || "en");
   const ragDocsSelected = useSelector((s: RootState) => s.documents.selected.length > 0);
 
   const last = messages.at(-1);

@@ -31,7 +31,7 @@ class ProviderManager:
         image_urls: Optional[List[str]] = None,
         rag_context: Optional[str] = None,
         use_tools: bool = False,
-        response_language: Optional[str] = "km",
+        response_language: Optional[str] = "en",
     ) -> dict:
         if (self.chat.is_doc_query(message) or mode == "document") and not rag_context:
             return await self.chat.execute_turn(
@@ -66,7 +66,7 @@ class ProviderManager:
         rag_context: Optional[str] = None,
         document_ids: Optional[List[str]] = None,
         use_tools: bool = False,
-        response_language: Optional[str] = "km",
+        response_language: Optional[str] = "en",
         attachment_note: Optional[str] = None,
     ) -> AsyncGenerator[str, None]:
         async for chunk in self.chat.execute_stream(

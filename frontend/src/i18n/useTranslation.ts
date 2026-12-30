@@ -4,9 +4,9 @@ import { TRANSLATIONS, type Locale, type TranslationSchema } from "./translation
 
 export function useTranslation(): { t: TranslationSchema; locale: Locale } {
   const locale = useSelector(
-    (s: RootState) => (s.chat.responseLanguage || "km") as Locale,
+    (s: RootState) => (s.chat.responseLanguage || "en") as Locale,
   );
-  const t = TRANSLATIONS[locale] || TRANSLATIONS.km;
+  const t = TRANSLATIONS[locale] || TRANSLATIONS.en;
   return { t, locale };
 }
 

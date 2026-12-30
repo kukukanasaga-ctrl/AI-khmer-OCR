@@ -75,6 +75,23 @@ def test_search_mode_keeps_the_attached_document(provider):
     assert DOC in provider.calls[0]["rag_context"]
 
 
+def test_image_generation_progress_uses_the_selected_reply_language(provider, monkeypatch):
+    from services.image_service import image_service
+
+    monkeypatch.setattr(chat_service, "is_image_query", lambda *_: True)
+
+    async def generate_image(**kwargs):
+        return {"markdown": "![generated image]"}
+
+    monkeypatch.setattr(image_service, "generate_image", generate_image)
+
+    english = _stream(message="create an image")
+    assert english.startswith("🎨 *Generating a Khmer cultural image…*")
+
+    khmer = _stream(message="create an image", response_language="km")
+    assert khmer.startswith("🎨 *កំពុងដំណើរការបង្កើតរូបភាព (Generating Khmer Cultural Image) តាមការបញ្ជា...*")
+
+
 def test_attached_documents_come_with_summary_guidance(monkeypatch):
     from routes import chat as chat_routes
     from services.workspace_store import workspace_repo

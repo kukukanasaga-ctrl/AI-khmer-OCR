@@ -8,7 +8,7 @@ from services.image_service import image_service
 
 
 def test_prompt_builder():
-    chat_prompt = prompt_builder.get_system_prompt("chat")
+    chat_prompt = prompt_builder.get_system_prompt("chat", response_language="km")
     assert "Sastra AI" in chat_prompt and "SASTRA AI" not in chat_prompt  # one name everywhere
     assert "Cambodia" in chat_prompt
     assert "bold to highlight the central topic or named Khmer concept at its first mention" in chat_prompt
@@ -183,8 +183,17 @@ def test_auto_reply_language_is_resolved_from_the_message():
     assert r("សួស្តី, how are you? តើអ្នកសុខសប្បាយទេ", "auto") == "km"  # mostly Khmer
     assert r("你能帮我做什么？", "auto") == "zh"
     assert r("Bonjour, que peux-tu faire pour moi ?", "auto") == "fr"
-    assert r("", "auto") == "km"
+    assert r("", "auto") == "en"
     assert r("what can you do?", "km") == "km"  # a fixed choice is kept
+
+
+def test_default_reply_language_is_english():
+    from prompts.builder import prompt_builder, resolve_reply_language
+
+    prompt = prompt_builder.get_system_prompt("chat")
+    assert "STRICTLY ENGLISH" in prompt
+    assert prompt_builder.wrap_user_message("hello").startswith("[Output Language Requirement: English")
+    assert resolve_reply_language("hello", None) == "en"
 
 
 def test_the_assistant_describes_itself_truthfully():

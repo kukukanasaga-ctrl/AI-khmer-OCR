@@ -31,7 +31,7 @@ class BaseProvider(ABC):
         image_urls: Optional[List[str]] = None,
         rag_context: Optional[str] = None,
         use_tools: bool = False,
-        response_language: Optional[str] = "km",
+        response_language: Optional[str] = "en",
     ) -> Dict[str, Any]:
         """Synchronously/turn-based queries the provider and returns structured answer with metadata."""
         pass
@@ -45,7 +45,7 @@ class BaseProvider(ABC):
         image_data: Optional[List[str]] = None,
         image_urls: Optional[List[str]] = None,
         rag_context: Optional[str] = None,
-        response_language: Optional[str] = "km",
+        response_language: Optional[str] = "en",
     ) -> AsyncGenerator[str, None]:
         """Streams response tokens incrementally."""
         pass
