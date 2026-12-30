@@ -15,7 +15,6 @@ import { formatToolName, getToolIcon } from "./toolCalls";
 import { CopyButton, FeedbackButtons, RegenerateButton, ShareResponseButton } from "./MessageActions";
 import { SpeakButton } from "./SpeakButton";
 import { useTranslation } from "../../i18n/useTranslation";
-import { KhmerLotusMedallion } from "../KhmerOrnaments";
 
 export const MessageBubble = memo(function MessageBubble({
   message,
@@ -90,15 +89,6 @@ export const MessageBubble = memo(function MessageBubble({
             >
               {formatTime(message.timestamp)}
             </time>
-          </div>
-        )}
-
-        {/* Golden Sastra emblem above each AI reply */}
-        {!isUser && !(isEmpty && isStreaming) && (
-          <div className="mb-0.5 flex items-center gap-2 px-0.5" aria-hidden="true">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-amber-500/35 bg-gradient-to-br from-amber-500/25 to-amber-700/10 text-amber-500 shadow-[0_0_14px_-4px_rgba(245,158,11,0.6)] dark:text-amber-400">
-              <KhmerLotusMedallion className="h-4.5 w-4.5" />
-            </span>
           </div>
         )}
 

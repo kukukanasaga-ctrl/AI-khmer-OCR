@@ -57,6 +57,7 @@ describe("assistant reply header", () => {
     expect(screen.getByText("The answer")).toBeTruthy();
     expect(screen.queryByText("Sastra AI")).toBeNull();
     expect(container.querySelector("img")).toBeNull();
+    expect(container.querySelector('svg[viewBox="0 0 120 120"]')).toBeNull();
     expect(container.querySelectorAll("time")).toHaveLength(1);
   });
 
