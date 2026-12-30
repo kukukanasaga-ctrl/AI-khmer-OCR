@@ -276,7 +276,7 @@ export default function ChatInput({
   };
 
   return (
-    <div className="relative z-20 max-w-full px-3 pb-3 pt-1 sm:px-6 sm:pb-4">
+    <div className="relative z-20 max-w-full px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-1 sm:px-6 sm:pb-4">
       <div className="relative mx-auto max-w-[820px]">
         {/* Quick prompt pills (empty state only) */}
         {showQuickPrompts && !pickerOpen && !plusMenuOpen && !mentionOpen && !value && workspaceDocs.length === 0 && (
@@ -581,7 +581,7 @@ export default function ChatInput({
         <span id="chat-input-shortcuts" className="sr-only">{t.input.shortcuts}</span>
 
         {/* Disclaimer below the input bar */}
-        <p className="text-center text-xs text-stone-500 dark:text-stone-400 mt-2">SASTRA AI can make mistakes. Verify important information.</p>
+        <p className="text-center text-[11px] text-stone-400 dark:text-stone-500 mt-2">SASTRA AI can make mistakes. Verify important information.</p>
       </div>
     </div>
   );

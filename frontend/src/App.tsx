@@ -715,7 +715,7 @@ export default function App() {
                   className="absolute bottom-32 left-1/2 z-30 -translate-x-1/2 rounded-full border border-line-strong bg-surface/95 px-3 py-1.5 text-xs font-medium text-stone-900 backdrop-blur-md transition-colors hover:border-gold/70 dark:text-stone-100 cursor-pointer"
                   title="Scroll to bottom"
                 >
-                  ↓ Scroll to bottom
+                  ↓
                 </button>
               )}
 

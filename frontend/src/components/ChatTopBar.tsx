@@ -67,9 +67,9 @@ export default memo(function ChatTopBar({
 
       <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
         {modelName && (
-          <span className="hidden items-center gap-1.5 rounded-lg border border-amber-500/25 bg-amber-500/10 px-2.5 py-1.5 text-[11px] font-medium text-amber-700 dark:text-amber-300 md:inline-flex">
+          <span className="hidden items-center gap-1.5 rounded-lg border border-amber-500/25 bg-amber-500/10 px-2.5 py-1.5 text-[11px] font-medium text-amber-700 dark:text-amber-300 md:inline-flex" title={modelName} aria-label={`Model: ${modelName}`}>
             <Sparkles className="h-3 w-3" aria-hidden="true" />
-            <span className="max-w-[11rem] truncate">{modelName}</span>
+            <span className="max-w-[9rem] truncate">{modelName}</span>
           </span>
         )}
         <button

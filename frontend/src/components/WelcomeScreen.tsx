@@ -44,6 +44,9 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
         <p className="mt-2 max-w-xl text-center font-khmer text-[13.5px] leading-relaxed text-stone-600 dark:text-zinc-200/90 dark:drop-shadow-[0_1px_6px_rgba(0,0,0,0.6)] sm:text-[14.5px]">
           {t.welcome.subtitle}
         </p>
+        <p className="mt-3 max-w-xl text-center text-[11.5px] text-stone-500 dark:text-zinc-300/80">
+          Type a question, attach a file, or pick a suggestion below.
+        </p>
 
         {/* The composer itself, so the first thing on screen is where you type. */}
         {composer && <div className="mt-7 w-full">{composer}</div>}

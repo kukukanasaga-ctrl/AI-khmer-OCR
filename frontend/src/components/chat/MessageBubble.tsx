@@ -183,7 +183,7 @@ export const MessageBubble = memo(function MessageBubble({
               <span className="font-khmer text-[13px] text-stone-600 dark:text-[#A3AA9E]">{stageLabel}</span>
             </div>
           ) : (
-            <div className="markdown lesson-content max-w-prose text-stone-900 dark:text-stone-100 text-[15.5px] sm:text-[16px]">
+            <div className="markdown lesson-content max-w-prose text-stone-900 dark:text-stone-100 text-[15.5px] sm:text-[16px] leading-[1.85]">
               {cleanContent && (
                 <MarkdownContent content={formattedContent} />
               )}
@@ -274,11 +274,13 @@ export const MessageBubble = memo(function MessageBubble({
             <CopyButton text={message.content} />
             {!isUser && (
               <>
-                <FeedbackButtons messageId={message.timestamp || message.content.slice(0, 32)} coarenaRequestId={message.coarena_request_id} />
-                <SpeakButton messageId={message.timestamp || message.content.slice(0, 32)} text={message.content} />
-                {onRegenerate && <RegenerateButton onClick={onRegenerate} label={t.message.regenerate} />}
-                <PinButton message={message} />
-                <ShareResponseButton text={cleanContent} />
+                <span className="flex items-center gap-0.5 opacity-0 transition-opacity duration-200 group-hover:opacity-100 focus-within:opacity-100">
+                  <FeedbackButtons messageId={message.timestamp || message.content.slice(0, 32)} coarenaRequestId={message.coarena_request_id} />
+                  <SpeakButton messageId={message.timestamp || message.content.slice(0, 32)} text={message.content} />
+                  {onRegenerate && <RegenerateButton onClick={onRegenerate} label={t.message.regenerate} />}
+                  <PinButton message={message} />
+                  <ShareResponseButton text={cleanContent} />
+                </span>
                 <time dateTime={message.timestamp} className="ml-1.5 tabular-nums text-xs font-sans">
                   {formatTime(message.timestamp)}
                 </time>
