@@ -18,6 +18,7 @@ describe("ChatTopBar", () => {
     expect(screen.getByRole("navigation", { name: "Conversation breadcrumb" }).textContent)
       .toContain("Chat");
     expect(container.querySelector(".lucide-message-square")).toBeNull();
+    expect(container.querySelector(".lucide-sparkles")).toBeNull();
   });
 
   it("restores a collapsed sidebar when its header control is clicked", () => {

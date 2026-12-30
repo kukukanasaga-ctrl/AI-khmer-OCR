@@ -80,9 +80,6 @@ export default function App() {
   const currentMode = useSelector((s: RootState) => s.modes.current);
   const currentProvider = useSelector((s: RootState) => s.provider.current);
   const currentModel = useSelector((s: RootState) => s.provider.currentModel);
-  const currentModelInfo = useSelector(
-    (s: RootState) => s.provider.models.find((m) => m.id === s.provider.selectedModelId) ?? s.provider.models[0],
-  );
   const currentUser = useSelector((s: RootState) => s.auth.user);
   const isAuthenticated = useSelector((s: RootState) => s.auth.isAuthenticated);
   const responseLanguage = useSelector((s: RootState) => s.chat.responseLanguage || "en");
@@ -685,7 +682,6 @@ export default function App() {
               {messages.length > 0 && (
                 <ChatTopBar
                   title={conversationTitle}
-                  modelName={currentModelInfo?.name ?? currentModel}
                   messages={messages}
                   onNewChat={handleNewChat}
                 />

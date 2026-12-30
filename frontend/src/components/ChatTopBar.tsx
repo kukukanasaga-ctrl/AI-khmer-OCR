@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, useState } from "react";
-import { Share2, Download, Plus, Sparkles, ChevronRight, MoreHorizontal } from "lucide-react";
+import { Share2, Download, Plus, ChevronRight, MoreHorizontal } from "lucide-react";
 import { toast } from "react-hot-toast";
 import type { Message } from "../types/chat";
 import { SidebarToggle } from "./SidebarToggle";
@@ -11,15 +11,13 @@ function transcript(title: string, messages: Message[]): string {
   return `# ${title}\n\n${body}\n`;
 }
 
-/** Header bar for an active conversation: breadcrumb, model badge, share/export and new chat. */
+/** Header bar for an active conversation: breadcrumb, share/export and new chat. */
 export default memo(function ChatTopBar({
   title,
-  modelName,
   messages,
   onNewChat,
 }: {
   title: string;
-  modelName?: string;
   messages: Message[];
   onNewChat: () => void;
 }) {
@@ -77,12 +75,6 @@ export default memo(function ChatTopBar({
       </nav>
 
       <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-        {modelName && (
-          <span className="hidden items-center gap-1.5 rounded-lg border border-amber-500/25 bg-amber-500/10 px-2.5 py-1.5 text-[11px] font-medium text-amber-700 dark:text-amber-300 md:inline-flex" title={modelName} aria-label={`Model: ${modelName}`}>
-            <Sparkles className="h-3 w-3" aria-hidden="true" />
-            <span className="max-w-[9rem] truncate">{modelName}</span>
-          </span>
-        )}
         <div className="relative" ref={menuRef}>
           <button
             type="button"
