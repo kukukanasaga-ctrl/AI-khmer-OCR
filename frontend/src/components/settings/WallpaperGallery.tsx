@@ -28,7 +28,7 @@ export function WallpaperGallery() {
           className={cn(
             "group relative flex flex-col rounded-2xl border text-left overflow-hidden cursor-pointer transition-all duration-200",
             noWallpaperSelected
-              ? "border-amber-500/60 bg-amber-500/[0.06] ring-2 ring-amber-500/70 shadow-[0_14px_36px_-16px_rgba(245,158,11,0.6)]"
+              ? "border-amber-500/40 bg-amber-500/10"
               : "border-black/10 bg-white/55 hover:border-amber-500/45 hover:bg-white/80 dark:border-white/10 dark:bg-white/[0.035] dark:hover:bg-white/[0.06]",
           )}
         >
@@ -46,31 +46,23 @@ export function WallpaperGallery() {
             </div>
 
             {noWallpaperSelected && (
-              <div className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-gradient-to-r from-[#F59E0B] to-[#D97706] px-2 py-0.5 text-[10px] font-bold text-[#1a1204] shadow-md">
+              <div className="absolute right-2 top-2 flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:text-amber-300">
                 <Check className="h-3 w-3 stroke-[3]" />
                 <span>Active</span>
               </div>
             )}
           </div>
 
-          <div className="p-3 flex flex-col flex-1 justify-between w-full">
-            <div>
-              <p className="font-khmer text-xs font-bold text-amber-700 dark:text-gold truncate">
-                គ្មានផ្ទាំងរូបភាព
-              </p>
-              <p className="font-sans text-xs font-bold text-stone-900 dark:text-stone-100 truncate mt-0.5">
-                No Wallpaper
-              </p>
-              <p className="text-[11px] text-stone-600 dark:text-stone-400 line-clamp-1 mt-0.5">
-                Solid background color only
-              </p>
-            </div>
-
-            <div className="mt-2.5 pt-2 border-t border-line/60 flex items-center justify-between text-[10.5px]">
-              <span className={noWallpaperSelected ? "text-amber-700 dark:text-gold font-semibold" : "text-stone-500 dark:text-stone-400 group-hover:text-stone-900 dark:group-hover:text-stone-200"}>
-                {noWallpaperSelected ? "Active background" : "Apply"}
-              </span>
-            </div>
+          <div className="w-full p-3">
+            <p className="font-khmer text-xs font-bold text-amber-700 dark:text-gold truncate">
+              គ្មានផ្ទាំងរូបភាព
+            </p>
+            <p className="font-sans text-xs font-bold text-stone-900 dark:text-stone-100 truncate mt-0.5">
+              No Wallpaper
+            </p>
+            <p className="text-[11px] text-stone-600 dark:text-stone-400 line-clamp-1 mt-0.5">
+              Solid background color only
+            </p>
           </div>
         </button>
 
@@ -88,7 +80,7 @@ export function WallpaperGallery() {
               className={cn(
                 "group relative flex flex-col rounded-2xl border text-left overflow-hidden cursor-pointer transition-all duration-200",
                 isSelected
-                  ? "border-amber-500/60 bg-amber-500/[0.06] ring-2 ring-amber-500/70 shadow-[0_14px_36px_-16px_rgba(245,158,11,0.6)]"
+                  ? "border-amber-500/40 bg-amber-500/10"
                   : "border-black/10 bg-white/55 hover:border-amber-500/45 hover:bg-white/80 dark:border-white/10 dark:bg-white/[0.035] dark:hover:bg-white/[0.06]"
               )}
             >
@@ -110,7 +102,7 @@ export function WallpaperGallery() {
 
                 {/* Selected Checkmark Badge */}
                 {isSelected && (
-                  <div className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-gradient-to-r from-[#F59E0B] to-[#D97706] px-2 py-0.5 text-[10px] font-bold text-[#1a1204] shadow-md">
+                  <div className="absolute right-2 top-2 flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:text-amber-300">
                     <Check className="h-3 w-3 stroke-[3]" />
                     <span>Active</span>
                   </div>
@@ -118,24 +110,16 @@ export function WallpaperGallery() {
               </div>
 
               {/* Card Info Details */}
-              <div className="p-3 flex flex-col flex-1 justify-between w-full">
-                <div>
-                  <p className="font-khmer text-xs font-bold text-amber-700 dark:text-gold truncate">
-                    {item.nameKm}
-                  </p>
-                  <p className="font-sans text-xs font-bold text-stone-900 dark:text-stone-100 truncate mt-0.5">
-                    {item.nameEn}
-                  </p>
-                  <p className="text-[11px] text-stone-600 dark:text-stone-400 line-clamp-1 mt-0.5">
-                    {item.description}
-                  </p>
-                </div>
-
-                <div className="mt-2.5 pt-2 border-t border-line/60 flex items-center justify-between text-[10.5px]">
-                  <span className={isSelected ? "text-amber-700 dark:text-gold font-semibold" : "text-stone-500 dark:text-stone-400 group-hover:text-stone-900 dark:group-hover:text-stone-200"}>
-                    {isSelected ? "Active wallpaper" : "Apply"}
-                  </span>
-                </div>
+              <div className="w-full p-3">
+                <p className="font-khmer text-xs font-bold text-amber-700 dark:text-gold truncate">
+                  {item.nameKm}
+                </p>
+                <p className="font-sans text-xs font-bold text-stone-900 dark:text-stone-100 truncate mt-0.5">
+                  {item.nameEn}
+                </p>
+                <p className="text-[11px] text-stone-600 dark:text-stone-400 line-clamp-1 mt-0.5">
+                  {item.description}
+                </p>
               </div>
             </button>
           );

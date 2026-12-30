@@ -33,6 +33,19 @@ describe("ChatTopBar", () => {
     expect(header?.className).not.toContain("backdrop-blur");
   });
 
+  it("keeps long conversation titles intact for CSS ellipsis", () => {
+    const title = "A long conversation title ".repeat(8);
+    const { container } = render(
+      <Provider store={makeStore()}>
+        <ChatTopBar title={title} messages={[]} onNewChat={() => {}} />
+      </Provider>,
+    );
+
+    const titleElement = container.querySelector("nav span:last-child");
+    expect(titleElement?.textContent).toBe(title);
+    expect(titleElement?.className).toContain("truncate");
+  });
+
   it("restores a collapsed sidebar when its header control is clicked", () => {
     const toggle = vi.fn();
     render(

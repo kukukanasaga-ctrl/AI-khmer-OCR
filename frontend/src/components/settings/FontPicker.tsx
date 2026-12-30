@@ -29,7 +29,7 @@ export function FontPicker() {
               className={cn(
                 "group relative flex flex-col justify-between rounded-xl border p-3.5 cursor-pointer transition-all duration-200",
                 isSelected
-                  ? "border-gold bg-raised shadow-md shadow-gold/20 ring-1 ring-gold/60"
+                  ? "border-amber-500/40 bg-amber-500/10"
                   : "border-line bg-surface hover:border-gold/50 hover:bg-surface"
               )}
             >

@@ -276,7 +276,15 @@ export default function ChatInput({
   };
 
   return (
-    <div className="relative z-20 max-w-full px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-1 sm:px-6 sm:pb-4">
+    <div className="relative z-20 max-w-full shrink-0 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-1 sm:px-6 sm:pb-4">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 -top-10 h-10 bg-basalt"
+        style={{
+          maskImage: "linear-gradient(to bottom, transparent 0%, black 100%)",
+          WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, black 100%)",
+        }}
+      />
       <div className="relative mx-auto max-w-[820px]">
         {/* Quick prompt pills (empty state only) */}
         {showQuickPrompts && !pickerOpen && !plusMenuOpen && !mentionOpen && !value && workspaceDocs.length === 0 && (
@@ -497,7 +505,7 @@ export default function ChatInput({
                 className={cn(
                   "flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 cursor-pointer",
                   useTools
-                    ? "border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+                    ? "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300"
                     : "border-amber-500/40 bg-amber-500/10 text-amber-700 hover:bg-amber-500/15 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-300",
                 )}
                 title="Web search"

@@ -55,7 +55,7 @@ export function VoicePicker({
               className={cn(
                 "group relative flex cursor-pointer select-none flex-col justify-between rounded-xl border p-3.5 transition-all duration-200",
                 isSelected
-                  ? "border-amber-500/60 bg-amber-500/[0.08] shadow-[0_10px_28px_-16px_rgba(245,158,11,0.55)] ring-1 ring-inset ring-amber-500/25"
+                  ? "border-amber-500/40 bg-amber-500/10"
                   : "border-black/10 bg-white/55 hover:border-amber-500/40 hover:bg-white/80 dark:border-white/10 dark:bg-white/[0.035] dark:hover:bg-white/[0.06]",
               )}
             >
@@ -84,7 +84,7 @@ export function VoicePicker({
                   className={cn(
                     "flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-all cursor-pointer",
                     isPreviewing
-                      ? "amber-cta border-transparent"
+                      ? "border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300"
                       : "border-black/10 bg-white/70 text-amber-700 hover:border-amber-500/45 hover:bg-amber-500/10 dark:border-white/10 dark:bg-white/[0.05] dark:text-amber-300",
                   )}
                   title="ចុចដើម្បីស្តាប់សំណាកសំឡេង"

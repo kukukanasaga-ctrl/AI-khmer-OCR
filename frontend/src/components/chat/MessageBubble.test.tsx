@@ -84,6 +84,8 @@ describe("assistant reply header", () => {
   it("offers copy, listen, share, pin and feedback, but no export or download", () => {
     show("The answer");
     expect(screen.getByRole("button", { name: /copy/i })).toBeTruthy();
+    const readAloud = screen.getByRole("button", { name: "Read aloud" });
+    expect(readAloud.parentElement?.className).not.toContain("opacity-0");
     expect(screen.getByRole("button", { name: /pin message/i })).toBeTruthy();
     expect(screen.queryByTitle(/export/i)).toBeNull();
     expect(screen.queryByRole("button", { name: /export|download/i })).toBeNull();
@@ -92,7 +94,9 @@ describe("assistant reply header", () => {
   it("offers to regenerate the latest reply only", () => {
     const regenerate = vi.fn();
     show("The answer", { regenerate });
-    fireEvent.click(screen.getByRole("button", { name: "Regenerate response" }));
+    const regenerateButton = screen.getByRole("button", { name: "Regenerate response" });
+    expect(regenerateButton.parentElement?.className).not.toContain("opacity-0");
+    fireEvent.click(regenerateButton);
     expect(regenerate).toHaveBeenCalledOnce();
     cleanup();
     show("An older answer");

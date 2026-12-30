@@ -131,7 +131,7 @@ export default memo(function SettingsPage({ tab = "general" }: { tab?: SettingsT
                     "relative inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer",
                     "lg:flex lg:w-full lg:gap-3 lg:rounded-xl lg:px-2.5 lg:py-2.5 lg:text-[13px]",
                     selected
-                      ? "amber-cta lg:bg-amber-500/10 lg:bg-none lg:text-amber-700 lg:shadow-none lg:ring-1 lg:ring-inset lg:ring-amber-500/35 lg:dark:text-amber-300"
+                      ? "border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300"
                       : "border border-line bg-surface/60 text-stone-500 hover:border-amber-500/30 hover:text-stone-900 lg:border-transparent lg:bg-transparent dark:text-zinc-400 lg:hover:bg-white/[0.05] dark:lg:hover:text-zinc-100",
                   )}
                 >
@@ -150,7 +150,7 @@ export default memo(function SettingsPage({ tab = "general" }: { tab?: SettingsT
           </nav>
 
           {/* ── The selected tab ── */}
-          <div id="settings-panel" role="tabpanel" aria-labelledby={`settings-tab-${activeTab}`} className="min-w-0 max-w-3xl space-y-4">
+          <div id="settings-panel" role="tabpanel" aria-labelledby={`settings-tab-${activeTab}`} className="min-w-0 w-full max-w-3xl space-y-4">
             {activeTab === "general" && (
               <GeneralTab selectedVoice={selectedVoice} setSelectedVoice={setSelectedVoice} previewingVoice={previewingVoice} onPreviewVoice={handlePreviewVoice} />
             )}
@@ -170,9 +170,7 @@ export default memo(function SettingsPage({ tab = "general" }: { tab?: SettingsT
             {activeTab === "provider" && <ProviderTab />}
             {activeTab === "privacy" && <PrivacyTab />}
             {activeTab === "subscription" && (
-              <div className="-mx-3 sm:-mx-5 lg:-mx-6">
-                <SubscriptionPage />
-              </div>
+              <SubscriptionPage />
             )}
           </div>
         </div>

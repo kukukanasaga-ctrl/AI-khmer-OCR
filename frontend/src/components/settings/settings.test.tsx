@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { NO_BACKGROUND_ID } from "../../data/backgrounds";
+import { BACKGROUND_PRESETS, NO_BACKGROUND_ID } from "../../data/backgrounds";
 import { makeStore } from "../../store";
 import { setAuthCredentials, type UserProfile } from "../../features/auth/authSlice";
 import { setResponseLanguage } from "../../features/chat/chatSlice";
@@ -128,11 +128,16 @@ describe("Appearance background and wallpaper", () => {
     );
 
     const group = screen.getByRole("radiogroup", { name: "Background" });
+    const settingsPanel = screen.getByRole("tabpanel");
     const whiteBtn = within(group).getByRole("radio", { name: /White/i });
     const blackBtn = within(group).getByRole("radio", { name: /Black/i });
 
+    expect(settingsPanel.className).toContain("max-w-3xl");
+    expect(settingsPanel.querySelector(".glass-panel")).toBeNull();
     expect(store.getState().theme.current).toBe("dark");
     expect(blackBtn.getAttribute("aria-checked")).toBe("true");
+    expect(blackBtn.className).toContain("border-amber-500/40");
+    expect(blackBtn.className).toContain("bg-amber-500/10");
 
     fireEvent.click(whiteBtn);
     expect(store.getState().theme.current).toBe("light");
@@ -163,5 +168,9 @@ describe("Appearance background and wallpaper", () => {
     const brightnessGroup = screen.getByRole("radiogroup", { name: "Wallpaper brightness" });
     const brightnessOptions = within(brightnessGroup).getAllByRole("radio");
     expect(brightnessOptions.every((el) => (el as HTMLButtonElement).disabled)).toBe(true);
+
+    expect(screen.queryByText("Apply", { exact: true })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(BACKGROUND_PRESETS[0].nameEn) }));
+    expect(store.getState().theme.backgroundId).toBe(BACKGROUND_PRESETS[0].id);
   });
 });

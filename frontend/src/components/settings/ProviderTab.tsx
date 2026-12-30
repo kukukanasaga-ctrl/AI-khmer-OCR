@@ -39,7 +39,7 @@ function ModelCard({
             className={cn(
               "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-all",
               selected
-                ? "border-gold bg-gold/20 text-amber-700 dark:text-gold shadow-md"
+                ? "border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300"
                 : "border-line-strong bg-surface text-stone-500 dark:text-stone-400 group-hover:text-amber-700 dark:group-hover:text-gold",
             )}
           >

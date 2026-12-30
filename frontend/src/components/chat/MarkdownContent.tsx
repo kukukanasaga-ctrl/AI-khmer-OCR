@@ -162,7 +162,7 @@ export function MarkdownContent({ content, codeAction }: { content: string; code
         table({ children }) {
           return (
             <div className="my-4 overflow-x-auto rounded-xl border border-line-strong/70 bg-basalt/40">
-              <table className="!my-0 w-full text-left text-xs sm:text-sm border-collapse font-khmer">
+              <table className="!my-0 w-full text-left text-[16px] leading-[1.8] border-collapse font-khmer">
                 {children}
               </table>
             </div>

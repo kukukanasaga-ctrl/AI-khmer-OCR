@@ -546,7 +546,7 @@ export default function App() {
   );
   const conversationTitle = (() => {
     const firstUser = messages.find((m) => m.role === "user" && m.content?.trim());
-    return firstUser ? firstUser.content.trim().slice(0, 60) : "New conversation";
+    return firstUser ? firstUser.content.trim() : "New conversation";
   })();
 
   return (

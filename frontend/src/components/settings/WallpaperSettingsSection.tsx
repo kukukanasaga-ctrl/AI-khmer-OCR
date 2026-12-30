@@ -40,10 +40,10 @@ export function WallpaperSettingsSection() {
                 disabled={noWallpaper}
                 onClick={() => dispatch(setBackgroundOpacity(lvl.value))}
                 className={cn(
-                  "rounded-lg px-3.5 py-1.5 text-[13px] font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed",
+                  "rounded-lg border px-3.5 py-1.5 text-[13px] font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed",
                   active
-                    ? "amber-cta"
-                    : "text-stone-600 hover:bg-black/5 hover:text-stone-900 dark:text-zinc-400 dark:hover:bg-white/[0.06] dark:hover:text-zinc-100",
+                    ? "border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300"
+                    : "border-transparent text-stone-600 hover:bg-black/5 hover:text-stone-900 dark:text-zinc-400 dark:hover:bg-white/[0.06] dark:hover:text-zinc-100",
                 )}
               >
                 {lvl.label}

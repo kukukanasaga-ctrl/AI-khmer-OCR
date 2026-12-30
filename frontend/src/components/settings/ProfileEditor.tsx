@@ -92,7 +92,7 @@ export function ProfileEditor({
   };
 
   return (
-    <div className="glass-panel space-y-4 rounded-2xl p-4 shadow-[0_16px_40px_-24px_rgba(0,0,0,0.55)] sm:p-5">
+    <div className="space-y-4">
       <div className="flex flex-col items-start justify-between gap-4 border-b border-black/5 pb-4 dark:border-white/[0.07] sm:flex-row sm:items-center">
         <div className="flex items-center gap-4">
           {/* Main Avatar with Khmer Art Halo & Edit Badge */}
@@ -221,7 +221,7 @@ export function ProfileEditor({
                   className={cn(
                     "relative flex flex-col items-center rounded-2xl border p-2 cursor-pointer transition-all",
                     isSelected
-                      ? "border-amber-500/60 bg-amber-500/[0.08] shadow-[0_10px_24px_-14px_rgba(245,158,11,0.55)] ring-1 ring-amber-500/35"
+                      ? "border-amber-500/40 bg-amber-500/10"
                       : "border-black/10 bg-white/55 hover:border-amber-500/45 hover:bg-white/80 dark:border-white/10 dark:bg-white/[0.035] dark:hover:bg-white/[0.06]",
                   )}
                 >
@@ -234,7 +234,7 @@ export function ProfileEditor({
                     {preset.name.split(" ")[0]}
                   </span>
                   {isSelected && (
-                    <div className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-amber-500 text-[#1a1204] shadow-sm">
+                    <div className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300">
                       <Check className="h-2.5 w-2.5 stroke-[3]" />
                     </div>
                   )}
