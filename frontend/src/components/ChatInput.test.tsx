@@ -37,4 +37,24 @@ describe("ChatInput quick prompts", () => {
     fireEvent.click(screen.getByRole("button", { name: "Summarize Cambodia news" }));
     expect(onSend).toHaveBeenCalledWith("Summarize the latest major news in Cambodia and cite your sources.");
   });
+
+  it("keeps attachment, web search, model, and send controls in the compact composer", () => {
+    const store = makeStore();
+    store.dispatch(setResponseLanguage("en"));
+    render(
+      <Provider store={store}>
+        <ChatInput onSend={vi.fn()} onStop={vi.fn()} disabled={false} isStreaming={false} />
+      </Provider>,
+    );
+
+    expect(screen.getByRole("button", { name: "Add to your message" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Attach images" })).toBeTruthy();
+    expect(screen.getByLabelText("AI model")).toBeTruthy();
+
+    const webSearch = screen.getByRole("button", { name: "Web search" });
+    const initiallyPressed = webSearch.getAttribute("aria-pressed");
+    fireEvent.click(webSearch);
+    expect(webSearch.getAttribute("aria-pressed")).not.toBe(initiallyPressed);
+    expect(screen.getByRole("button", { name: "Send message (Enter)" })).toBeTruthy();
+  });
 });
