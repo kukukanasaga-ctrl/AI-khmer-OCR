@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, useState } from "react";
-import { MessageSquare, Share2, Download, Plus, Sparkles, ChevronRight, MoreHorizontal } from "lucide-react";
+import { Share2, Download, Plus, Sparkles, ChevronRight, MoreHorizontal } from "lucide-react";
 import { toast } from "react-hot-toast";
 import type { Message } from "../types/chat";
 
@@ -69,7 +69,6 @@ export default memo(function ChatTopBar({
         aria-label="Conversation breadcrumb"
         className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px]"
       >
-        <MessageSquare className="h-4 w-4 shrink-0 text-amber-500" aria-hidden="true" />
         <span className="shrink-0 text-stone-500 dark:text-zinc-500">Chat</span>
         <ChevronRight className="h-3.5 w-3.5 shrink-0 text-stone-400 dark:text-zinc-600" aria-hidden="true" />
         <span className="truncate font-medium text-stone-800 dark:text-zinc-100">{title}</span>
