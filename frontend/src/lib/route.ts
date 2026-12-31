@@ -2,9 +2,9 @@ import { useSyncExternalStore } from "react";
 import type { SettingsTab } from "../components/settings/types";
 
 /**
- * Tiny hash router: #/ (chat), #/files, #/files/<folderId>, #/edit/<fileId>,
- * #/learn, #/learn/<major>, #/learn/<major>/<topic>, #/learn/code/<project>, #/news,
- * #/settings and #/settings/<tab>.
+ * Tiny hash router: #/ (chat), #/signin, #/signup, #/files, #/files/<folderId>,
+ * #/edit/<fileId>, #/learn, #/learn/<major>, #/learn/<major>/<topic>,
+ * #/learn/code/<project>, #/news, #/settings and #/settings/<tab>.
  * Hash URLs survive a refresh and work behind any static server (nginx, Vite)
  * without extra rewrite rules, and the browser's Back button just works.
  *
@@ -13,6 +13,8 @@ import type { SettingsTab } from "../components/settings/types";
  */
 export type Route =
   | { name: "chat" }
+  | { name: "signin" }
+  | { name: "signup" }
   | { name: "files"; folderId?: string }
   | { name: "edit"; fileId: string }
   | { name: "learn"; major?: string; topic?: string; code?: string }
@@ -27,6 +29,8 @@ const ID = /^[A-Za-z0-9_-]{1,64}$/;
 
 export function parseHash(hash: string): Route {
   const parts = hash.replace(/^#\/?/, "").split("/").filter(Boolean);
+  if (parts[0] === "signup") return { name: "signup" };
+  if (parts[0] === "signin") return { name: "signin" };
   if (parts[0] === "files") {
     return parts[1] && ID.test(parts[1]) ? { name: "files", folderId: parts[1] } : { name: "files" };
   }
@@ -43,6 +47,8 @@ export function parseHash(hash: string): Route {
 }
 
 export function routeToHash(route: Route): string {
+  if (route.name === "signup") return "#/signup";
+  if (route.name === "signin") return "#/signin";
   if (route.name === "files") return route.folderId ? `#/files/${route.folderId}` : "#/files";
   if (route.name === "edit") return `#/edit/${route.fileId}`;
   if (route.name === "learn" && route.code) return `#/learn/code/${route.code}`;
