@@ -3,7 +3,6 @@ import { Provider } from "react-redux";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { makeStore } from "../../store";
 import { setResponseLanguage } from "../chat/chatSlice";
-import { SidebarControlContext } from "../../lib/sidebarControl";
 import NewsPanel from "./NewsPanel";
 
 const STORY = {
@@ -49,9 +48,7 @@ function renderPanel(summary: object, extraStories: object[] = [], storyFields: 
   store.dispatch(setResponseLanguage("en"));
   return render(
     <Provider store={store}>
-      <SidebarControlContext.Provider value={{ collapsed: true, toggle: () => {} }}>
-        <NewsPanel />
-      </SidebarControlContext.Provider>
+      <NewsPanel />
     </Provider>,
   );
 }

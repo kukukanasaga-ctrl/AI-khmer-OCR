@@ -2,7 +2,7 @@ import { memo, useEffect, useRef, useState } from "react";
 import { Share2, Download, Plus, ChevronRight, MoreHorizontal } from "lucide-react";
 import { toast } from "react-hot-toast";
 import type { Message } from "../types/chat";
-import { SidebarToggle } from "./SidebarToggle";
+import AppLauncher from "./AppLauncher";
 import { fmt } from "../lib/route";
 import { useTranslation } from "../i18n/useTranslation";
 
@@ -67,7 +67,7 @@ export default memo(function ChatTopBar({
 
   return (
     <header className="relative z-20 flex shrink-0 items-center gap-2 border-b border-line bg-transparent px-3 py-2.5 sm:px-5 dark:border-white/[0.07]">
-      <SidebarToggle className="h-8 w-8 rounded-lg border-transparent bg-transparent shadow-none hover:bg-raised" />
+      <AppLauncher />
       <nav
         aria-label={t.a11y.breadcrumb}
         className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px]"

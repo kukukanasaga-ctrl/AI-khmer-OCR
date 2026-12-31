@@ -7,7 +7,7 @@ import { ArrowLeft, GraduationCap, Loader2 } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { fmt, navigate } from "../../lib/route";
 import { useTranslation } from "../../i18n/useTranslation";
-import { SidebarToggle } from "../../components/SidebarToggle";
+import AppLauncher from "../../components/AppLauncher";
 import { useGetMajorQuery, type LessonLanguage, type RoadmapNode } from "./learningApi";
 import { branchIds, label, lessonsUnder, nextLesson, pathTo } from "./roadmap";
 import { recordVisit, useProgress } from "./progress";
@@ -43,7 +43,7 @@ function PageHeader({ title, subtitle, back, floating }: { title: string; subtit
         floating && "pointer-events-none absolute inset-x-0 top-0 z-30 [&>*]:pointer-events-auto",
       )}
     >
-      <SidebarToggle />
+      <AppLauncher />
       {back && (
         <button type="button" onClick={back.onClick} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-stone-700 hover:bg-raised hover:text-amber-700 dark:text-stone-300 dark:hover:text-gold cursor-pointer" aria-label={back.label} title={back.label}>
           <ArrowLeft className="h-4 w-4" />

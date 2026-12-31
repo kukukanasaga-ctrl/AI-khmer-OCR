@@ -62,6 +62,8 @@ export interface TranslationSchema {
     news: string;
     settings: string;
     newChat: string;
+    /** Label for the grid button that opens the app dropdown. */
+    apps: string;
     startNewChat: string;
     collapseSidebar: string;
     expandSidebar: string;
@@ -1084,6 +1086,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       news: "ព័ត៌មាន",
       settings: "ការកំណត់",
       newChat: "ជជែក",
+      apps: "កម្មវិធី",
       startNewChat: "ចាប់ផ្តើមការសន្ទនាថ្មី",
       collapseSidebar: "បង្រួមរបារចំហៀង (Ctrl+B)",
       expandSidebar: "ពង្រីករបារចំហៀង",
@@ -2197,6 +2200,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       news: "News",
       settings: "Settings",
       newChat: "Chat",
+      apps: "Apps",
       startNewChat: "New chat",
       collapseSidebar: "Collapse sidebar (Ctrl+B)",
       expandSidebar: "Expand sidebar",
@@ -3310,6 +3314,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       news: "Actualités",
       settings: "Paramètres",
       newChat: "Discussion",
+      apps: "Applications",
       startNewChat: "Nouvelle discussion",
       collapseSidebar: "Réduire la barre latérale (Ctrl+B)",
       expandSidebar: "Agrandir la barre latérale",
@@ -4423,6 +4428,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       news: "新闻",
       settings: "系统设置",
       newChat: "聊天",
+      apps: "应用",
       startNewChat: "新建对话",
       collapseSidebar: "收起侧边栏 (Ctrl+B)",
       expandSidebar: "展开侧边栏",

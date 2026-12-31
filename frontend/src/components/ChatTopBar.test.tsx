@@ -1,7 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Provider } from "react-redux";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { SidebarControlContext } from "../lib/sidebarControl";
+import { afterEach, describe, expect, it } from "vitest";
 import { makeStore } from "../store";
 import ChatTopBar from "./ChatTopBar";
 
@@ -46,17 +45,14 @@ describe("ChatTopBar", () => {
     expect(titleElement?.className).toContain("truncate");
   });
 
-  it("restores a collapsed sidebar when its header control is clicked", () => {
-    const toggle = vi.fn();
+  it("offers the app launcher in the header", () => {
     render(
       <Provider store={makeStore()}>
-        <SidebarControlContext.Provider value={{ collapsed: true, toggle }}>
-          <ChatTopBar title="Current conversation" messages={[]} onNewChat={() => {}} />
-        </SidebarControlContext.Provider>
+        <ChatTopBar title="Current conversation" messages={[]} onNewChat={() => {}} />
       </Provider>,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Expand sidebar" }));
-    expect(toggle).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole("button", { name: "Apps" }));
+    expect(screen.getByRole("menu", { name: "Apps" })).toBeTruthy();
   });
 });

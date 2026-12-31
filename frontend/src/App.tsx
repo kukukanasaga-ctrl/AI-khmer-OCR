@@ -1,8 +1,8 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Toaster, toast } from "react-hot-toast";
 import { Loader2 } from "lucide-react";
-import { SidebarControlContext, type SidebarControl } from "./lib/sidebarControl";
+import { StreamStopContext } from "./lib/streamControl";
 import {
   addMessage,
   setSessionId,
@@ -37,16 +37,14 @@ import {
 import { API_BASE, authHeaders } from "./config/api";
 import { navigate, useRoute } from "./lib/route";
 import { useTranslation } from "./i18n/useTranslation";
-import Sidebar from "./components/Sidebar";
+import AppLauncher from "./components/AppLauncher";
 import ChatContainer from "./components/ChatContainer";
 import ChatInput from "./components/ChatInput";
 import ChatTopBar from "./components/ChatTopBar";
 import WelcomeScreen from "./components/WelcomeScreen";
 import Dock from "./components/dock/Dock";
-import MobileTabBar from "./components/MobileTabBar";
 import CommandPalette from "./components/CommandPalette";
 import { LazyAuthModal } from "./components/LazyPanels";
-import type { SettingsTab } from "./components/settings/types";
 import { logout } from "./features/auth/authSlice";
 import KhmerSanctuaryBackdrop from "./components/KhmerSanctuaryBackdrop";
 import { getFontById } from "./data/fonts";
@@ -100,25 +98,8 @@ export default function App() {
     document.title = titles[responseLanguage] || titles.en;
   }, [responseLanguage]);
   const [clearSession] = useClearSessionMutation();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
-  // Pages with their own header (Files, the editor) render their own toggle from this.
-  const sidebarControl = useMemo<SidebarControl>(
-    () => ({
-      collapsed: sidebarCollapsed,
-      toggle: () => {
-        if (window.innerWidth < 768) setSidebarOpen((o) => !o);
-        else setSidebarCollapsed((c) => !c);
-      },
-    }),
-    [sidebarCollapsed],
-  );
   const [showScrollBtn, setShowScrollBtn] = useState(false);
-
-  const handleOpenSettings = useCallback((tab: SettingsTab = "general") => {
-    navigate({ name: "settings", tab });
-  }, []);
 
   const abortRef = useRef<AbortController | null>(null);
   // Bumped whenever the transcript is replaced (new chat, another conversation). A stream that
@@ -209,7 +190,7 @@ export default function App() {
     return () => cancelAnimationFrame(raf);
   }, [messages]);
 
-  // Keep the sidebar's "Recent" list current: save the conversation each time a
+  // Keep the app launcher's "Recent" list current: save the conversation each time a
   // reply finishes (saveConversation updates the entry for this session in place).
   const wasStreamingRef = useRef(false);
   useEffect(() => {
@@ -513,21 +494,13 @@ export default function App() {
     return () => window.removeEventListener("cambo-ask", handleAsk as EventListener);
   }, []);
 
-  // Global shortcuts: Ctrl+B sidebar, Ctrl+K search and commands, Ctrl+N new chat.
+  // Global shortcuts: Ctrl+K search and commands, Ctrl+N new chat.
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const mod = e.ctrlKey || e.metaKey;
       if (!mod) return;
       const key = e.key.toLowerCase();
-      if (key === "b") {
-        e.preventDefault();
-        e.stopPropagation();
-        if (typeof window !== "undefined" && window.innerWidth < 768) {
-          setSidebarOpen((prev) => !prev);
-        } else {
-          setSidebarCollapsed((prev) => !prev);
-        }
-      } else if (key === "k") {
+      if (key === "k") {
         e.preventDefault();
         setPaletteOpen((prev) => !prev);
       } else if (key === "n") {
@@ -591,7 +564,7 @@ export default function App() {
   })();
 
   return (
-    <SidebarControlContext.Provider value={sidebarControl}>
+    <StreamStopContext.Provider value={stopStream}>
       <div className="relative flex h-dvh max-h-dvh w-full max-w-full overflow-hidden bg-basalt text-foreground">
         <Toaster
           position="bottom-right"
@@ -615,17 +588,6 @@ export default function App() {
         {/* The sanctuary backdrop belongs to the empty state. Once a conversation starts it is
             gone, so nothing decorative sits behind the text you are reading. */}
         {isEmptyChat && <KhmerSanctuaryBackdrop />}
-
-        <Sidebar
-          open={sidebarOpen}
-          collapsed={sidebarCollapsed}
-          onClose={() => setSidebarOpen(false)}
-          onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
-          onNewChat={handleNewChat}
-          onOpenSettings={handleOpenSettings}
-          onOpenSearch={() => setPaletteOpen(true)}
-          onStopStream={stopStream}
-        />
 
         <div className="relative z-10 flex min-w-0 flex-1 flex-col overflow-hidden">
           {route.name === "edit" && !hasDocumentAccess && (
@@ -713,6 +675,11 @@ export default function App() {
 
           {isChat && (
             <div className="relative flex min-h-0 flex-1 flex-col">
+              {messages.length === 0 && (
+                <div className="pointer-events-none absolute left-3 top-3 z-30 [&>*]:pointer-events-auto">
+                  <AppLauncher />
+                </div>
+              )}
               {messages.length > 0 && (
                 <ChatTopBar
                   title={conversationTitle}
@@ -752,8 +719,6 @@ export default function App() {
               {messages.length > 0 && composer}
             </div>
           )}
-
-          <MobileTabBar onOpenSettings={handleOpenSettings} />
         </div>
 
         {/* Tools sit beside the conversation, never over it. */}
@@ -762,6 +727,6 @@ export default function App() {
         <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} onStopStream={stopStream} />
         <LazyAuthModal />
       </div>
-    </SidebarControlContext.Provider>
+    </StreamStopContext.Provider>
   );
 }

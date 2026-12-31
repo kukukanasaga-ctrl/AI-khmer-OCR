@@ -76,7 +76,7 @@ import { deleteColumn, deleteRow, emptyTable, insertColumn, insertRow, setCellHt
 import { Toolbar, type InlineCommand, type InsertKind } from "./Toolbar";
 import { formatBytes, typeLabel } from "../format";
 import { SidePanel, type TableOp } from "./SidePanel";
-import { SidebarToggle } from "../../../components/SidebarToggle";
+import AppLauncher from "../../../components/AppLauncher";
 import { blocksToCheck, findTextRanges, keepPresent, setUncertainHighlight } from "./uncertain";
 import { countInHtml, replaceInHtml } from "./findReplace";
 import { ZoomControls } from "./ZoomControls";
@@ -1339,7 +1339,7 @@ export default function EditorView({ fileId }: { fileId: string }) {
 
   const header = (
     <header className="flex h-14 shrink-0 items-center gap-2 border-0 bg-transparent shadow-none px-2.5 sm:px-4">
-      <SidebarToggle />
+      <AppLauncher />
       <button type="button" onClick={close} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-stone-700 dark:text-stone-300 hover:bg-raised hover:text-amber-700 dark:hover:text-gold cursor-pointer" title={t.back} aria-label={t.back}>
         <ArrowLeft className="h-4 w-4" />
       </button>

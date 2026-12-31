@@ -1,12 +1,11 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { Provider } from "react-redux";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { makeStore } from "../store";
 import { setAuthCredentials, type UserProfile } from "../features/auth/authSlice";
-import { renameConversation, saveConversation } from "../features/conversations/conversationsSlice";
+import { saveConversation } from "../features/conversations/conversationsSlice";
 import { setResponseLanguage } from "../features/chat/chatSlice";
-import { togglePin } from "../features/pin/pinSlice";
-import Sidebar from "./Sidebar";
+import AppLauncher from "./AppLauncher";
 import WelcomeScreen from "./WelcomeScreen";
 
 const member: UserProfile = { id: "usr-1", email: "dara@example.com", name: "Dara Sok", role: "member", createdAt: 0 };
@@ -18,9 +17,10 @@ function setup(user: UserProfile = member) {
   return store;
 }
 
-const noop = () => {};
-
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+  localStorage.clear();
+  window.location.hash = "#/";
+});
 afterEach(cleanup);
 
 describe("WelcomeScreen", () => {
@@ -60,131 +60,63 @@ describe("WelcomeScreen", () => {
   });
 });
 
-describe("Sidebar", () => {
-  const renderSidebar = (store: ReturnType<typeof makeStore>, onOpenSettings = noop, onOpenSearch = noop) =>
+describe("AppLauncher", () => {
+  const openMenu = (store: ReturnType<typeof makeStore>) => {
     render(
       <Provider store={store}>
-        <Sidebar
-          open
-          collapsed={false}
-          onClose={noop}
-          onToggleCollapse={noop}
-          onOpenSettings={onOpenSettings}
-          onOpenSearch={onOpenSearch}
-        />
+        <AppLauncher />
       </Provider>,
     );
+    fireEvent.click(screen.getByRole("button", { name: "Apps" }));
+    return screen.getByRole("menu", { name: "Apps" });
+  };
 
-  it("places search beside the sidebar toggle and removes the brand tagline", () => {
-    const onOpenSearch = vi.fn();
-    const { container } = renderSidebar(setup(), noop, onOpenSearch);
-    const searchButton = screen.getByRole("button", { name: "Search" });
-    const headerActions = searchButton.parentElement;
-    const actionButtons = headerActions?.querySelectorAll("button");
-
-    expect(actionButtons?.[0]).toBe(searchButton);
-    expect(actionButtons?.[1]?.getAttribute("aria-label")).toMatch(/^Collapse sidebar/);
-    expect(container.querySelector("aside")?.textContent).not.toContain("Your Assistant for Digitizing Khmer");
-    expect(screen.getAllByRole("button", { name: "Search" })).toHaveLength(1);
-
-    fireEvent.click(searchButton);
-    expect(onOpenSearch).toHaveBeenCalledOnce();
-  });
-
-  it("invites the first conversation when there are none", () => {
-    renderSidebar(setup());
-    expect(screen.getByText("Your conversations will appear here.")).toBeTruthy();
-  });
-
-  it("offers every destination as a route, News included", () => {
-    renderSidebar(setup());
-    const nav = screen.getByRole("navigation", { name: "Main" });
-    expect(within(nav).queryByRole("button", { name: /^Dashboard$/ })).toBeNull();
-    for (const name of [/^Chat$/, /^Documents$/, /^Learning$/, /^News$/]) {
-      expect(within(nav).getByRole("button", { name })).toBeTruthy();
+  it("opens an app dropdown with Chat, Documents, Learning, News and Settings", () => {
+    const menu = openMenu(setup());
+    for (const name of [/^Chat$/, /^Documents$/, /^Learning$/, /^News$/, /^Settings$/]) {
+      expect(within(menu).getByRole("menuitem", { name })).toBeTruthy();
     }
-    // Settings is not a destination: it belongs to the account cluster at the bottom.
-    expect(within(nav).queryByRole("button", { name: /^Settings$/ })).toBeNull();
   });
 
-  it("does not show pinned items or a history search box", () => {
-    const store = setup();
-    store.dispatch(saveConversation({
-      messages: [
-        { role: "user", content: "About Angkor", timestamp: new Date().toISOString() },
-        { role: "assistant", content: "Answer", timestamp: new Date().toISOString() },
-      ],
-      sessionId: "sidebar-check",
-    }));
-    renderSidebar(store);
-
-    expect(screen.queryByText("PINNED")).toBeNull();
-    expect(screen.queryByRole("searchbox", { name: "Search conversations" })).toBeNull();
+  it("hides News for guests", () => {
+    const guest: UserProfile = { ...member, id: "guest-1", role: "guest", name: "Guest" };
+    const store = makeStore();
+    store.dispatch(setAuthCredentials({ user: guest, token: "guest", isGuest: true }));
+    const menu = openMenu(store);
+    expect(within(menu).queryByRole("menuitem", { name: /^News$/ })).toBeNull();
+    expect(within(menu).getByRole("menuitem", { name: /^Documents$/ })).toBeTruthy();
   });
 
-  it("keeps theme, language and settings in the account cluster", () => {
-    const store = setup();
-    const onOpenSettings = vi.fn();
-    renderSidebar(store, onOpenSettings);
+  it("opens each app on its own single page and closes the dropdown", () => {
+    openMenu(setup());
+    fireEvent.click(screen.getByRole("menuitem", { name: "Learning" }));
+    expect(window.location.hash).toBe("#/learn");
+    expect(screen.queryByRole("menu", { name: "Apps" })).toBeNull();
 
-    // Not on the rail itself, so there is only one place to look for them.
-    expect(screen.queryByRole("button", { name: /background$/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Apps" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Documents" }));
+    expect(window.location.hash).toBe("#/files");
 
-    // The menu stays open, so theme and settings can be reached in one visit.
-    fireEvent.click(screen.getByRole("button", { name: "User Account" }));
-    fireEvent.click(screen.getByRole("button", { name: /background$/ }));
-    expect(store.getState().theme.current).toBe("light"); // dark → light
+    fireEvent.click(screen.getByRole("button", { name: "Apps" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "News" }));
+    expect(window.location.hash).toBe("#/news");
 
-    const settingsButtons = screen.getAllByRole("button", { name: /^Settings$/ });
-    fireEvent.click(settingsButtons[settingsButtons.length - 1]);
-    expect(onOpenSettings).toHaveBeenCalledWith("general");
+    fireEvent.click(screen.getByRole("button", { name: "Apps" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Settings" }));
+    expect(window.location.hash).toBe("#/settings");
   });
 
-  it("keeps pinned messages out of the main navigation (they are in the dock)", () => {
-    const store = setup();
-    store.dispatch(togglePin({ role: "assistant", content: "Pinned answer", timestamp: "2026-11-29T10:00:00Z" }));
-    renderSidebar(store);
-    expect(screen.queryByRole("button", { name: /Bookmarks|Pinned/ })).toBeNull();
-  });
-
-  it("lists recent conversations, newest activity first, each deletable by name", () => {
-    const store = setup();
-    const msg = (content: string) => [
-      { role: "user" as const, content, timestamp: new Date().toISOString() },
-      { role: "assistant" as const, content: "answer", timestamp: new Date().toISOString() },
-    ];
-    store.dispatch(saveConversation({ messages: msg("About Angkor"), sessionId: "s1" }));
-    store.dispatch(saveConversation({ messages: msg("Khmer grammar"), sessionId: "s2" }));
-    store.dispatch(saveConversation({ messages: msg("About Angkor again"), sessionId: "s1" })); // s1 active again
-
-    renderSidebar(store);
-    const list = screen.getByRole("list");
-    const titles = within(list).getAllByTestId("conversation-entry").map((b) => b.textContent);
-    expect(titles[0]).toContain("About Angkor again");
-    expect(titles[1]).toContain("Khmer grammar");
-
-    // Today's conversations sit under a "Today" heading, not a raw date.
-    expect(within(list).getByText("Today")).toBeTruthy();
-
-    // Deleting asks first: Cancel keeps the conversation, Delete removes it.
-    fireEvent.click(screen.getByRole("button", { name: /Delete conversation: Khmer grammar/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    expect(store.getState().conversations.list).toHaveLength(2);
-    fireEvent.click(screen.getByRole("button", { name: /Delete conversation: Khmer grammar/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
-    expect(store.getState().conversations.list.map((c) => c.sessionId)).toEqual(["s1"]);
-  });
-
-  it("renames conversations without losing the title on save", () => {
+  it("lists recent conversations and opens one", () => {
     const store = setup();
     const messages = [
-      { role: "user" as const, content: "Khmer document", timestamp: new Date().toISOString() },
-      { role: "assistant" as const, content: "Response", timestamp: new Date().toISOString() },
+      { role: "user" as const, content: "About Angkor", timestamp: new Date().toISOString() },
+      { role: "assistant" as const, content: "Answer", timestamp: new Date().toISOString() },
     ];
-    store.dispatch(saveConversation({ messages, sessionId: "search-1" }));
-    store.dispatch(renameConversation({ id: "search-1", title: "My research" }));
-    store.dispatch(saveConversation({ messages, sessionId: "search-1" }));
-    renderSidebar(store);
-    expect(screen.getByTestId("conversation-entry").textContent).toContain("My research");
+    store.dispatch(saveConversation({ messages, sessionId: "s1" }));
+    const menu = openMenu(store);
+    fireEvent.click(within(menu).getByRole("menuitem", { name: /About Angkor/ }));
+    expect(window.location.hash).toBe("#/");
+    expect(store.getState().chat.sessionId).toBe("s1");
+    expect(store.getState().chat.messages.map((m) => m.content)).toEqual(["About Angkor", "Answer"]);
   });
 });

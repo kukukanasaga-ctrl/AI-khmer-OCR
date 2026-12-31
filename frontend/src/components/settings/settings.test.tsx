@@ -7,7 +7,6 @@ import { setAuthCredentials, type UserProfile } from "../../features/auth/authSl
 import { setResponseLanguage } from "../../features/chat/chatSlice";
 import KhmerSanctuaryBackdrop from "../KhmerSanctuaryBackdrop";
 import SettingsPage from "../SettingsPage";
-import Sidebar from "../Sidebar";
 import ChatInput from "../ChatInput";
 
 const guest: UserProfile = { id: "guest-1", email: "guest-1@guest.sastra.ai", name: "Guest", role: "guest", createdAt: 0 };
@@ -118,11 +117,10 @@ describe("ChatInput", () => {
 });
 
 describe("Appearance background and wallpaper", () => {
-  it("switches between White and Black backgrounds in Settings and the rail's account cluster", () => {
+  it("switches between White and Black backgrounds in Settings", () => {
     const store = setup();
     render(
       <Provider store={store}>
-        <Sidebar open collapsed={false} onClose={noop} onToggleCollapse={noop} />
         <SettingsPage tab="appearance" />
       </Provider>,
     );
@@ -143,11 +141,6 @@ describe("Appearance background and wallpaper", () => {
     expect(store.getState().theme.current).toBe("light");
     expect(whiteBtn.getAttribute("aria-checked")).toBe("true");
     expect(blackBtn.getAttribute("aria-checked")).toBe("false");
-
-    fireEvent.click(screen.getByRole("button", { name: "User Account" }));
-    fireEvent.click(screen.getByRole("button", { name: "Dark background" }));
-    expect(store.getState().theme.current).toBe("dark");
-    expect(blackBtn.getAttribute("aria-checked")).toBe("true");
   });
 
   it("supports choosing No Wallpaper, disabling brightness and removing the backdrop image", () => {

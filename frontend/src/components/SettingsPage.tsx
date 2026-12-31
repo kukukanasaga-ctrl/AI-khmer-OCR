@@ -8,7 +8,7 @@ import type { RootState } from "../store";
 import { useTranslation } from "../i18n/useTranslation";
 import { navigate } from "../lib/route";
 import { cn } from "../lib/utils";
-import { SidebarToggle } from "./SidebarToggle";
+import AppLauncher from "./AppLauncher";
 import type { SettingsTab } from "./settings/types";
 import { useVoicePreview } from "./settings/useVoicePreview";
 import { AccountTab } from "./settings/AccountTab";
@@ -98,7 +98,7 @@ export default memo(function SettingsPage({ tab = "general" }: { tab?: SettingsT
       <div className="mx-auto max-w-[1400px] px-3 pb-12 pt-4 sm:px-5 lg:px-8">
         {/* ── Page header ── */}
         <header className="flex min-w-0 items-center gap-2.5">
-          <SidebarToggle />
+          <AppLauncher />
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-500/30 bg-gradient-to-br from-amber-500/20 to-amber-700/5 text-amber-600 dark:text-amber-400">
             <Sliders className="h-5 w-5" />
           </div>

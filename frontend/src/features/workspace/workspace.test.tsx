@@ -17,7 +17,6 @@ import { parseHash, routeToHash } from "../../lib/route";
 import { countWords, detectScript, sanitizeHtml } from "./editor/blocks";
 import EditorView from "./editor/EditorView";
 import FilesView from "./FilesView";
-import { SidebarControlContext } from "../../lib/sidebarControl";
 import type { WorkspaceContent, WorkspaceFile } from "./types";
 
 const file: WorkspaceFile = {
@@ -475,7 +474,7 @@ describe("Templates", () => {
       "POST /api/workspace/folders/d1/documents": () => json(written),
     });
     window.location.hash = "#/files/d1";
-    render(<Provider store={setup()}><SidebarControlContext.Provider value={{ collapsed: false, toggle: vi.fn() }}><FilesView folderId="d1" /></SidebarControlContext.Provider></Provider>);
+    render(<Provider store={setup()}><FilesView folderId="d1" /></Provider>);
     await screen.findByRole("heading", { name: "Research" });
 
     fireEvent.click(screen.getAllByRole("button", { name: "New document" })[0]);
@@ -743,38 +742,30 @@ describe("Pictures (elements and uploads)", () => {
 });
 
 describe("FilesView", () => {
-  it("offers a way back to the navigation after the sidebar is collapsed", async () => {
+  it("offers the app launcher in its header and inside a folder", async () => {
     mockFetch({
       "GET /api/workspace/folders": () => json([{ id: "d1", name: "Research", file_count: 0, created_at: 0, updated_at: 0 }]),
       "GET /api/workspace/files": () => json([]),
       "GET /api/workspace/folders/d1/files": () => json([]),
     });
-    const toggle = vi.fn();
     const store = setup();
-    const view = (collapsed: boolean, folderId?: string) => (
+    const view = (folderId?: string) => (
       <Provider store={store}>
-        <SidebarControlContext.Provider value={{ collapsed, toggle }}>
-          <FilesView folderId={folderId} />
-        </SidebarControlContext.Provider>
+        <FilesView folderId={folderId} />
       </Provider>
     );
 
-    // Home: the toggle sits in the page header and is visible on desktop while collapsed.
-    const { rerender } = render(view(true));
+    // Home: the launcher sits in the page header and opens the app dropdown.
+    const { rerender } = render(view());
     await screen.findByRole("heading", { name: "Documents" });
-    const button = screen.getByRole("button", { name: "Expand sidebar" });
-    expect(button.className).not.toMatch(/md:hidden/);
-    fireEvent.click(button);
-    expect(toggle).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: "Apps" }));
+    expect(screen.getByRole("menu", { name: "Apps" })).toBeTruthy();
+    fireEvent.keyDown(document, { key: "Escape" });
 
     // Inside a folder it sits beside the breadcrumb.
-    rerender(view(true, "d1"));
+    rerender(view("d1"));
     await screen.findByRole("heading", { name: "Research" });
-    expect(screen.getByRole("button", { name: "Expand sidebar" }).className).not.toMatch(/md:hidden/);
-
-    // With the sidebar expanded, desktop hides it; phones still get it to open the drawer.
-    rerender(view(false, "d1"));
-    expect(screen.getByRole("button", { name: "Expand sidebar" }).className).toMatch(/md:hidden/);
+    expect(screen.getByRole("button", { name: "Apps" })).toBeTruthy();
   });
 
   it("rejects files that aren't PDFs or images before uploading", async () => {
