@@ -87,6 +87,12 @@ export interface TranslationSchema {
     noConversationsMatch: string;
     learning: string;
     searchConversations: string;
+    manageSharedLinks: string;
+    chatHistory: string;
+    personalization: string;
+    connectedApps: string;
+    manageWatermarking: string;
+    allSettings: string;
   };
   /** The Learning page: majors, their roadmap as a mind map, and AI lessons. */
   learning: {
@@ -1168,6 +1174,12 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       learning: "ការសិក្សា",
       clearAll: "លុបទាំងអស់",
       searchConversations: "ស្វែងរកការសន្ទនា",
+      manageSharedLinks: "គ្រប់គ្រងតំណសាធារណៈដែលបានចែករំលែក",
+      chatHistory: "ប្រវត្តិសន្ទនា",
+      personalization: "ការប្ដូរតាមបំណង",
+      connectedApps: "កម្មវិធីដែលបានភ្ជាប់",
+      manageWatermarking: "គ្រប់គ្រងស្លាកទឹកសម្គាល់មេឌៀ",
+      allSettings: "ការកំណត់ទាំងអស់",
     },
     learning: {
       title: "ការសិក្សា",
@@ -2340,6 +2352,12 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       learning: "Learning",
       clearAll: "Clear All",
       searchConversations: "Search conversations",
+      manageSharedLinks: "Manage shared public links",
+      chatHistory: "Chat history",
+      personalization: "Personalization",
+      connectedApps: "Connected apps",
+      manageWatermarking: "Manage media watermarking",
+      allSettings: "All settings",
     },
     learning: {
       title: "Learning",
@@ -3512,6 +3530,12 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       learning: "Apprentissage",
       clearAll: "Tout effacer",
       searchConversations: "Rechercher des conversations",
+      manageSharedLinks: "Gérer les liens publics partagés",
+      chatHistory: "Historique des discussions",
+      personalization: "Personnalisation",
+      connectedApps: "Applications connectées",
+      manageWatermarking: "Gérer le filigrane des médias",
+      allSettings: "Tous les paramètres",
     },
     learning: {
       title: "Apprentissage",
@@ -4684,6 +4708,12 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       learning: "学习",
       clearAll: "清空所有记录",
       searchConversations: "搜索对话",
+      manageSharedLinks: "管理共享公开链接",
+      chatHistory: "聊天记录",
+      personalization: "个性化",
+      connectedApps: "已连接的应用",
+      manageWatermarking: "管理媒体水印",
+      allSettings: "所有设置",
     },
     learning: {
       title: "学习",

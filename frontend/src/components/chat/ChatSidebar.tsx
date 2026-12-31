@@ -10,7 +10,6 @@ import {
   Pencil,
   Plus,
   Search,
-  Settings,
   SquarePen,
   Trash2,
   X,
@@ -30,6 +29,7 @@ import { setAuthModalOpen } from "../../features/auth/authSlice";
 import { navigate } from "../../lib/route";
 import { useTranslation } from "../../i18n/useTranslation";
 import { cn } from "../../lib/utils";
+import SidebarSettingsMenu from "./SidebarSettingsMenu";
 
 interface ChatSidebarProps {
   className?: string;
@@ -457,14 +457,7 @@ export default function ChatSidebar({
 
       {/* Pinned footer */}
       <div className="shrink-0 border-t border-stone-200/80 p-2 dark:border-white/[0.07]">
-        <button
-          type="button"
-          onClick={() => navigate({ name: "settings" })}
-          className="flex w-full items-center gap-2.5 rounded-full px-3 py-2 text-left text-[13.5px] font-medium text-stone-700 transition-colors hover:bg-black/[0.05] hover:text-stone-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 dark:text-zinc-200 dark:hover:bg-white/[0.07] dark:hover:text-white cursor-pointer"
-        >
-          <Settings className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
-          {t.nav.settings}
-        </button>
+        <SidebarSettingsMenu />
       </div>
     </aside>
   );
