@@ -1007,6 +1007,23 @@ export interface TranslationSchema {
     responseTitle: string;
     conversationTitle: string;
   };
+  /** The collapsible sidebar beside an active conversation. */
+  chatSidebar: {
+    newThread: string;
+    searchThreads: string;
+    searchPlaceholder: string;
+    notebooks: string;
+    addNotebook: string;
+    notebookName: string;
+    createNotebook: string;
+    createFailed: string;
+    recent: string;
+    noThreads: string;
+    noNotebooks: string;
+    rename: string;
+    delete: string;
+    moreActions: string;
+  };
   /** The profile editor in settings. */
   profile: {
     change: string;
@@ -2139,6 +2156,22 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       responseTitle: "ចម្លើយពី Sastra AI",
       conversationTitle: "Sastra AI — {title}",
     },
+    chatSidebar: {
+      newThread: "ការសន្ទនាថ្មី",
+      searchThreads: "ស្វែងរកការសន្ទនា",
+      searchPlaceholder: "ស្វែងរកការសន្ទនា",
+      notebooks: "សៀវភៅកត់ត្រា",
+      addNotebook: "បន្ថែមសៀវភៅកត់ត្រា",
+      notebookName: "ឈ្មោះសៀវភៅកត់ត្រា",
+      createNotebook: "បង្កើត",
+      createFailed: "មិនអាចបង្កើតសៀវភៅកត់ត្រាបានទេ",
+      recent: "ការសន្ទនាថ្មីៗ",
+      noThreads: "មិនទាន់មានការសន្ទនានៅឡើយទេ",
+      noNotebooks: "មិនទាន់មានសៀវភៅកត់ត្រានៅឡើយទេ",
+      rename: "ប្ដូរឈ្មោះ",
+      delete: "លុប",
+      moreActions: "សកម្មភាពបន្ថែម",
+    },
     profile: {
       change: "ប្ដូរ",
       guestUser: "អ្នកប្រើប្រាស់ភ្ញៀវ",
@@ -3265,6 +3298,22 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       assistant: "Sastra AI",
       responseTitle: "Sastra AI response",
       conversationTitle: "Sastra AI — {title}",
+    },
+    chatSidebar: {
+      newThread: "New thread",
+      searchThreads: "Search threads",
+      searchPlaceholder: "Search threads",
+      notebooks: "Notebooks",
+      addNotebook: "Add notebook",
+      notebookName: "Notebook name",
+      createNotebook: "Create",
+      createFailed: "Could not create notebook",
+      recent: "Recent",
+      noThreads: "No threads yet",
+      noNotebooks: "No notebooks yet",
+      rename: "Rename",
+      delete: "Delete",
+      moreActions: "Thread actions",
     },
     profile: {
       change: "Change",
@@ -4393,6 +4442,22 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       responseTitle: "Réponse Sastra AI",
       conversationTitle: "Sastra AI — {title}",
     },
+    chatSidebar: {
+      newThread: "Nouvelle discussion",
+      searchThreads: "Rechercher des discussions",
+      searchPlaceholder: "Rechercher des discussions",
+      notebooks: "Carnets",
+      addNotebook: "Ajouter un carnet",
+      notebookName: "Nom du carnet",
+      createNotebook: "Créer",
+      createFailed: "Impossible de créer le carnet",
+      recent: "Récents",
+      noThreads: "Aucune discussion pour l'instant",
+      noNotebooks: "Aucun carnet pour l'instant",
+      rename: "Renommer",
+      delete: "Supprimer",
+      moreActions: "Actions de la discussion",
+    },
     profile: {
       change: "Changer",
       guestUser: "Utilisateur invité",
@@ -5519,6 +5584,22 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       assistant: "Sastra AI",
       responseTitle: "Sastra AI 的回答",
       conversationTitle: "Sastra AI — {title}",
+    },
+    chatSidebar: {
+      newThread: "新对话",
+      searchThreads: "搜索对话",
+      searchPlaceholder: "搜索对话",
+      notebooks: "笔记本",
+      addNotebook: "添加笔记本",
+      notebookName: "笔记本名称",
+      createNotebook: "创建",
+      createFailed: "无法创建笔记本",
+      recent: "最近",
+      noThreads: "暂无对话",
+      noNotebooks: "暂无笔记本",
+      rename: "重命名",
+      delete: "删除",
+      moreActions: "对话操作",
     },
     profile: {
       change: "更换",

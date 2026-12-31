@@ -96,7 +96,7 @@ export const MessageBubble = memo(function MessageBubble({
             "relative text-[16px] leading-[1.8] break-words [overflow-wrap:anywhere]",
             isUser
               ? cn(
-                  "chat-copy w-fit rounded-2xl rounded-tr-md bg-amber-500/10 border border-amber-500/25 px-4 py-2.5 text-left text-stone-900 shadow-sm backdrop-blur-sm dark:bg-amber-500/[0.08] dark:text-zinc-100",
+                  "chat-copy w-fit rounded-[20px] border border-[#EFE4CF] bg-[#FBF6EC] px-4 py-3 text-left text-stone-900 shadow-[0_1px_2px_rgba(16,24,40,0.04)] dark:border-amber-500/20 dark:bg-amber-500/[0.08] dark:text-zinc-100",
                   isImageOnly && "border-0 bg-transparent p-0 shadow-none",
                 )
               : "w-full py-1 text-stone-900 dark:text-zinc-100",
@@ -264,7 +264,7 @@ export const MessageBubble = memo(function MessageBubble({
               <>
                 <SpeakButton messageId={message.timestamp || message.content.slice(0, 32)} text={message.content} />
                 {onRegenerate && <RegenerateButton onClick={onRegenerate} label={t.message.regenerate} />}
-                <span className="flex items-center gap-0.5 opacity-0 transition-opacity duration-200 group-hover:opacity-100 focus-within:opacity-100">
+                <span className="flex items-center gap-0.5">
                   <FeedbackButtons messageId={message.timestamp || message.content.slice(0, 32)} coarenaRequestId={message.coarena_request_id} />
                   <PinButton message={message} />
                   <ShareResponseButton text={cleanContent} />

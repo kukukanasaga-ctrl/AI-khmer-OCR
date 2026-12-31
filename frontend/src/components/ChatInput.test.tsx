@@ -36,7 +36,10 @@ describe("ChatInput", () => {
     expect(screen.getByRole("button", { name: "Attach images" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Send message (Enter)" })).toBeTruthy();
     expect(screen.queryByText("SASTRA AI can make mistakes. Verify important information.")).toBeNull();
-    expect(screen.getByRole("textbox").closest(".group")?.className).toContain("border-amber-500/50");
+    const box = screen.getByRole("textbox").closest(".group");
+    expect(box?.className).toContain("rounded-[24px]");
+    expect(box?.className).toContain("bg-white");
+    expect(box?.className).not.toContain("border-amber-500/50");
     expect(screen.queryByRole("button", { name: "Web search" })).toBeNull();
     expect(screen.queryByLabelText("AI model")).toBeNull();
 

@@ -23,7 +23,7 @@ describe("ChatContainer", () => {
       </Provider>,
     );
 
-    expect(container.querySelector("div.mx-auto")?.className).toContain("max-w-[820px]");
+    expect(container.querySelector("div.mx-auto")?.className).toContain("max-w-3xl");
   });
 
   it("does not render quick actions or suggested follow-ups for a completed reply", () => {

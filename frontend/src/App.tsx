@@ -26,7 +26,7 @@ import { conversationDocIds, conversationRefs, refKind, type ContextRefPayload }
 import type { MessageRef } from "./types/chat";
 import { fetchModels } from "./features/provider/providerSlice";
 import { setMode } from "./features/modes/modesSlice";
-import { saveConversation, switchUserConversations } from "./features/conversations/conversationsSlice";
+import { saveConversation, switchUserConversations, type SavedConversation } from "./features/conversations/conversationsSlice";
 import { switchUserPins } from "./features/pin/pinSlice";
 import { closeDock } from "./features/ui/uiSlice";
 import {
@@ -40,6 +40,7 @@ import { useTranslation } from "./i18n/useTranslation";
 import ChatContainer from "./components/ChatContainer";
 import ChatInput from "./components/ChatInput";
 import ChatTopBar from "./components/ChatTopBar";
+import ChatSidebar from "./components/chat/ChatSidebar";
 import WelcomeScreen from "./components/WelcomeScreen";
 import Dock from "./components/dock/Dock";
 import CommandPalette from "./components/CommandPalette";
@@ -99,6 +100,25 @@ export default function App() {
   const [clearSession] = useClearSessionMutation();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [showScrollBtn, setShowScrollBtn] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(() => {
+    try {
+      const stored = localStorage.getItem("sastra_chat_sidebar_collapsed");
+      if (stored === "1") return false;
+      if (stored === "0") return true;
+    } catch {
+      /* storage can be unavailable in private mode */
+    }
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return true;
+    return window.matchMedia("(min-width: 1024px)").matches;
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("sastra_chat_sidebar_collapsed", sidebarOpen ? "0" : "1");
+    } catch {
+      /* storage can be unavailable in private mode */
+    }
+  }, [sidebarOpen]);
 
   const abortRef = useRef<AbortController | null>(null);
   // Bumped whenever the transcript is replaced (new chat, another conversation). A stream that
@@ -478,6 +498,24 @@ export default function App() {
     toast.success("New chat started", { duration: 2000 });
   }, [dispatch, sessionId, clearSession, messages, userEmail, stopStream]);
 
+  const handleOpenConversation = useCallback(
+    (conv: SavedConversation) => {
+      stopStream();
+      dispatch(resetChat());
+      if (conv.sessionId) dispatch(setSessionId(conv.sessionId));
+      dispatch(setMessages(conv.messages));
+      navigate({ name: "chat" });
+      if (
+        typeof window !== "undefined" &&
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(max-width: 1023px)").matches
+      ) {
+        setSidebarOpen(false);
+      }
+    },
+    [dispatch, stopStream],
+  );
+
   const handleNewChatRef = useRef(handleNewChat);
   handleNewChatRef.current = handleNewChat;
 
@@ -500,7 +538,7 @@ export default function App() {
     };
   }, []);
 
-  // Global shortcuts: Ctrl+K search and commands, Ctrl+N new chat.
+  // Global shortcuts: Ctrl+K search and commands, Ctrl+N new chat, Ctrl+B sidebar.
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const mod = e.ctrlKey || e.metaKey;
@@ -512,6 +550,9 @@ export default function App() {
       } else if (key === "n") {
         e.preventDefault();
         handleNewChatRef.current();
+      } else if (key === "b") {
+        e.preventDefault();
+        setSidebarOpen((prev) => !prev);
       }
     };
     // Capture phase, so the shortcuts work even while an input has focus.
@@ -684,51 +725,73 @@ export default function App() {
           )}
 
           {isChat && (
-            <div className="relative flex min-h-0 flex-1 flex-col">
-              {messages.length > 0 && (
-                <ChatTopBar
-                  title={conversationTitle}
-                  messages={messages}
-                  onNewChat={handleNewChat}
+            <div className="relative flex min-h-0 flex-1 overflow-hidden">
+              {messages.length > 0 && sidebarOpen && (
+                <div
+                  aria-hidden="true"
+                  onClick={() => setSidebarOpen(false)}
+                  className="fixed inset-0 z-40 bg-black/30 backdrop-blur-[2px] lg:hidden"
                 />
               )}
-              <div
-                ref={scrollRef}
-                className={
-                  messages.length === 0
-                    ? "relative min-h-0 flex-1 overflow-y-auto scrollbar-thin bg-white dark:bg-[#0B0D0A]"
-                    : "relative min-h-0 flex-1 overflow-y-auto scrollbar-thin px-3 pb-4 sm:px-6"
-                }
-              >
-                {messages.length === 0 ? (
-                  <WelcomeScreen composer={homeComposer} />
-                ) : (
-                  <ChatContainer
+              {messages.length > 0 && sidebarOpen && (
+                <ChatSidebar
+                  className="max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:shadow-2xl"
+                  onCollapse={() => setSidebarOpen(false)}
+                  activeSessionId={sessionId}
+                  activeTitle={conversationTitle}
+                  hasActiveConversation={messages.length > 0}
+                  onNewChat={handleNewChat}
+                  onOpenConversation={handleOpenConversation}
+                />
+              )}
+              <div className="relative flex min-w-0 flex-1 flex-col">
+                {messages.length > 0 && (
+                  <ChatTopBar
+                    title={conversationTitle}
                     messages={messages}
-                    isStreaming={isStreaming}
-                    processingStage={processingStage}
-                    generationError={generationError}
-                    generationStopped={generationStopped}
-                    onRetry={handleRetry}
-                    onRegenerate={handleRegenerate}
+                    onNewChat={handleNewChat}
+                    sidebarCollapsed={!sidebarOpen}
+                    onExpandSidebar={() => setSidebarOpen(true)}
                   />
                 )}
-              </div>
-
-              {showScrollBtn && messages.length > 0 && (
-                <button
-                  type="button"
-                  onClick={scrollToBottom}
-                  className="absolute bottom-32 left-1/2 z-30 -translate-x-1/2 rounded-full border border-line-strong bg-surface/95 px-3 py-1.5 text-xs font-medium text-stone-900 backdrop-blur-md transition-colors hover:border-gold/70 dark:text-stone-100 cursor-pointer"
-                  title={t.a11y.scrollToBottom}
-                  aria-label={t.a11y.scrollToBottom}
+                <div
+                  ref={scrollRef}
+                  className={
+                    messages.length === 0
+                      ? "relative min-h-0 flex-1 overflow-y-auto scrollbar-thin bg-white dark:bg-[#0B0D0A]"
+                      : "relative min-h-0 flex-1 overflow-y-auto scrollbar-thin px-3 pb-4 sm:px-6"
+                  }
                 >
-                  <span aria-hidden="true">↓</span>
-                </button>
-              )}
+                  {messages.length === 0 ? (
+                    <WelcomeScreen composer={homeComposer} />
+                  ) : (
+                    <ChatContainer
+                      messages={messages}
+                      isStreaming={isStreaming}
+                      processingStage={processingStage}
+                      generationError={generationError}
+                      generationStopped={generationStopped}
+                      onRetry={handleRetry}
+                      onRegenerate={handleRegenerate}
+                    />
+                  )}
+                </div>
 
-              {/* Once there are messages the composer returns to the bottom edge. */}
-              {messages.length > 0 && composer}
+                {showScrollBtn && messages.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={scrollToBottom}
+                    className="absolute bottom-32 left-1/2 z-30 -translate-x-1/2 rounded-full border border-line-strong bg-surface/95 px-3 py-1.5 text-xs font-medium text-stone-900 backdrop-blur-md transition-colors hover:border-gold/70 dark:text-stone-100 cursor-pointer"
+                    title={t.a11y.scrollToBottom}
+                    aria-label={t.a11y.scrollToBottom}
+                  >
+                    <span aria-hidden="true">↓</span>
+                  </button>
+                )}
+
+                {/* Once there are messages the composer returns to the bottom edge. */}
+                {messages.length > 0 && composer}
+              </div>
             </div>
           )}
         </div>

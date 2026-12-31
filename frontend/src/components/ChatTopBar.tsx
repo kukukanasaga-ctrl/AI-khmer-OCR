@@ -1,8 +1,9 @@
 import { memo, useEffect, useRef, useState } from "react";
-import { Share2, Download, Plus, ChevronRight, MoreHorizontal } from "lucide-react";
+import { Share2, Download, Plus, ChevronRight, MoreHorizontal, PanelLeft } from "lucide-react";
 import { toast } from "react-hot-toast";
 import type { Message } from "../types/chat";
 import AppLauncher from "./AppLauncher";
+import ProfileAvatarButton from "./ProfileAvatarButton";
 import { fmt } from "../lib/route";
 import { useTranslation } from "../i18n/useTranslation";
 
@@ -18,10 +19,15 @@ export default memo(function ChatTopBar({
   title,
   messages,
   onNewChat,
+  sidebarCollapsed = false,
+  onExpandSidebar,
 }: {
   title: string;
   messages: Message[];
   onNewChat: () => void;
+  /** Show the expand button on the left when the conversation sidebar is closed. */
+  sidebarCollapsed?: boolean;
+  onExpandSidebar?: () => void;
 }) {
   const { t } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -66,8 +72,18 @@ export default memo(function ChatTopBar({
   };
 
   return (
-    <header className="relative z-20 flex shrink-0 items-center gap-2 border-b border-line bg-transparent px-3 py-2.5 sm:px-5 dark:border-white/[0.07]">
-      <AppLauncher />
+    <header className="relative z-20 flex shrink-0 items-center gap-2 bg-transparent px-3 py-3 sm:px-5">
+      {sidebarCollapsed && onExpandSidebar && (
+        <button
+          type="button"
+          onClick={onExpandSidebar}
+          aria-label={t.nav.expandSidebar}
+          title={t.nav.expandSidebar}
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 dark:text-zinc-300 dark:hover:bg-white/[0.08] dark:hover:text-white cursor-pointer"
+        >
+          <PanelLeft className="h-[18px] w-[18px]" aria-hidden="true" />
+        </button>
+      )}
       <nav
         aria-label={t.a11y.breadcrumb}
         className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px]"
@@ -82,12 +98,12 @@ export default memo(function ChatTopBar({
           <button
             type="button"
             onClick={() => setMenuOpen((o) => !o)}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface/70 px-2.5 text-[12px] font-medium text-stone-600 transition-colors hover:border-amber-500/40 hover:text-amber-700 dark:border-white/10 dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:text-amber-300 cursor-pointer"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-transparent text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 dark:text-zinc-300 dark:hover:bg-white/[0.08] dark:hover:text-white cursor-pointer"
             title={t.a11y.moreActions}
             aria-label={t.a11y.moreActions}
             aria-expanded={menuOpen}
           >
-            <MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+            <MoreHorizontal className="h-[18px] w-[18px]" aria-hidden="true" />
           </button>
           {menuOpen && (
             <div className="absolute right-0 top-full z-30 mt-1.5 w-40 rounded-xl border border-line-strong bg-surface/95 p-1.5 shadow-xl backdrop-blur-md dark:border-white/10">
@@ -113,12 +129,14 @@ export default memo(function ChatTopBar({
         <button
           type="button"
           onClick={onNewChat}
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface/70 px-2.5 text-[12px] font-medium text-stone-600 transition-colors hover:border-amber-500/40 hover:text-amber-700 dark:border-white/10 dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:text-amber-300 cursor-pointer"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-transparent text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 dark:text-zinc-300 dark:hover:bg-white/[0.08] dark:hover:text-white cursor-pointer"
           title={t.chatBar.newConversation}
+          aria-label={t.chatBar.newConversation}
         >
-          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-          <span className="hidden md:inline">{t.chatBar.newConversation}</span>
+          <Plus className="h-[18px] w-[18px]" aria-hidden="true" />
         </button>
+        <AppLauncher menuAlign="right" plain />
+        <ProfileAvatarButton className="ml-0.5" />
       </div>
     </header>
   );

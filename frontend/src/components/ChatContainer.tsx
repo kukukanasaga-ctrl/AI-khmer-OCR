@@ -66,7 +66,7 @@ export default function ChatContainer({
       {lightbox && <ImageLightbox lightbox={lightbox} setLightbox={setLightbox} />}
 
       {/* Centered reading container */}
-      <div className="mx-auto w-full max-w-[820px] space-y-6 pb-10 pt-5 sm:space-y-7">
+      <div className="mx-auto w-full max-w-3xl space-y-6 px-1 pb-10 pt-6 sm:space-y-8 sm:pt-8">
         {messages.map((m, i) => (
           <MessageBubble
             onRegenerate={
