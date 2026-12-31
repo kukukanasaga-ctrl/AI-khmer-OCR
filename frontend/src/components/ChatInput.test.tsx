@@ -51,6 +51,7 @@ describe("ChatInput quick prompts", () => {
     expect(screen.getByRole("button", { name: "Add to your message" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Attach images" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Send message (Enter)" })).toBeTruthy();
+    expect(screen.getByRole("textbox").closest(".group")?.className).toContain("border-amber-500/50");
     expect(screen.queryByRole("button", { name: "Web search" })).toBeNull();
     expect(screen.queryByLabelText("AI model")).toBeNull();
 

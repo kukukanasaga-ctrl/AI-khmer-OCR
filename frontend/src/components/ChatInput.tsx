@@ -334,8 +334,8 @@ export default function ChatInput({
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
           className={cn(
-            "group relative flex flex-col rounded-[28px] border border-black/10 bg-[rgb(var(--sa-glass)/0.76)] px-2 py-2 shadow-[0_12px_36px_rgba(0,0,0,0.14)] backdrop-blur-xl transition-[border-color,box-shadow,background-color]",
-            "focus-within:border-amber-500/40 focus-within:shadow-[0_12px_36px_rgba(245,158,11,0.12)] dark:border-white/10 dark:bg-[#202020]/95 dark:shadow-[0_12px_36px_rgba(0,0,0,0.4)]",
+            "group relative flex flex-col rounded-[28px] border border-amber-500/50 bg-[rgb(var(--sa-glass)/0.76)] px-2 py-2 shadow-[0_12px_36px_rgba(0,0,0,0.14)] backdrop-blur-xl transition-[border-color,box-shadow,background-color]",
+            "focus-within:border-amber-500/90 focus-within:shadow-[0_12px_36px_rgba(245,158,11,0.18)] dark:border-amber-500/50 dark:bg-[#202020]/95 dark:shadow-[0_12px_36px_rgba(0,0,0,0.4)]",
             dragOver && "border-amber-500 ring-2 ring-amber-500/40 bg-amber-500/10",
           )}
         >
