@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Toaster, toast } from "react-hot-toast";
-import { Loader2 } from "lucide-react";
+import { Loader2, PanelLeft } from "lucide-react";
 import { StreamStopContext } from "./lib/streamControl";
 import {
   addMessage,
@@ -39,7 +39,6 @@ import { navigate, useRoute } from "./lib/route";
 import { useTranslation } from "./i18n/useTranslation";
 import ChatContainer from "./components/ChatContainer";
 import ChatInput from "./components/ChatInput";
-import ChatTopBar from "./components/ChatTopBar";
 import ChatSidebar from "./components/chat/ChatSidebar";
 import WelcomeScreen from "./components/WelcomeScreen";
 import Dock from "./components/dock/Dock";
@@ -745,14 +744,16 @@ export default function App() {
                 />
               )}
               <div className="relative flex min-w-0 flex-1 flex-col">
-                {messages.length > 0 && (
-                  <ChatTopBar
-                    title={conversationTitle}
-                    messages={messages}
-                    onNewChat={handleNewChat}
-                    sidebarCollapsed={!sidebarOpen}
-                    onExpandSidebar={() => setSidebarOpen(true)}
-                  />
+                {messages.length > 0 && !sidebarOpen && (
+                  <button
+                    type="button"
+                    onClick={() => setSidebarOpen(true)}
+                    aria-label={t.nav.expandSidebar}
+                    title={t.nav.expandSidebar}
+                    className="absolute left-3 top-3 z-30 flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface/80 text-stone-600 backdrop-blur-md transition-colors hover:bg-stone-100 hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 dark:text-zinc-300 dark:hover:bg-white/[0.08] dark:hover:text-white cursor-pointer"
+                  >
+                    <PanelLeft className="h-[18px] w-[18px]" aria-hidden="true" />
+                  </button>
                 )}
                 <div
                   ref={scrollRef}
