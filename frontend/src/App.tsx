@@ -713,14 +713,8 @@ export default function App() {
 
           {isChat && (
             <div className="relative flex min-h-0 flex-1 flex-col">
-              {messages.length > 0 && (
-                <ChatTopBar
-                  title={conversationTitle}
-                  messages={messages}
-                  onNewChat={handleNewChat}
-                />
-              )}
               <div ref={scrollRef} className="relative min-h-0 flex-1 overflow-y-auto scrollbar-thin px-3 pb-4 sm:px-6">
+                {messages.length > 0 && <ChatTopBar title={conversationTitle} messages={messages} />}
                 {messages.length === 0 ? (
                   <WelcomeScreen composer={composer} />
                 ) : (
