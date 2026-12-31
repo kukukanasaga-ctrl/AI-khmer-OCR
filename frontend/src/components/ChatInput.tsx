@@ -537,9 +537,6 @@ export default function ChatInput({
 
         {/* Keyboard hint: a tooltip on the box (title) and read out by screen readers, instead of a line of its own */}
         <span id="chat-input-shortcuts" className="sr-only">{t.input.shortcuts}</span>
-
-        {/* Disclaimer below the input bar */}
-        <p className="text-center text-[11px] text-stone-400 dark:text-stone-500 mt-2">SASTRA AI can make mistakes. Verify important information.</p>
       </div>
     </div>
   );
