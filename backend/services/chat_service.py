@@ -167,7 +167,18 @@ class ChatService:
             convo = "\n\n".join(lines)
             parts.append("CONVERSATION SO FAR:\n" + convo[-(limit // 2):])
         if attached:
-            parts.append("ATTACHED DOCUMENTS:\n" + attached[: limit // 2])
+            room = limit // 2
+            if len(attached) > room:
+                # A long document's ending matters as much as its start (conclusions, signatures),
+                # so keep both and say what was left out instead of cutting it off silently.
+                head = room * 2 // 3
+                tail = room - head
+                omitted = len(attached) - head - tail
+                attached = (
+                    f"{attached[:head]}\n\n[… {omitted:,} characters of this document were left out …]\n\n"
+                    f"{attached[-tail:]}"
+                )
+            parts.append("ATTACHED DOCUMENTS:\n" + attached)
         return "\n\n".join(parts)
 
     @staticmethod

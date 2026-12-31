@@ -1,7 +1,7 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { chatApi } from "./features/chat/chatApi";
 import { authApi } from "./features/auth/authApi";
-import chatReducer from "./features/chat/chatSlice";
+import chatReducer, { chatPersistenceMiddleware } from "./features/chat/chatSlice";
 import authReducer from "./features/auth/authSlice";
 import modesReducer from "./features/modes/modesSlice";
 import pinReducer from "./features/pin/pinSlice";
@@ -41,9 +41,22 @@ export function makeStore() {
     },
     middleware: (getDefaultMiddleware) =>
       getDefaultMiddleware({
-        serializableCheck: false,
-        immutableCheck: false,
-      })      .concat(chatApi.middleware, authApi.middleware, workspaceApi.middleware, learningApi.middleware, newsApi.middleware, codeLabApi.middleware, subscriptionApi.middleware),
+        // Both checks are on: they catch state mutated outside a reducer and values that can't be
+        // stored. RTK Query passes the caller's arguments (a File, an upload-progress callback)
+        // through its own actions, so those paths are exempt.
+        serializableCheck: {
+          ignoredActionPaths: ["meta.arg", "meta.baseQueryMeta"],
+        },
+      }).concat(
+        chatPersistenceMiddleware,
+        chatApi.middleware,
+        authApi.middleware,
+        workspaceApi.middleware,
+        learningApi.middleware,
+        newsApi.middleware,
+        codeLabApi.middleware,
+        subscriptionApi.middleware,
+      ),
   });
 }
 

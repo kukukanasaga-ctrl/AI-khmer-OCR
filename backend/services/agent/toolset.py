@@ -22,6 +22,8 @@ logger = logging.getLogger("cambo.agent.toolset")
 
 MAX_GREP_MATCHES = 60
 MAX_GLOB_RESULTS = 200
+# Tools that only read the workspace: a round made only of these can run concurrently.
+READ_ONLY_TOOLS = frozenset({"read_file", "list_dir", "project_tree", "glob_files", "grep_search"})
 
 
 def _numbered(text: str, start: int = 1) -> str:

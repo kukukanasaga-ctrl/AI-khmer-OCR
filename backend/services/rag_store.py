@@ -12,11 +12,13 @@ for a chat UI, and we can swap in faiss later behind the same interface.
 from __future__ import annotations
 import json
 import re
+import shutil
+import threading
 import uuid
 from dataclasses import dataclass, asdict
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import List, Optional, Iterable
+from typing import Dict, List, Optional, Iterable, Tuple
 
 import numpy as np
 
@@ -26,8 +28,42 @@ from config import settings
 # single safe path segment: no separators, no traversal, no absolute paths.
 _DOC_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
+# A document's vectors and chunks are re-read on every query, so they are cached and revalidated
+# against the files' mtimes. Bounded: a workspace with many documents must not pin them all.
+_INDEX_CACHE: Dict[str, Tuple[Tuple[float, float], np.ndarray, List[dict]]] = {}
+_INDEX_CACHE_LOCK = threading.Lock()
+_INDEX_CACHE_MAX = 32
+
 
 # ---- chunking ----
+
+# Where a sentence ends in scripts that don't separate words with spaces (Chinese, Khmer).
+_SENTENCE_END = re.compile(r"(?<=[。！？!?；;\n])")
+
+
+def _char_chunks(text: str, chunk_size: int, overlap: int) -> List[str]:
+    """Character windows for text with no spaces to cut at, preferring sentence boundaries."""
+    sentences = [s for s in _SENTENCE_END.split(text) if s]
+    chunks: List[str] = []
+    current = ""
+    for sentence in sentences:
+        while len(sentence) > chunk_size:  # a single sentence longer than the window
+            if current.strip():
+                chunks.append(current.strip())
+                current = ""
+            chunks.append(sentence[:chunk_size].strip())
+            sentence = sentence[max(1, chunk_size - overlap):]
+        if not current:
+            current = sentence
+        elif len(current) + len(sentence) <= chunk_size:
+            current += sentence
+        else:
+            chunks.append(current.strip())
+            current = (current[-overlap:] if overlap else "") + sentence
+    if current.strip():
+        chunks.append(current.strip())
+    return [c for c in chunks if c]
+
 
 def chunk_text(
     text: str,
@@ -42,7 +78,9 @@ def chunk_text(
         return []
     words = text.split()
     if len(words) <= 1:
-        return [text]
+        # Chinese and Khmer documents have no spaces to slide over; without this the whole
+        # document was one chunk, and only its beginning could ever be retrieved.
+        return _char_chunks(text, chunk_size, overlap)
     # Approximate: 1 word ~= 1.3 chars; map chunk_size/overlap from chars to words
     approx_word_len = max(1, len(text) // max(1, len(words)))
     win = max(1, chunk_size // approx_word_len)
@@ -102,7 +140,7 @@ class RagStore:
         if not self.root.is_dir():
             return out
         for d in sorted(self.root.iterdir()):
-            if not d.is_dir():
+            if not d.is_dir() or d.name.startswith("."):  # ".tmp-*" is an index being written
                 continue
             meta_p = d / "meta.json"
             if not meta_p.exists():
@@ -171,24 +209,62 @@ class RagStore:
             metadata=metadata or {},
         )
         d = self._doc_dir(doc_id)
-        d.mkdir(parents=True, exist_ok=True)
-        # write meta
-        (d / "meta.json").write_text(json.dumps(meta.to_dict(), indent=2))
-        # write chunks
-        with (d / "chunks.jsonl").open("w") as f:
-            for i, text in enumerate(chunks):
-                f.write(json.dumps({
-                    "chunk_id": f"{doc_id}:{i:04d}",
-                    "text": text,
-                    "source_label": source_label or name,
-                }) + "\n")
-        # write embeddings
-        np.savez_compressed(d / "embeddings.npz", vectors=embeddings)
+        # Written to a sibling temp directory and moved into place, so an interrupted ingest
+        # never leaves a half-indexed document that searches would read as complete.
+        tmp = self.root / f".tmp-{uuid.uuid4().hex[:12]}"
+        tmp.mkdir(parents=True, exist_ok=True)
+        try:
+            (tmp / "meta.json").write_text(json.dumps(meta.to_dict(), indent=2))
+            with (tmp / "chunks.jsonl").open("w") as f:
+                for i, text in enumerate(chunks):
+                    f.write(json.dumps({
+                        "chunk_id": f"{doc_id}:{i:04d}",
+                        "text": text,
+                        "source_label": source_label or name,
+                    }) + "\n")
+            np.savez_compressed(tmp / "embeddings.npz", vectors=embeddings)
+            if d.exists():
+                shutil.rmtree(d)
+            tmp.rename(d)
+        except Exception:
+            shutil.rmtree(tmp, ignore_errors=True)
+            raise
         return meta
+
+    def _load_index(self, d: Path) -> Optional[Tuple[np.ndarray, List[dict]]]:
+        """A document's vectors and chunks, from the cache when the files haven't changed."""
+        emb_p = d / "embeddings.npz"
+        chunks_p = d / "chunks.jsonl"
+        if not (emb_p.exists() and chunks_p.exists()):
+            return None
+        try:
+            stamp = (emb_p.stat().st_mtime, chunks_p.stat().st_mtime)
+        except OSError:
+            return None
+        key = str(d)
+        with _INDEX_CACHE_LOCK:
+            cached = _INDEX_CACHE.get(key)
+            if cached and cached[0] == stamp:
+                return cached[1], cached[2]
+        try:
+            with np.load(emb_p) as data:
+                vecs = data["vectors"]
+            chunks = [json.loads(line) for line in chunks_p.read_text().splitlines() if line.strip()]
+        except Exception:
+            return None
+        with _INDEX_CACHE_LOCK:
+            if len(_INDEX_CACHE) >= _INDEX_CACHE_MAX:
+                _INDEX_CACHE.clear()
+            _INDEX_CACHE[key] = (stamp, vecs, chunks)
+        return vecs, chunks
 
     # ---- retrieval ----
     def search(self, doc_ids: Iterable[str], query: str, top_k: Optional[int] = None) -> List[dict]:
-        """Returns [{chunk_id, text, source_label, score, document_id}, ...]"""
+        """Returns [{chunk_id, text, source_label, score, document_id}, ...]
+
+        Hits scoring below `settings.rag_min_score` are dropped: an unrelated passage injected
+        as a "reference passage" is worse than no passage at all.
+        """
         from services.embeddings import embed_one
         top_k = top_k or settings.rag_top_k
         if not query.strip():
@@ -199,22 +275,17 @@ class RagStore:
             d = self._safe_dir(doc_id)
             if d is None:
                 continue
-            emb_p = d / "embeddings.npz"
-            chunks_p = d / "chunks.jsonl"
-            if not (emb_p.exists() and chunks_p.exists()):
+            loaded = self._load_index(d)
+            if loaded is None:
                 continue
-            try:
-                data = np.load(emb_p)
-                vecs = data["vectors"]
-            except Exception:
-                continue
+            vecs, chunks = loaded
             # cosine similarity (vectors are L2-normalized)
             sims = vecs @ q_vec
             order = np.argsort(-sims)[:top_k]
-            chunks = self.chunks(doc_id)
             for idx in order:
                 idx_i = int(idx)
-                if idx_i >= len(chunks):
+                score = float(sims[idx_i])
+                if idx_i >= len(chunks) or score < settings.rag_min_score:
                     continue
                 c = chunks[idx_i]
                 scored.append({
@@ -222,7 +293,7 @@ class RagStore:
                     "chunk_id": c["chunk_id"],
                     "text": c["text"],
                     "source_label": c.get("source_label", ""),
-                    "score": float(sims[idx_i]),
+                    "score": score,
                 })
         scored.sort(key=lambda r: r["score"], reverse=True)
         return scored[:top_k]

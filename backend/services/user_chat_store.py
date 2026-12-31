@@ -19,6 +19,21 @@ logger = logging.getLogger("cambo.services.user_chat_store")
 
 # How many earlier turns of a session are sent back to the model as context.
 CONTEXT_TURNS = 20
+# ...and how many characters they may take up, so one long paste cannot crowd out the rest.
+CONTEXT_CHAR_BUDGET = 24_000
+# Image data URLs are large. A turn keeps a few of them, and a session keeps them only for its
+# newest turns — the transcript preview of an old attachment is not worth unbounded table growth.
+MAX_STORED_IMAGES = 4
+MAX_IMAGE_TURNS = 3
+
+
+def _estimate_tokens(text: str) -> int:
+    """A rough token count. Khmer and Chinese are tokenised far more densely than
+    space-separated Latin text, which counting words undercounted badly."""
+    if not text:
+        return 0
+    dense = sum(1 for ch in text if "\u0E00" <= ch <= "\u0E7F" or "\u4E00" <= ch <= "\u9FFF")
+    return dense + (len(text) - dense) // 4
 
 
 def _turn_dict(t: ChatTurnDB) -> Dict[str, Any]:
@@ -74,10 +89,10 @@ class UserChatStore:
             session_id=session_id,
             user_message=user_message,
             ai_response=ai_response,
-            images=images or [],
+            images=(images or [])[:MAX_STORED_IMAGES],
             provider=provider,
             model=model or "",
-            tokens_used=tokens_used or (len(user_message.split()) + len(ai_response.split())),
+            tokens_used=tokens_used or (_estimate_tokens(user_message) + _estimate_tokens(ai_response)),
             tool_calls=tool_calls or [],
             has_document="[DOCUMENT_GENERATED]" in ai_response,
         )
@@ -85,13 +100,37 @@ class UserChatStore:
             async with self.session_maker() as s:
                 s.add(turn)
                 await s.commit()
+                if turn.images:
+                    await self._prune_old_images(s, turn.user_email, session_id)
+                    await s.commit()
         except Exception as e:
             logger.error("Failed to store chat turn: %s", e)
+
+    async def _prune_old_images(self, s, user_email: str, session_id: str) -> None:
+        """Drop the stored image data of a session's older turns, keeping the newest ones."""
+        newest = (
+            select(ChatTurnDB.id)
+            .where(ChatTurnDB.session_id == session_id, ChatTurnDB.user_email == user_email)
+            .order_by(ChatTurnDB.timestamp.desc())
+            .limit(MAX_IMAGE_TURNS)
+            .scalar_subquery()
+        )
+        await s.execute(
+            update(ChatTurnDB)
+            .where(
+                ChatTurnDB.session_id == session_id,
+                ChatTurnDB.user_email == user_email,
+                ChatTurnDB.id.not_in(newest),
+            )
+            .values(images=[])
+        )
 
     async def session_history(self, session_id: str, user_email: str) -> List[Dict[str, str]]:
         """Earlier messages of this user's session, oldest first, as model context.
 
-        Scoped to the user, so knowing someone else's session id reveals nothing.
+        Scoped to the user, so knowing someone else's session id reveals nothing. Bounded by turn
+        count and by characters, newest turns first, so a single huge paste cannot swallow the
+        context window.
         """
         if not session_id:
             return []
@@ -106,12 +145,22 @@ class UserChatStore:
                 .order_by(ChatTurnDB.timestamp.desc())
                 .limit(CONTEXT_TURNS)
             )).scalars().all()
-        history: List[Dict[str, str]] = []
-        for t in reversed(rows):
+        turns: List[Dict[str, str]] = []
+        used = 0
+        for t in rows:  # newest first
             # An image sent without words would otherwise be an empty message in the context.
             content = t.user_message or ("[The user sent an image]" if t.images else "")
-            history.append({"role": "user", "content": content})
-            history.append({"role": "assistant", "content": t.ai_response})
+            if not content:
+                continue  # an image-only turn whose attachment has been pruned
+            size = len(content) + len(t.ai_response or "")
+            if turns and used + size > CONTEXT_CHAR_BUDGET:
+                break
+            used += size
+            turns.append({"user": content, "assistant": t.ai_response})
+        history: List[Dict[str, str]] = []
+        for turn in reversed(turns):
+            history.append({"role": "user", "content": turn["user"]})
+            history.append({"role": "assistant", "content": turn["assistant"]})
         return history
 
     async def session_messages(self, session_id: str, user_email: str) -> List[Dict[str, Any]]:

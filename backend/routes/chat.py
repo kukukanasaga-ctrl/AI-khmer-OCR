@@ -210,6 +210,9 @@ async def chat_stream(req: ChatRequest, user: dict = Depends(require_user)):
     # Identity comes from the verified token, never from the request body.
     user_email = user["email"]
     async def generate():
+        # Everything the user waits through counts: reading documents, retrieval, grounding, the
+        # provider stream. Measured from here so latency_ms is the real time-to-answer.
+        start_t = time.perf_counter()
         current_user.set(user)  # lets model-invoked tools scope reads to this user
         try:
             session_id = req.session_id or str(uuid.uuid4())
@@ -237,7 +240,6 @@ async def chat_stream(req: ChatRequest, user: dict = Depends(require_user)):
             if not workspace_text and not doc_ids:
                 yield f"data: {json.dumps({'stage': 'generating'})}\n\n"
 
-            start_t = time.perf_counter()
             full_answer = []
             sanitizer = StreamingScriptSanitizer(req.message)
             async for chunk in provider_manager.ask_stream(
@@ -304,7 +306,12 @@ async def chat_stream(req: ChatRequest, user: dict = Depends(require_user)):
             exc = _ai_error(e)
             yield f"data: {json.dumps({'error': exc.detail})}\n\n"
 
-    return StreamingResponse(generate(), media_type="text/event-stream")
+    return StreamingResponse(
+        generate(),
+        media_type="text/event-stream",
+        # Without these a reverse proxy is free to buffer the whole answer and deliver it at once.
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
 
 
 @router.post("/chat", response_model=ChatResponse)
@@ -314,6 +321,8 @@ async def chat(req: ChatRequest, user: dict = Depends(require_user)):
     current_user.set(user)  # lets model-invoked tools scope reads to this user
 
     try:
+        # Everything the user waits through counts: retrieval, document reading, the provider call.
+        start_t = time.perf_counter()
         session_id = req.session_id or str(uuid.uuid4())
         history = await user_chat_store.session_history(session_id, user_email)
 
@@ -325,10 +334,9 @@ async def chat(req: ChatRequest, user: dict = Depends(require_user)):
         workspace_text = _join_context(workspace.text, mentioned.text) or ""
         provider = req.provider or settings.default_provider
 
-        start_t = time.perf_counter()
         result = await provider_manager.ask(
             req.message, history=history, mode=req.mode, provider=provider,
-            image_data=req.image_data, image_urls=[str(u) for u in req.image_urls],
+            image_data=req.get_image_data(), image_urls=[str(u) for u in req.image_urls],
             rag_context=_join_context(workspace_text, rag["context"]), use_tools=req.use_tools,
             response_language=resolve_reply_language(req.message, req.response_language),
         )

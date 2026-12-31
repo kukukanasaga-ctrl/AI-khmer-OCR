@@ -731,7 +731,6 @@ export default function App() {
                     generationStopped={generationStopped}
                     onRetry={handleRetry}
                     onRegenerate={handleRegenerate}
-                    provider={currentProvider}
                   />
                 )}
               </div>

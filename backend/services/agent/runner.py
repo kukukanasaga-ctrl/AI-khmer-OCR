@@ -21,7 +21,7 @@ from config import settings
 from services.agent.patches import PatchStore
 from services.agent.plan import Plan
 from services.agent.prompts import build_agent_prompt
-from services.agent.toolset import build_toolset
+from services.agent.toolset import READ_ONLY_TOOLS, build_toolset
 from services.agent.workspace import Workspace, WorkspaceError, get_workspace
 from services.gemini_config import build_generate_config
 
@@ -29,6 +29,14 @@ logger = logging.getLogger("cambo.agent.runner")
 
 DEFAULT_MAX_ROUNDS = 24
 MODEL_TIMEOUT_SECONDS = 90.0
+# Rounds alone allow 24 x 90s = 36 minutes of work; a run also gets a wall-clock limit.
+MAX_RUN_SECONDS = 900.0
+# The newest messages stay verbatim; older tool output and prose are trimmed to this many chars,
+# so a long investigation doesn't grow the request until the model loses the plot.
+KEEP_RECENT_MESSAGES = 8
+OLD_RESULT_CHARS = 800
+# A client that stops reading must not make the server buffer events forever.
+MAX_PENDING_EVENTS = 2000
 SENTINEL = object()
 
 # Same failover ladder the rest of the app uses, so an overloaded primary model
@@ -55,28 +63,37 @@ class AgentRun:
     ):
         self.id = f"run_{uuid.uuid4().hex[:12]}"
         self.goal = goal
-        self.ws = workspace or get_workspace()
+        self.user_id = user_id
+        self.ws = workspace or get_workspace(user_id)
         self.patches = PatchStore(self.ws)
         self.plan = Plan(goal=goal)
         self.model = model or settings.gemini_model
         self.max_rounds = int(max_rounds or getattr(settings, "agent_max_rounds", DEFAULT_MAX_ROUNDS))
-        self.user_id = user_id
 
         self.created_at = time.time()
         self.finished = False
+        self.timed_out = False
         self.finish_summary = ""
         self.error: Optional[str] = None
         self.rounds_used = 0
         self.transcript: List[Dict[str, Any]] = []
-        self.events: asyncio.Queue = asyncio.Queue()
+        self.events: asyncio.Queue = asyncio.Queue(maxsize=MAX_PENDING_EVENTS)
 
     # ---------------------------------------------------------------- events
 
     def emit(self, kind: str, data: Any) -> None:
-        """Publish an event. Never blocks — the queue is unbounded."""
+        """Publish an event; the oldest one is dropped when a stalled client fills the queue."""
         event = {"type": kind, "run_id": self.id, "ts": time.time(), "data": data}
         self.transcript.append(event)
-        self.events.put_nowait(event)
+        self._publish(event)
+
+    def _publish(self, item: Any) -> None:
+        if self.events.full():
+            try:
+                self.events.get_nowait()
+            except asyncio.QueueEmpty:  # pragma: no cover — drained concurrently
+                pass
+        self.events.put_nowait(item)
 
     def to_dict(self) -> dict:
         return {
@@ -119,9 +136,13 @@ class AgentRun:
         candidates = [self.model] + [m for m in FALLBACK_MODELS if m != self.model]
         active_model = candidates[0]
         model_index = 0
+        deadline = time.monotonic() + MAX_RUN_SECONDS
 
         try:
             while self.rounds_used < self.max_rounds and not self.finished:
+                if time.monotonic() >= deadline:
+                    self.timed_out = True
+                    break
                 self.rounds_used += 1
 
                 # Warn as the budget runs down so the model wraps up with a
@@ -150,6 +171,8 @@ class AgentRun:
                     ),
                     tools=[types.Tool(function_declarations=declarations)],
                 )
+
+                _compact_messages(messages)
 
                 try:
                     response = await asyncio.wait_for(
@@ -202,23 +225,37 @@ class AgentRun:
                     break
 
                 tool_parts = []
-                for call in calls:
-                    name = call.name
-                    args = dict(call.args or {})
-                    result = await self._invoke(tools, name, args)
-                    tool_parts.append(
+                if len(calls) > 1 and all(c.name in READ_ONLY_TOOLS for c in calls):
+                    # Reads can't interfere with each other, so a round of them runs together.
+                    results = await asyncio.gather(
+                        *(self._invoke(tools, c.name, dict(c.args or {})) for c in calls)
+                    )
+                    tool_parts = [
                         types.Part(
                             function_response=types.FunctionResponse(
-                                name=name, response={"result": result}
+                                name=call.name, response={"result": result}
                             )
                         )
-                    )
-                    if self.finished:      # `finish` was called
-                        break
+                        for call, result in zip(calls, results)
+                    ]
+                else:
+                    for call in calls:
+                        name = call.name
+                        args = dict(call.args or {})
+                        result = await self._invoke(tools, name, args)
+                        tool_parts.append(
+                            types.Part(
+                                function_response=types.FunctionResponse(
+                                    name=name, response={"result": result}
+                                )
+                            )
+                        )
+                        if self.finished:      # `finish` was called
+                            break
 
                 messages.append(types.Content(role="user", parts=tool_parts))
 
-            if self.rounds_used >= self.max_rounds and not self.finished:
+            if not self.finished and (self.timed_out or self.rounds_used >= self.max_rounds):
                 # Budget exhausted without an explicit finish. The work done so
                 # far is still valuable, so synthesise a summary rather than
                 # handing back nothing but an error.
@@ -226,7 +263,12 @@ class AgentRun:
                 self.emit("message", {"text": self.finish_summary})
                 self.emit("budget_exhausted", {
                     "max_rounds": self.max_rounds,
-                    "hint": "Raise AGENT_MAX_ROUNDS or narrow the goal for a fuller answer.",
+                    "reason": "time" if self.timed_out else "rounds",
+                    "hint": (
+                        "The run hit its wall-clock limit. Narrow the goal for a fuller answer."
+                        if self.timed_out
+                        else "Raise AGENT_MAX_ROUNDS or narrow the goal for a fuller answer."
+                    ),
                 })
 
         except Exception as e:
@@ -243,7 +285,7 @@ class AgentRun:
                 "patch_summary": self.patches.summary(),
                 "patches": [p.to_dict() for p in self.patches.all()],
             })
-            await self.events.put(SENTINEL)
+            self._publish(SENTINEL)
 
     def _fallback_summary(self) -> str:
         """Best-effort summary when the model never called `finish`."""
@@ -314,6 +356,32 @@ class AgentRun:
             if event is SENTINEL:
                 return
             yield event
+
+
+def _compact_messages(messages: List[Any]) -> None:
+    """Trim older rounds in place so the request stops growing without bound.
+
+    The newest messages stay verbatim, the goal is never touched, and every function call keeps
+    its response, so the model's own history stays valid.
+    """
+    for content in messages[1:-KEEP_RECENT_MESSAGES]:
+        for part in getattr(content, "parts", None) or []:
+            response = getattr(part, "function_response", None)
+            if response is not None and isinstance(response.response, dict):
+                for key, value in response.response.items():
+                    if isinstance(value, str) and len(value) > OLD_RESULT_CHARS:
+                        response.response[key] = (
+                            value[:OLD_RESULT_CHARS]
+                            + f"\n…[older tool output trimmed: {len(value) - OLD_RESULT_CHARS:,} chars]"
+                        )
+                continue
+            if getattr(part, "function_call", None) is None:
+                text = getattr(part, "text", None)
+                if isinstance(text, str) and len(text) > OLD_RESULT_CHARS:
+                    part.text = (
+                        text[:OLD_RESULT_CHARS]
+                        + f"\n…[older message trimmed: {len(text) - OLD_RESULT_CHARS:,} chars]"
+                    )
 
 
 def _preview_args(args: dict) -> dict:

@@ -19,7 +19,6 @@ describe("ChatContainer", () => {
           generationStopped={false}
           onRetry={() => {}}
           onRegenerate={() => {}}
-          provider="gemini"
         />
       </Provider>,
     );
@@ -43,7 +42,6 @@ describe("ChatContainer", () => {
           generationStopped={false}
           onRetry={() => {}}
           onRegenerate={() => {}}
-          provider="gemini"
         />
       </Provider>,
     );

@@ -5,7 +5,6 @@ import { cn, formatTime, preprocessLaTeX } from "../../lib/utils";
 import { navigate } from "../../lib/route";
 import { showCitation } from "../../features/ui/uiSlice";
 import type { Message } from "../../types/chat";
-import type { AiProvider } from "../../features/provider/providerSlice";
 import type { ChatState } from "../../features/chat/chatSlice";
 import PinButton from "../../features/pin/PinButton";
 import { GeneratedDocCard, parseGeneratedDoc } from "../GeneratedDocCard";
@@ -38,7 +37,6 @@ export const MessageBubble = memo(function MessageBubble({
   /** Set on the latest finished reply: answer the same message again. */
   onRegenerate?: () => void;
   messageIndex: number;
-  provider?: AiProvider;
   onOpenImageGallery: (images: string[], index: number) => void;
 }) {
   const { t } = useTranslation();

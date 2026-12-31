@@ -19,7 +19,7 @@ import logging
 import os
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterator, List, Optional
+from typing import Dict, Iterator, List, Optional
 
 logger = logging.getLogger("cambo.agent.workspace")
 
@@ -36,6 +36,7 @@ SECRET_PATTERNS = [
     ".env", ".env.*", "*.pem", "*.key", "*.p12", "*.pfx",
     "id_rsa", "id_ed25519", "*.keystore", "credentials.json",
     "service-account*.json", "*.sqlite", "*.db",
+    ".jwt_secret", "*.secret",
 ]
 # ...but these are safe and useful (they are templates, not real secrets).
 SECRET_ALLOWLIST = {".env.example", ".env.sample", ".env.template"}
@@ -158,7 +159,9 @@ class Workspace:
             )
 
         size = path.stat().st_size
-        raw = path.read_bytes()[:max_bytes]
+        # Only the part that is returned is read: a large file must not be loaded whole.
+        with path.open("rb") as f:
+            raw = f.read(max_bytes)
         try:
             text = raw.decode("utf-8")
         except UnicodeDecodeError:
@@ -253,10 +256,20 @@ class Workspace:
 
 
 _active: Optional[Workspace] = None
+# Roots opened through the API belong to the user who opened them, so one user's choice
+# cannot redirect another user's run.
+_by_user: Dict[str, Workspace] = {}
 
 
-def get_workspace() -> Workspace:
-    """The process-wide active workspace. Raises if none is configured."""
+def get_workspace(user_id: Optional[str] = None) -> Workspace:
+    """The workspace for `user_id`, falling back to the process-wide default.
+
+    Raises if neither is open.
+    """
+    if user_id:
+        ws = _by_user.get(user_id)
+        if ws is not None:
+            return ws
     if _active is None:
         raise WorkspaceError(
             "No workspace is open. Set AGENT_WORKSPACE_ROOT or call "
@@ -265,12 +278,18 @@ def get_workspace() -> Workspace:
     return _active
 
 
-def set_workspace(root: str | os.PathLike) -> Workspace:
+def set_workspace(root: str | os.PathLike, user_id: Optional[str] = None) -> Workspace:
     global _active
-    _active = Workspace(root)
-    logger.info("Agent workspace set to %s", _active.root)
-    return _active
+    ws = Workspace(root)
+    if user_id:
+        _by_user[user_id] = ws
+    else:
+        _active = ws
+    logger.info("Agent workspace set to %s (user=%s)", ws.root, user_id or "default")
+    return ws
 
 
-def current_root() -> Optional[str]:
+def current_root(user_id: Optional[str] = None) -> Optional[str]:
+    if user_id and user_id in _by_user:
+        return str(_by_user[user_id].root)
     return str(_active.root) if _active else None

@@ -80,6 +80,8 @@ class Settings(BaseSettings):
     rag_chunk_size: int = 800  # chars per chunk
     rag_chunk_overlap: int = 120
     rag_top_k: int = 5
+    # Chunks scoring below this cosine similarity are not offered to the model as references.
+    rag_min_score: float = 0.25
 
     # --- Upload limits ---
     max_image_mb: int = 8

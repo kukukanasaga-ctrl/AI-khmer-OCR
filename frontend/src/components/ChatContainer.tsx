@@ -1,6 +1,5 @@
 import { useCallback, useState, useEffect } from "react";
 import type { Message } from "../types/chat";
-import type { AiProvider } from "../features/provider/providerSlice";
 import type { ChatState } from "../features/chat/chatSlice";
 import { ImageLightbox, type LightboxState } from "./chat/ImageLightbox";
 import { MessageBubble } from "./chat/MessageBubble";
@@ -14,7 +13,6 @@ interface ChatContainerProps {
   onRetry: () => void;
   /** Answers the last message again, replacing the latest reply. */
   onRegenerate: () => void;
-  provider: AiProvider;
 }
 
 export default function ChatContainer({
@@ -25,7 +23,6 @@ export default function ChatContainer({
   generationStopped,
   onRetry,
   onRegenerate,
-  provider,
 }: ChatContainerProps) {
   const [lightbox, setLightbox] = useState<LightboxState | null>(null);
   // Stable, so a new token does not re-render every bubble through a fresh callback.
@@ -86,7 +83,6 @@ export default function ChatContainer({
             generationStopped={i === messages.length - 1 && generationStopped}
             onRetry={onRetry}
             messageIndex={i}
-            provider={provider}
             onOpenImageGallery={openImageGallery}
           />
         ))}

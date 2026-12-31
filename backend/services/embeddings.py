@@ -19,8 +19,13 @@ _model_error: Optional[str] = None
 
 def _load():
     global _model, _model_name, _model_error
+    # No lock on the common paths: a loaded model, or a failure already recorded. Retrying the
+    # heavy import on every request is what made a missing model so expensive; a restart is
+    # needed to try again.
+    if _model is not None or _model_error is not None:
+        return _model
     with _model_lock:
-        if _model is not None:
+        if _model is not None or _model_error is not None:
             return _model
         try:
             from sentence_transformers import SentenceTransformer  # heavy import

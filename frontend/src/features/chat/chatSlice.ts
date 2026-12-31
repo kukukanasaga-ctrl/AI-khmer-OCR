@@ -1,4 +1,4 @@
-import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import { createSlice, type Middleware, type PayloadAction } from "@reduxjs/toolkit";
 import type { Message, Attachment, ToolCall, Citation, MessageRef } from "../../types/chat";
 
 function getCurrentUserEmail(): string {
@@ -46,6 +46,14 @@ function save(key: string, value: unknown) {
   try {
     const toSave = Array.isArray(value) ? sanitizeForStorage(value as Message[]) : value;
     localStorage.setItem(key, JSON.stringify(toSave));
+  } catch {
+    /* noop */
+  }
+}
+
+function remove(key: string) {
+  try {
+    localStorage.removeItem(key);
   } catch {
     /* noop */
   }
@@ -115,15 +123,12 @@ const chatSlice = createSlice({
     },
     addMessage(state, action: PayloadAction<Message>) {
       state.messages.push(action.payload);
-      save(getHistoryKey(), state.messages);
     },
     setMessages(state, action: PayloadAction<Message[]>) {
       state.messages = action.payload;
-      save(getHistoryKey(), state.messages);
     },
     setSessionId(state, action: PayloadAction<string>) {
       state.sessionId = action.payload;
-      save(getSessionKey(), action.payload);
     },
     setStreaming(state, action: PayloadAction<boolean>) {
       state.isStreaming = action.payload;
@@ -149,7 +154,6 @@ const chatSlice = createSlice({
     },
     setUseTools(state, action: PayloadAction<boolean>) {
       state.useTools = action.payload;
-      save(TOOLS_KEY, action.payload);
     },
     addAttachment(state, action: PayloadAction<Attachment>) {
       state.attachments.push(action.payload);
@@ -177,8 +181,8 @@ const chatSlice = createSlice({
         last.content += action.payload;
       }
     },
-    persistChat(state) {
-      save(getHistoryKey(), state.messages);
+    persistChat() {
+      // The write itself happens in chatPersistenceMiddleware.
     },
     setAssistantMeta(state, action: PayloadAction<{ tool_calls?: ToolCall[]; citations?: Citation[]; coarena_request_id?: string }>) {
       const last = state.messages[state.messages.length - 1];
@@ -186,11 +190,9 @@ const chatSlice = createSlice({
         if (action.payload.tool_calls) last.tool_calls = action.payload.tool_calls;
         if (action.payload.citations) last.citations = action.payload.citations;
         if (action.payload.coarena_request_id) last.coarena_request_id = action.payload.coarena_request_id;
-        save(getHistoryKey(), state.messages);
       }
     },
-    resetChat(state, action: PayloadAction<string | undefined>) {
-      const email = action?.payload || getCurrentUserEmail();
+    resetChat(state, _action: PayloadAction<string | undefined>) {
       state.sessionId = null;
       state.messages = [];
       state.isStreaming = false;
@@ -199,20 +201,12 @@ const chatSlice = createSlice({
       state.generationStopped = false;
       state.attachments = [];
       state.workspaceDocs = [];
-      try {
-        localStorage.removeItem(getHistoryKey(email));
-        localStorage.removeItem(getSessionKey(email));
-      } catch {
-        /* noop */
-      }
     },
     setResponseLanguage(state, action: PayloadAction<ResponseLanguage>) {
       state.responseLanguage = action.payload;
-      save(RESPONSE_LANG_KEY, action.payload);
     },
     setReplyLanguage(state, action: PayloadAction<ReplyLanguage>) {
       state.replyLanguage = action.payload;
-      save(REPLY_LANG_KEY, action.payload);
     },
   },
 });
@@ -241,5 +235,33 @@ export const {
   setResponseLanguage,
   setReplyLanguage,
 } = chatSlice.actions;
+
+/**
+ * Writes the chat's persisted fields to localStorage after the reducer has run. Keeping storage
+ * out of the reducers is what lets the store's dev-only state checks stay on.
+ */
+const persistence: Record<string, (state: ChatState, payload: unknown) => void> = {
+  [addMessage.type]: (state) => save(getHistoryKey(), state.messages),
+  [setMessages.type]: (state) => save(getHistoryKey(), state.messages),
+  [setSessionId.type]: (_state, payload) => save(getSessionKey(), payload),
+  [setUseTools.type]: (_state, payload) => save(TOOLS_KEY, payload),
+  [persistChat.type]: (state) => save(getHistoryKey(), state.messages),
+  [setAssistantMeta.type]: (state) => save(getHistoryKey(), state.messages),
+  [setResponseLanguage.type]: (_state, payload) => save(RESPONSE_LANG_KEY, payload),
+  [setReplyLanguage.type]: (_state, payload) => save(REPLY_LANG_KEY, payload),
+  [resetChat.type]: (_state, payload) => {
+    const email = (payload as string | undefined) || getCurrentUserEmail();
+    remove(getHistoryKey(email));
+    remove(getSessionKey(email));
+  },
+};
+
+export const chatPersistenceMiddleware: Middleware<{}, { chat: ChatState }> =
+  (storeApi) => (next) => (action) => {
+    const result = next(action);
+    const { type, payload } = action as { type: string; payload?: unknown };
+    persistence[type]?.(storeApi.getState().chat, payload);
+    return result;
+  };
 
 export default chatSlice.reducer;

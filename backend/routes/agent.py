@@ -47,9 +47,9 @@ def _require_agent(user: Optional[dict] = Depends(get_current_user)) -> dict:
     return user or {"id": "local", "role": "admin"}
 
 
-def _ws_or_400() -> Workspace:
+def _ws_or_400(user_id: str) -> Workspace:
     try:
-        return get_workspace()
+        return get_workspace(user_id)
     except WorkspaceError as e:
         raise HTTPException(status_code=400, detail=str(e)) from None
 
@@ -66,7 +66,7 @@ def _run_or_404(run_id: str) -> AgentRun:
 @router.get("/status")
 async def agent_status(user: dict = Depends(_require_agent)):
     """What the agent can see and do right now."""
-    root = current_root()
+    root = current_root(user.get("id"))
     return {
         "enabled": settings.agent_enabled,
         "workspace": root,
@@ -81,9 +81,9 @@ async def agent_status(user: dict = Depends(_require_agent)):
 
 @router.post("/workspace")
 async def open_workspace(req: AgentWorkspaceRequest, user: dict = Depends(_require_agent)):
-    """Point the agent at a project directory on this machine."""
+    """Point the agent at a project directory on this machine (for this user only)."""
     try:
-        ws = set_workspace(req.path)
+        ws = set_workspace(req.path, user.get("id"))
     except WorkspaceError as e:
         raise HTTPException(status_code=400, detail=str(e)) from None
 
@@ -98,7 +98,7 @@ async def open_workspace(req: AgentWorkspaceRequest, user: dict = Depends(_requi
 
 @router.get("/workspace/tree")
 async def workspace_tree(path: str = ".", user: dict = Depends(_require_agent)):
-    ws = _ws_or_400()
+    ws = _ws_or_400(user.get("id"))
     try:
         return {"workspace": str(ws.root), "tree": ws.tree(path)}
     except WorkspaceError as e:
@@ -108,7 +108,7 @@ async def workspace_tree(path: str = ".", user: dict = Depends(_require_agent)):
 @router.get("/workspace/file")
 async def workspace_file(path: str, user: dict = Depends(_require_agent)):
     """Read one file — backs the diff viewer's 'open full file' action."""
-    ws = _ws_or_400()
+    ws = _ws_or_400(user.get("id"))
     try:
         return {"path": path, "content": ws.read_text(path)}
     except WorkspaceError as e:
@@ -122,11 +122,11 @@ async def start_run(req: AgentRunRequest, user: dict = Depends(_require_agent)):
     """Start an agent run and stream its events as they happen (SSE)."""
     if req.workspace_path:
         try:
-            set_workspace(req.workspace_path)
+            set_workspace(req.workspace_path, user.get("id"))
         except WorkspaceError as e:
             raise HTTPException(status_code=400, detail=str(e)) from None
 
-    ws = _ws_or_400()
+    ws = _ws_or_400(user.get("id"))
     run = AgentRun(
         goal=req.goal,
         workspace=ws,

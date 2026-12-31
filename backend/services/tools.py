@@ -43,7 +43,9 @@ def _agent_available() -> bool:
     if not settings.agent_enabled:
         return False
     from services.agent.workspace import current_root
-    return current_root() is not None
+    from services.request_context import current_user
+    user = current_user.get()
+    return current_root(user.get("id") if user else None) is not None
 
 
 def list_tools() -> List[dict]:
@@ -791,13 +793,15 @@ def khmer_calendar_lookup(query_type: str = "today", date: Optional[str] = None)
 # .env / keys. Hidden unless agent mode is enabled and a workspace is open.
 
 def _ws_or_message():
-    """The active confined workspace, or a string explaining why it's unavailable."""
+    """The requesting user's confined workspace, or a string explaining why it's unavailable."""
     from config import settings
     from services.agent.workspace import WorkspaceError, get_workspace
+    from services.request_context import current_user
     if not settings.agent_enabled:
         return "Agent mode is disabled, so the workspace cannot be read."
+    user = current_user.get()
     try:
-        return get_workspace()
+        return get_workspace(user.get("id") if user else None)
     except WorkspaceError as e:
         return f"No agent workspace is open: {e}"
 
