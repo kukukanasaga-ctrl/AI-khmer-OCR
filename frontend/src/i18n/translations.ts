@@ -803,6 +803,7 @@ export interface TranslationSchema {
       descModels: string;
       descAccount: string;
       descPrivacy: string;
+      descSubscription: string;
       interfaceLanguage: string;
       interfaceLanguageDesc: string;
       replyLanguage: string;
@@ -833,6 +834,32 @@ export interface TranslationSchema {
       modelsCloud: string;
       modelsLocal: string;
       modelsOtherCloud: string;
+      showAllWallpapers: string;
+      showFewerWallpapers: string;
+      activeModel: string;
+      recommended: string;
+      cloudHosted: string;
+      capabilities: string;
+      contextWindow: string;
+      contextWindowValue: string;
+      khmerNlp: string;
+      khmerNlpValue: string;
+      multimodal: string;
+      multimodalValue: string;
+      webGrounding: string;
+      webGroundingValue: string;
+      defaultResponseStyle: string;
+      responseStyleDesc: string;
+      styleConcise: string;
+      styleConciseDesc: string;
+      styleBalanced: string;
+      styleBalancedDesc: string;
+      styleDetailed: string;
+      styleDetailedDesc: string;
+      exportChats: string;
+      confirmClearCount: string;
+      serverBulletMessages: string;
+      serverBulletDocuments: string;
     };
   };
   directory: {
@@ -1034,6 +1061,7 @@ export interface TranslationSchema {
     verifiedMember: string;
     displayName: string;
     namePlaceholder: string;
+    profilePicture: string;
     uploadPhoto: string;
     uploadHint: string;
     presetLabel: string;
@@ -1939,10 +1967,11 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
         tabAccount: "គណនី",
         tabPrivacy: "ឯកជនភាព",
         descGeneral: "ភាសា និងសំឡេងអាន",
-        descAppearance: "ផ្ទាំងរូបភាព ពន្លឺ និងពុម្ពអក្សរ",
-        descModels: "ម៉ូដែល AI ដែលឆ្លើយតបអ្នក",
-        descAccount: "ឈ្មោះ និងរូបភាពរបស់អ្នក",
-        descPrivacy: "ទិន្នន័យដែលត្រូវបានរក្សាទុក និងរបៀបលុប",
+        descAppearance: "ផ្ទាំងរូបភាព ពន្លឺ និងពុម្ពអក្សរខ្មែរ",
+        descModels: "ជ្រើសរើសម៉ូដែលលំនាំដើម និងរបៀបឆ្លើយតប",
+        descAccount: "គ្រប់គ្រងឈ្មោះ និងរូបភាពរបស់អ្នក",
+        descPrivacy: "គ្រប់គ្រងអ្វីដែលរក្សាទុក និងទិន្នន័យរបស់អ្នក",
+        descSubscription: "គ្រប់គ្រងគម្រោង និងបើកលំហឯកសារ",
         interfaceLanguage: "ភាសាផ្ទាំងកម្មវិធី",
         interfaceLanguageDesc: "ម៉ឺនុយ ប៊ូតុង និងស្លាក។",
         replyLanguage: "ភាសាចម្លើយ",
@@ -1973,6 +2002,32 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
         modelsCloud: "Google Gemini (ពពក)",
         modelsLocal: "នៅលើកុំព្យូទ័រនេះ (Ollama)",
         modelsOtherCloud: "ម៉ូដែលពពកផ្សេងទៀត",
+        showAllWallpapers: "បង្ហាញផ្ទាំងរូបភាពទាំងអស់",
+        showFewerWallpapers: "បង្ហាញតិចជាងមុន",
+        activeModel: "ម៉ូដែលសកម្ម",
+        recommended: "ណែនាំ",
+        cloudHosted: "ដំណើរការលើពពក",
+        capabilities: "សមត្ថភាព",
+        contextWindow: "បង្អួចបរិបទ",
+        contextWindowValue: "1M ថូខេន",
+        khmerNlp: "ភាសាខ្មែរ NLP",
+        khmerNlpValue: "ស្ទាត់ជាដើម",
+        multimodal: "ពហុមេឌៀ",
+        multimodalValue: "រូបភាព និងសំឡេង",
+        webGrounding: "ប្រភពពីគេហទំព័រ",
+        webGroundingValue: "ស្វែងរកផ្ទាល់",
+        defaultResponseStyle: "របៀបឆ្លើយតបលំនាំដើម",
+        responseStyleDesc: "ជ្រើសរើសកម្រិតលម្អិតដែល Sastra AI ផ្តល់ជាលំនាំដើម។",
+        styleConcise: "សង្ខេប",
+        styleConciseDesc: "ចម្លើយខ្លី និងផ្ទាល់",
+        styleBalanced: "មានតុល្យភាព",
+        styleBalancedDesc: "ច្បាស់លាស់ និងពេញលេញ",
+        styleDetailed: "លម្អិត",
+        styleDetailedDesc: "ការពន្យល់ស៊ីជម្រៅ",
+        exportChats: "នាំចេញការសន្ទនា (JSON)",
+        confirmClearCount: "តើអ្នកប្រាកដជាចង់លុបការសន្ទនាទាំង {n} នេះទេ?",
+        serverBulletMessages: "សារដែលអ្នកផ្ញើត្រូវបានរក្សាទុកនៅលើម៉ាស៊ីនមេ Sastra AI ដើម្បីឱ្យការសន្ទនារបស់អ្នកអាចត្រឡប់មកវិញបាន។",
+        serverBulletDocuments: "ឯកសារដែលអ្នកផ្ទុកឡើងគឺឯកជន — មានតែអ្នក និងអ្នកគ្រប់គ្រង Sastra AI ប៉ុណ្ណោះដែលអាចមើលឃើញ។",
       },
     },
     directory: {
@@ -2182,11 +2237,12 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       verifiedMember: "សមាជិកបានផ្ទៀងផ្ទាត់",
       displayName: "ឈ្មោះបង្ហាញ",
       namePlaceholder: "បញ្ចូលឈ្មោះពេញរបស់អ្នក",
+      profilePicture: "រូបភាពប្រវត្តិរូប",
       uploadPhoto: "ផ្ទុករូបភាពផ្ទាល់ខ្លួន (JPG / PNG)",
       uploadHint: "អតិបរមា 5MB • ប្ដូរទំហំដោយស្វ័យប្រវត្តិ",
       presetLabel: "ឬជ្រើសរើសរូបភាពដាក់ជាមុន",
       saving: "កំពុងរក្សាទុក...",
-      saveProfile: "រក្សាទុកប្រវត្តិរូប និងរូបភាព",
+      saveProfile: "រក្សាទុកការផ្លាស់ប្តូរ",
       notAnImage: "សូមផ្ទុកឯកសាររូបភាព (PNG, JPG, WebP)",
       tooLarge: "ឯកសាររូបភាពធំពេក (អតិបរមា 5MB)",
       imageLoaded: "បានផ្ទុករូបភាពផ្ទាល់ខ្លួន! ចុច «រក្សាទុក» ដើម្បីអនុវត្ត។",
@@ -3083,10 +3139,11 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
         tabAccount: "Account",
         tabPrivacy: "Privacy",
         descGeneral: "Language and read-aloud voice",
-        descAppearance: "Wallpaper, brightness and fonts",
-        descModels: "Which AI model answers you",
-        descAccount: "Your name and picture",
-        descPrivacy: "What's stored and how to delete it",
+        descAppearance: "Wallpaper, brightness and Khmer typography",
+        descModels: "Choose your default model and response style",
+        descAccount: "Manage your profile name and avatar",
+        descPrivacy: "Manage what is stored and control your data",
+        descSubscription: "Manage your plan and unlock the Documents workspace",
         interfaceLanguage: "Interface language",
         interfaceLanguageDesc: "Menus, buttons and labels.",
         replyLanguage: "Reply language",
@@ -3105,7 +3162,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
         guestTitle: "You're using a guest session",
         guestBody: "Create an account to set your own name and picture, and to find your conversations again next time you sign in.",
         localTitle: "Conversations in this browser",
-        localBody: "Your conversation list is saved in this browser so you can come back to it.",
+        localBody: "Your conversations are stored locally in this browser so you can come back to them. Export a copy or delete them at any time.",
         clearAll: "Delete all conversations",
         confirmClear: "Delete every conversation in this browser? This can't be undone.",
         confirmYes: "Delete all",
@@ -3117,6 +3174,32 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
         modelsCloud: "Google Gemini (cloud)",
         modelsLocal: "On this computer (Ollama)",
         modelsOtherCloud: "Other cloud models",
+        showAllWallpapers: "Show all wallpapers",
+        showFewerWallpapers: "Show fewer wallpapers",
+        activeModel: "Active Model",
+        recommended: "Recommended",
+        cloudHosted: "Cloud Hosted",
+        capabilities: "Capabilities",
+        contextWindow: "Context Window",
+        contextWindowValue: "1M Tokens",
+        khmerNlp: "Khmer NLP",
+        khmerNlpValue: "Native Fluency",
+        multimodal: "Multimodal",
+        multimodalValue: "Vision & Audio",
+        webGrounding: "Web Grounding",
+        webGroundingValue: "Live Search",
+        defaultResponseStyle: "Default Response Style",
+        responseStyleDesc: "Choose how much detail Sastra AI gives by default.",
+        styleConcise: "Concise",
+        styleConciseDesc: "Short, direct answers",
+        styleBalanced: "Balanced",
+        styleBalancedDesc: "Clear and thorough",
+        styleDetailed: "Detailed",
+        styleDetailedDesc: "In-depth explanations",
+        exportChats: "Export chats (JSON)",
+        confirmClearCount: "Are you sure you want to delete all {n} conversations?",
+        serverBulletMessages: "Messages you send are stored on the Sastra AI server so your conversations can be restored.",
+        serverBulletDocuments: "Documents you upload are private — only you and the Sastra AI administrators can see them.",
       },
     },
     directory: {
@@ -3326,11 +3409,12 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       verifiedMember: "Verified Member",
       displayName: "Display Name",
       namePlaceholder: "Enter your full name",
+      profilePicture: "Profile Picture",
       uploadPhoto: "Upload Custom Photo (JPG / PNG)",
       uploadHint: "Max 5MB • Automatically scaled",
       presetLabel: "Or Choose a Preset Avatar",
       saving: "Saving...",
-      saveProfile: "Save Profile & Picture",
+      saveProfile: "Save changes",
       notAnImage: "Please upload an image file (PNG, JPG, WebP)",
       tooLarge: "Image file is too large (max 5MB)",
       imageLoaded: "Custom image loaded! Click Save to apply.",
@@ -4227,10 +4311,11 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
         tabAccount: "Compte",
         tabPrivacy: "Confidentialité",
         descGeneral: "Langue et voix de lecture",
-        descAppearance: "Fond d'écran, luminosité et polices",
-        descModels: "Le modèle d'IA qui vous répond",
-        descAccount: "Votre nom et votre photo",
-        descPrivacy: "Ce qui est conservé et comment le supprimer",
+        descAppearance: "Fond d'écran, luminosité et typographie khmère",
+        descModels: "Choisissez votre modèle par défaut et le style de réponse",
+        descAccount: "Gérez votre nom de profil et votre avatar",
+        descPrivacy: "Gérez ce qui est stocké et contrôlez vos données",
+        descSubscription: "Gérez votre offre et débloquez l'espace Documents",
         interfaceLanguage: "Langue de l'interface",
         interfaceLanguageDesc: "Menus, boutons et libellés.",
         replyLanguage: "Langue des réponses",
@@ -4261,6 +4346,32 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
         modelsCloud: "Google Gemini (cloud)",
         modelsLocal: "Sur cet ordinateur (Ollama)",
         modelsOtherCloud: "Autres modèles cloud",
+        showAllWallpapers: "Afficher tous les fonds d'écran",
+        showFewerWallpapers: "Afficher moins de fonds d'écran",
+        activeModel: "Modèle actif",
+        recommended: "Recommandé",
+        cloudHosted: "Hébergé dans le cloud",
+        capabilities: "Capacités",
+        contextWindow: "Fenêtre de contexte",
+        contextWindowValue: "1 M de jetons",
+        khmerNlp: "TAL khmer",
+        khmerNlpValue: "Maîtrise native",
+        multimodal: "Multimodal",
+        multimodalValue: "Vision et audio",
+        webGrounding: "Ancrage web",
+        webGroundingValue: "Recherche en direct",
+        defaultResponseStyle: "Style de réponse par défaut",
+        responseStyleDesc: "Choisissez le niveau de détail des réponses de Sastra AI.",
+        styleConcise: "Concis",
+        styleConciseDesc: "Réponses courtes et directes",
+        styleBalanced: "Équilibré",
+        styleBalancedDesc: "Clair et complet",
+        styleDetailed: "Détaillé",
+        styleDetailedDesc: "Explications approfondies",
+        exportChats: "Exporter les discussions (JSON)",
+        confirmClearCount: "Voulez-vous vraiment supprimer les {n} discussions ?",
+        serverBulletMessages: "Les messages que vous envoyez sont enregistrés sur le serveur Sastra AI afin que vos discussions puissent être restaurées.",
+        serverBulletDocuments: "Les documents que vous importez sont privés — seuls vous et les administrateurs Sastra AI pouvez les voir.",
       },
     },
     directory: {
@@ -4470,11 +4581,12 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       verifiedMember: "Membre vérifié",
       displayName: "Nom affiché",
       namePlaceholder: "Saisissez votre nom complet",
+      profilePicture: "Photo de profil",
       uploadPhoto: "Importer une photo (JPG / PNG)",
       uploadHint: "Max 5 Mo • Redimensionnée automatiquement",
       presetLabel: "Ou choisir un avatar prédéfini",
       saving: "Enregistrement...",
-      saveProfile: "Enregistrer le profil et la photo",
+      saveProfile: "Enregistrer les modifications",
       notAnImage: "Veuillez importer un fichier image (PNG, JPG, WebP)",
       tooLarge: "Le fichier image est trop volumineux (max 5 Mo)",
       imageLoaded: "Image personnalisée chargée ! Cliquez sur Enregistrer pour l'appliquer.",
@@ -5371,10 +5483,11 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
         tabAccount: "账户",
         tabPrivacy: "隐私",
         descGeneral: "语言和朗读语音",
-        descAppearance: "壁纸、亮度和字体",
-        descModels: "为你回答的 AI 模型",
-        descAccount: "你的名字和头像",
-        descPrivacy: "保存了哪些数据以及如何删除",
+        descAppearance: "壁纸、亮度和高棉字体",
+        descModels: "选择默认模型和回复风格",
+        descAccount: "管理你的个人资料名称和头像",
+        descPrivacy: "管理保存的数据并控制你的数据",
+        descSubscription: "管理你的套餐并解锁文档工作区",
         interfaceLanguage: "界面语言",
         interfaceLanguageDesc: "菜单、按钮和标签。",
         replyLanguage: "回复语言",
@@ -5405,6 +5518,32 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
         modelsCloud: "Google Gemini（云端）",
         modelsLocal: "本机运行（Ollama）",
         modelsOtherCloud: "其他云端模型",
+        showAllWallpapers: "显示所有壁纸",
+        showFewerWallpapers: "显示更少壁纸",
+        activeModel: "当前模型",
+        recommended: "推荐",
+        cloudHosted: "云端托管",
+        capabilities: "核心能力",
+        contextWindow: "上下文窗口",
+        contextWindowValue: "100 万 Token",
+        khmerNlp: "高棉语 NLP",
+        khmerNlpValue: "母语级流畅",
+        multimodal: "多模态",
+        multimodalValue: "视觉与音频",
+        webGrounding: "网络检索",
+        webGroundingValue: "实时搜索",
+        defaultResponseStyle: "默认回复风格",
+        responseStyleDesc: "选择 Sastra AI 默认回复的详细程度。",
+        styleConcise: "简洁",
+        styleConciseDesc: "简短直接的回答",
+        styleBalanced: "均衡",
+        styleBalancedDesc: "清晰而全面",
+        styleDetailed: "详细",
+        styleDetailedDesc: "深入的解释",
+        exportChats: "导出对话 (JSON)",
+        confirmClearCount: "确定要删除全部 {n} 个对话吗？",
+        serverBulletMessages: "你发送的消息会保存在 Sastra AI 服务器上，以便恢复你的对话。",
+        serverBulletDocuments: "你上传的文档是私密的——只有你和 Sastra AI 管理员可以查看。",
       },
     },
     directory: {
@@ -5614,11 +5753,12 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       verifiedMember: "已验证成员",
       displayName: "显示名称",
       namePlaceholder: "输入您的全名",
+      profilePicture: "个人头像",
       uploadPhoto: "上传自定义照片（JPG / PNG）",
       uploadHint: "最大 5MB • 自动缩放",
       presetLabel: "或选择预设头像",
       saving: "保存中...",
-      saveProfile: "保存资料和图片",
+      saveProfile: "保存更改",
       notAnImage: "请上传图片文件（PNG、JPG、WebP）",
       tooLarge: "图片文件过大（最大 5MB）",
       imageLoaded: "自定义图片已加载！点击“保存”以应用。",

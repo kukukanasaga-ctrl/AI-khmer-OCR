@@ -1,130 +1,165 @@
+import { useState } from "react";
 import { useTranslation } from "../../i18n/useTranslation";
 import { useDispatch, useSelector } from "react-redux";
-import { Sparkles, Cpu, Cloud, CheckCircle2 } from "lucide-react";
+import { Check, Sparkles } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { selectModel } from "../../features/provider/providerSlice";
 import type { RootState } from "../../store";
 import { cn } from "../../lib/utils";
-import { SettingsSection, SELECT_CARD, SELECT_CARD_ON, SELECT_CARD_OFF } from "./SettingsSection";
+import { SettingsSection } from "./SettingsSection";
 
-type ModelInfo = NonNullable<ReturnType<typeof useModels>>[number];
+const GEMINI_DESCRIPTION =
+  "High-speed sovereign multimodal AI with deep Khmer NLP reasoning, image understanding, and live web research.";
 
-// Helper typing without exporting the slice type everywhere.
-function useModels() {
-  return useSelector((s: RootState) => s.provider.models);
+const RESPONSE_STYLE_KEY = "sastra_response_style";
+type ResponseStyle = "concise" | "balanced" | "detailed";
+
+function loadResponseStyle(): ResponseStyle {
+  try {
+    const value = localStorage.getItem(RESPONSE_STYLE_KEY);
+    if (value === "concise" || value === "balanced" || value === "detailed") return value;
+  } catch {
+    /* noop */
+  }
+  return "balanced";
 }
 
-function ModelCard({
-  model,
-  selected,
-  onSelect,
-}: {
-  model: ModelInfo;
-  selected: boolean;
-  onSelect: () => void;
-}) {
-  const Icon = model.type === "local" ? Cpu : model.provider === "gemini" ? Sparkles : Cloud;
-  return (
-    <div
-      onClick={onSelect}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(); } }}
-      aria-pressed={selected}
-      className={cn(SELECT_CARD, selected ? SELECT_CARD_ON : SELECT_CARD_OFF)}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <div
-            className={cn(
-              "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-all",
-              selected
-                ? "border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300"
-                : "border-line-strong bg-surface text-stone-500 dark:text-stone-400 group-hover:text-amber-700 dark:group-hover:text-gold",
-            )}
-          >
-            <Icon className="h-5 w-5" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h4 className="font-sans text-sm font-bold text-stone-900 dark:text-stone-100">{model.name}</h4>
-              <span
-                className={cn(
-                  "rounded-full border px-2 py-0.5 text-[10px] font-semibold",
-                  model.badge_color || "border-gold/50 bg-gold/15 text-amber-800 dark:text-gold",
-                )}
-              >
-                {model.badge || "Model"}
-              </span>
-              {model.size_formatted && (
-                <span className="rounded border border-line bg-raised px-1.5 py-0.5 font-mono text-[10px] text-stone-600 dark:text-stone-400">
-                  {model.size_formatted}
-                  {model.param_size ? ` · ${model.param_size}` : ""}
-                </span>
-              )}
-            </div>
-            <p className="mt-1 font-sans text-xs leading-relaxed text-stone-600 dark:text-stone-400">{model.description}</p>
-          </div>
-        </div>
-
-        <div className="shrink-0 pt-1">
-          {selected ? (
-            <CheckCircle2 className="h-5 w-5 text-amber-700 dark:text-gold" />
-          ) : (
-            <div className="h-5 w-5 rounded-full border border-stone-400 dark:border-stone-600 group-hover:border-gold/60" />
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
+const SELECT_CARD_ON =
+  "border-amber-300/80 bg-[#FBF6EC] shadow-[0_1px_2px_rgba(16,24,40,0.04)] dark:border-amber-500/40 dark:bg-amber-500/10";
+const SELECT_CARD_OFF =
+  "border-black/10 bg-white/55 hover:border-amber-300/80 hover:bg-white/85 dark:border-white/10 dark:bg-white/[0.035] dark:hover:bg-white/[0.06]";
 
 export function ProviderTab() {
   const dispatch = useDispatch();
-  const models = useModels();
-  const { selectedModelId } = useSelector((s: RootState) => s.provider);
   const { t } = useTranslation();
+  const models = useSelector((s: RootState) => s.provider.models);
+  const { selectedModelId } = useSelector((s: RootState) => s.provider);
+  const selectedModel = models.find((m) => m.id === selectedModelId) ?? models[0];
+  const [responseStyle, setResponseStyle] = useState<ResponseStyle>(loadResponseStyle);
 
-  const choose = (id: string, name: string) => {
+  const chooseModel = (id: string, name: string) => {
     dispatch(selectModel(id));
     toast.success(`Switched AI Engine to ${name}`);
   };
 
-  const gemini = models.filter((m) => m.provider === "gemini");
-  const local = models.filter((m) => m.type === "local");
-  const otherCloud = models.filter((m) => m.type === "cloud" && m.provider !== "gemini");
+  const capabilities = [
+    { label: t.settings.prefs.contextWindow, value: t.settings.prefs.contextWindowValue },
+    { label: t.settings.prefs.khmerNlp, value: t.settings.prefs.khmerNlpValue },
+    { label: t.settings.prefs.multimodal, value: t.settings.prefs.multimodalValue },
+    { label: t.settings.prefs.webGrounding, value: t.settings.prefs.webGroundingValue },
+  ];
+
+  const styles: { id: ResponseStyle; title: string; description: string }[] = [
+    { id: "concise", title: t.settings.prefs.styleConcise, description: t.settings.prefs.styleConciseDesc },
+    { id: "balanced", title: t.settings.prefs.styleBalanced, description: t.settings.prefs.styleBalancedDesc },
+    { id: "detailed", title: t.settings.prefs.styleDetailed, description: t.settings.prefs.styleDetailedDesc },
+  ];
+
+  const selectStyle = (style: ResponseStyle) => {
+    setResponseStyle(style);
+    try {
+      localStorage.setItem(RESPONSE_STYLE_KEY, style);
+    } catch {
+      /* noop */
+    }
+  };
 
   return (
-    <div className="space-y-4 animate-fade-in">
-      {gemini.length > 0 && (
-        <SettingsSection title={t.settings.prefs.modelsCloud}>
-          <div className="space-y-2.5">
-            {gemini.map((m) => (
-              <ModelCard key={m.id} model={m} selected={selectedModelId === m.id} onSelect={() => choose(m.id, m.name)} />
-            ))}
-          </div>
+    <div className="space-y-5 animate-fade-in">
+      {selectedModel && (
+        <SettingsSection title={t.settings.prefs.activeModel}>
+          <button
+            type="button"
+            aria-pressed
+            onClick={() => chooseModel(selectedModel.id, selectedModel.name)}
+            className="group relative flex w-full items-start gap-3.5 rounded-2xl border border-amber-300/80 bg-[#FBF6EC] p-4 text-left shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-all duration-200 dark:border-amber-500/40 dark:bg-amber-500/10 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/40"
+          >
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-amber-200/80 bg-white text-[#d97706] dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300">
+              <Sparkles className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div className="min-w-0 flex-1 pr-6">
+              <div className="flex flex-wrap items-center gap-2">
+                <h4 className="text-sm font-bold text-stone-900 dark:text-stone-100">{selectedModel.name}</h4>
+                <span className="rounded-full border border-amber-300/80 bg-white/80 px-2 py-0.5 text-[10px] font-bold text-[#b45309] dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300">
+                  {t.settings.prefs.recommended}
+                </span>
+                <span className="rounded-full border border-black/10 bg-white/70 px-2 py-0.5 text-[10px] font-semibold text-stone-600 dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-300">
+                  {t.settings.prefs.cloudHosted}
+                </span>
+              </div>
+              <p className="mt-1.5 text-xs leading-relaxed text-stone-600 dark:text-zinc-400">
+                {selectedModel.name === "Google Gemini 4 Hydrogen"
+                  ? GEMINI_DESCRIPTION
+                  : selectedModel.description || GEMINI_DESCRIPTION}
+              </p>
+            </div>
+            <Check
+              className="absolute right-3.5 top-3.5 h-4 w-4 text-[#d97706] dark:text-amber-400"
+              strokeWidth={3}
+              aria-hidden="true"
+            />
+          </button>
         </SettingsSection>
       )}
 
-      {local.length > 0 && (
-        <SettingsSection title={t.settings.prefs.modelsLocal}>
-          <div className="space-y-2.5">
-            {local.map((m) => (
-              <ModelCard key={m.id} model={m} selected={selectedModelId === m.id} onSelect={() => choose(m.id, m.name)} />
-            ))}
-          </div>
-        </SettingsSection>
-      )}
+      <SettingsSection title={t.settings.prefs.capabilities}>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {capabilities.map((cap) => (
+            <div
+              key={cap.label}
+              className="rounded-xl border border-black/10 bg-white/55 p-3.5 dark:border-white/10 dark:bg-white/[0.035]"
+            >
+              <p className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-stone-500 dark:text-zinc-500">
+                {cap.label}
+              </p>
+              <p className="mt-1 text-[13px] font-bold text-stone-900 dark:text-zinc-100">{cap.value}</p>
+            </div>
+          ))}
+        </div>
+      </SettingsSection>
 
-      {otherCloud.length > 0 && (
-        <SettingsSection title={t.settings.prefs.modelsOtherCloud}>
-          <div className="space-y-2.5">
-            {otherCloud.map((m) => (
-              <ModelCard key={m.id} model={m} selected={selectedModelId === m.id} onSelect={() => choose(m.id, m.name)} />
-            ))}
-          </div>
-        </SettingsSection>
-      )}
+      <SettingsSection
+        title={t.settings.prefs.defaultResponseStyle}
+        description={t.settings.prefs.responseStyleDesc}
+      >
+        <div
+          className="grid grid-cols-1 gap-3 sm:grid-cols-3"
+          role="radiogroup"
+          aria-label={t.settings.prefs.defaultResponseStyle}
+        >
+          {styles.map((style) => {
+            const active = responseStyle === style.id;
+            return (
+              <button
+                key={style.id}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                aria-label={style.title}
+                onClick={() => selectStyle(style.id)}
+                className={cn(
+                  "relative flex min-h-[84px] flex-col items-start justify-center gap-1 rounded-2xl border p-4 text-left transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/40",
+                  active ? SELECT_CARD_ON : SELECT_CARD_OFF,
+                )}
+              >
+                {active && (
+                  <Check
+                    className="absolute right-3 top-3 h-4 w-4 text-[#d97706] dark:text-amber-400"
+                    strokeWidth={3}
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="pr-5 text-[13.5px] font-bold text-stone-900 dark:text-stone-100">
+                  {style.title}
+                </span>
+                <span className="text-[11.5px] leading-snug text-stone-500 dark:text-zinc-400">
+                  {style.description}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </SettingsSection>
     </div>
   );
 }

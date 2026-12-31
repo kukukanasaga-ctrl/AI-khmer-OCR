@@ -5,9 +5,13 @@ import { cn } from "../../lib/utils";
 export const SELECT_CARD =
   "group relative cursor-pointer rounded-2xl border p-4 transition-all duration-200";
 export const SELECT_CARD_ON =
-  "border-amber-500/40 bg-amber-500/10";
+  "border-amber-300/80 bg-[#FBF6EC] shadow-[0_1px_2px_rgba(16,24,40,0.04)] dark:border-amber-500/40 dark:bg-amber-500/10";
 export const SELECT_CARD_OFF =
-  "border-black/10 bg-white/55 hover:border-amber-500/40 hover:bg-white/80 dark:border-white/10 dark:bg-white/[0.035] dark:hover:bg-white/[0.06]";
+  "border-black/10 bg-white/55 hover:border-amber-300/80 hover:bg-white/85 dark:border-white/10 dark:bg-white/[0.035] dark:hover:bg-white/[0.06]";
+
+/** The clean white card surface used by account and privacy panels. */
+export const CARD_SURFACE =
+  "rounded-2xl border border-black/[0.08] bg-white p-6 shadow-[0_1px_2px_rgba(16,24,40,0.03)] dark:border-white/10 dark:bg-surface";
 
 /** One titled group of settings. Every tab is built from these so they look alike. */
 export function SettingsSection({

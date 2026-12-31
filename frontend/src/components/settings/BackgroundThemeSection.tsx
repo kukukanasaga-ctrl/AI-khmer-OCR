@@ -18,7 +18,7 @@ export function BackgroundThemeSection() {
 
   return (
     <SettingsSection title="Background" description="Choose a white or black background across the app.">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Background">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Background">
         {OPTIONS.map((opt) => {
           const Icon = opt.icon;
           const active = current === opt.id;
@@ -34,10 +34,10 @@ export function BackgroundThemeSection() {
                 toast.success(`Switched to ${opt.label.toLowerCase()} background`);
               }}
               className={cn(
-                "group relative flex items-center gap-3.5 rounded-2xl border p-3.5 text-left transition-all cursor-pointer",
+                "group relative flex items-center gap-3.5 rounded-2xl border p-3.5 text-left transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/40",
                 active
-                  ? "border-amber-500/40 bg-amber-500/10"
-                  : "border-black/10 bg-white/55 hover:border-amber-500/40 hover:bg-white/80 dark:border-white/10 dark:bg-white/[0.035] dark:hover:bg-white/[0.06]",
+                  ? "border-amber-300/80 bg-[#FBF6EC] shadow-[0_1px_2px_rgba(16,24,40,0.04)] dark:border-amber-500/40 dark:bg-amber-500/10"
+                  : "border-black/10 bg-white/55 hover:border-amber-300/80 hover:bg-white/85 dark:border-white/10 dark:bg-white/[0.035] dark:hover:bg-white/[0.06]",
               )}
             >
               {/* Miniature color preview */}
@@ -66,7 +66,10 @@ export function BackgroundThemeSection() {
               </div>
 
               {active && (
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300">
+                <span
+                  className="absolute right-3 top-3 flex h-5 w-5 items-center justify-center rounded-full bg-white/80 text-[#d97706] shadow-sm dark:bg-amber-500/15 dark:text-amber-400"
+                  aria-hidden="true"
+                >
                   <Check className="h-3 w-3 stroke-[3]" />
                 </span>
               )}

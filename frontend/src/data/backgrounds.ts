@@ -55,7 +55,7 @@ export const BACKGROUND_PRESETS: BackgroundItem[] = [
   },
   {
     id: "bg-6",
-    nameEn: "Preah Vihear Mountain Cliff",
+    nameEn: "Preah Vihear Mountain",
     nameKm: "ប្រាសាទព្រះវិហារលើកំពូលភ្នំ",
     description: "Cliffside sanctuary touching the clouds",
     src: bg6,

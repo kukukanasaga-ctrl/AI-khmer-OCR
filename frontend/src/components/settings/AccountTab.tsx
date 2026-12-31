@@ -4,7 +4,7 @@ import { setAuthMode, setAuthModalOpen } from "../../features/auth/authSlice";
 import type { RootState } from "../../store";
 import { useTranslation } from "../../i18n/useTranslation";
 import { ProfileEditor } from "./ProfileEditor";
-import { SettingsSection } from "./SettingsSection";
+import { CARD_SURFACE } from "./SettingsSection";
 
 interface AccountTabProps {
   onClose: () => void;
@@ -30,25 +30,31 @@ export function AccountTab(props: AccountTabProps) {
     };
     return (
       <div className="animate-fade-in">
-        <SettingsSection title={t.settings.prefs.guestTitle} description={t.settings.prefs.guestBody}>
-          <div className="flex flex-wrap gap-2">
+        <section className={CARD_SURFACE}>
+          <h3 className="font-heading text-[15px] font-semibold text-stone-900 dark:text-zinc-50">
+            {t.settings.prefs.guestTitle}
+          </h3>
+          <p className="mt-1.5 font-khmer text-[13px] leading-relaxed text-stone-600 dark:text-zinc-400">
+            {t.settings.prefs.guestBody}
+          </p>
+          <div className="mt-5 flex flex-wrap gap-2.5">
             <button
               type="button"
               onClick={() => openAuth("signup")}
-              className="inline-flex items-center gap-2 rounded-xl bg-gold px-4 py-2 text-[13px] font-semibold text-black hover:brightness-110 transition cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-full bg-[#d97706] px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#b45309] cursor-pointer"
             >
-              <UserPlus className="h-4 w-4" />
+              <UserPlus className="h-4 w-4" aria-hidden="true" />
               {t.topbar.createAccount}
             </button>
             <button
               type="button"
               onClick={() => openAuth("signin")}
-              className="rounded-xl border border-line-strong px-4 py-2 text-[13px] font-semibold text-stone-800 dark:text-stone-200 hover:border-gold/60 hover:text-amber-700 dark:hover:text-gold transition cursor-pointer"
+              className="rounded-full border border-black/10 px-4 py-2 text-[13px] font-semibold text-stone-700 transition-colors hover:border-amber-300/80 hover:bg-[#FBF6EC] dark:border-white/15 dark:text-stone-200 dark:hover:bg-white/[0.05] cursor-pointer"
             >
               {t.topbar.signIn}
             </button>
           </div>
-        </SettingsSection>
+        </section>
       </div>
     );
   }

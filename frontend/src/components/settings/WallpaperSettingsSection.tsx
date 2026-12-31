@@ -23,7 +23,7 @@ export function WallpaperSettingsSection() {
       <div className="flex flex-wrap items-center gap-3">
         <div
           className={cn(
-            "inline-flex items-center gap-1 rounded-xl border border-black/10 bg-white/55 p-1 backdrop-blur-md transition-opacity dark:border-white/10 dark:bg-white/[0.035]",
+            "inline-flex items-center gap-1 rounded-full border border-black/10 bg-white/55 p-1 backdrop-blur-md transition-opacity dark:border-white/10 dark:bg-white/[0.035]",
             noWallpaper && "opacity-45",
           )}
           role="radiogroup"
@@ -40,10 +40,10 @@ export function WallpaperSettingsSection() {
                 disabled={noWallpaper}
                 onClick={() => dispatch(setBackgroundOpacity(lvl.value))}
                 className={cn(
-                  "rounded-lg border px-3.5 py-1.5 text-[13px] font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed",
+                  "rounded-full px-4 py-1.5 text-[13px] font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/40",
                   active
-                    ? "border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300"
-                    : "border-transparent text-stone-600 hover:bg-black/5 hover:text-stone-900 dark:text-zinc-400 dark:hover:bg-white/[0.06] dark:hover:text-zinc-100",
+                    ? "bg-[#FBF6EC] text-[#b45309] shadow-[0_1px_2px_rgba(16,24,40,0.05)] dark:bg-amber-500/15 dark:text-amber-300"
+                    : "text-stone-600 hover:bg-black/5 hover:text-stone-900 dark:text-zinc-400 dark:hover:bg-white/[0.06] dark:hover:text-zinc-100",
                 )}
               >
                 {lvl.label}
