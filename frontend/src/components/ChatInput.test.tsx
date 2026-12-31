@@ -7,35 +7,19 @@ import ChatInput from "./ChatInput";
 
 afterEach(cleanup);
 
-describe("ChatInput quick prompts", () => {
-  it("floats the prompt buttons in from right to left with a stagger", () => {
+describe("ChatInput", () => {
+  it("does not show quick prompt suggestions", () => {
     const store = makeStore();
     store.dispatch(setResponseLanguage("en"));
     render(
       <Provider store={store}>
-        <ChatInput onSend={vi.fn()} onStop={vi.fn()} disabled={false} isStreaming={false} showQuickPrompts />
+        <ChatInput onSend={vi.fn()} onStop={vi.fn()} disabled={false} isStreaming={false} />
       </Provider>,
     );
 
-    const first = screen.getByRole("button", { name: "Summarize Cambodia news" });
-    const second = screen.getByRole("button", { name: "Translate Khmer text" });
-    expect(first.className).toContain("animate-float-in-left");
-    expect(first.style.animationDelay).toBe("0ms");
-    expect(second.style.animationDelay).toBe("90ms");
-  });
-
-  it("sends the prompt when a quick prompt is selected", () => {
-    const store = makeStore();
-    store.dispatch(setResponseLanguage("en"));
-    const onSend = vi.fn();
-    render(
-      <Provider store={store}>
-        <ChatInput onSend={onSend} onStop={vi.fn()} disabled={false} isStreaming={false} showQuickPrompts />
-      </Provider>,
-    );
-
-    fireEvent.click(screen.getByRole("button", { name: "Summarize Cambodia news" }));
-    expect(onSend).toHaveBeenCalledWith("Summarize the latest major news in Cambodia and cite your sources.");
+    for (const label of ["Summarize Cambodia news", "Translate Khmer text", "Explain a Khmer phrase", "Explore Cambodian startups"]) {
+      expect(screen.queryByText(label)).toBeNull();
+    }
   });
 
   it("keeps the composer uncluttered and moves model and web search into the plus menu", () => {

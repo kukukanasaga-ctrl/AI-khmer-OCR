@@ -21,8 +21,7 @@ describe("WelcomeScreen", () => {
   it("hides the suggested prompt rows", () => {
     renderWelcome();
     expect(screen.queryByRole("list")).toBeNull();
-    for (const label of ["Ask Sastra", "Work with documents", "Translate", "Explore Cambodia"]) {
-      expect(screen.queryByText(label)).toBeNull();
-    }
+    expect(screen.queryByText(/Ask in Khmer or English/)).toBeNull();
+    expect(screen.queryByText("Type a question, attach a file, or pick a suggestion below.")).toBeNull();
   });
 });

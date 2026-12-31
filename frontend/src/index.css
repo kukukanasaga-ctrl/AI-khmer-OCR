@@ -439,14 +439,6 @@
   }
   .animate-scale-in { animation: scale-in 0.2s ease-out; }
 
-  @keyframes float-in-left {
-    from { opacity: 0; transform: translateX(20px) translateY(2px); }
-    to { opacity: 1; transform: translateX(0) translateY(0); }
-  }
-  .animate-float-in-left {
-    animation: float-in-left 0.5s cubic-bezier(0.2, 0.75, 0.25, 1) both;
-  }
-
   /* Chat responses use a neutral UI sans with a Khmer-capable fallback. */
   .markdown {
     font-family: "Inter", "Noto Sans Khmer", system-ui, sans-serif;

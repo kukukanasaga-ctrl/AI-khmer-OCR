@@ -541,7 +541,6 @@ export default function App() {
       onStop={handleStop}
       disabled={isStreaming}
       isStreaming={isStreaming}
-      showQuickPrompts={isEmptyChat}
     />
   );
   const conversationTitle = (() => {
