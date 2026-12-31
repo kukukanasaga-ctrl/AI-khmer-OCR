@@ -163,13 +163,16 @@ export default memo(function AppLauncher({
     }
   };
 
+  // Settings has its own page header and Back to Chat action, so the launcher is hidden there.
+  if (route.name === "settings") return null;
+
   const openConversation = (conv: SavedConversation) => {
+    closeMenu();
     stopStream?.();
     dispatch(resetChat());
     if (conv.sessionId) dispatch(setSessionId(conv.sessionId));
     dispatch(setMessages(conv.messages));
     navigate({ name: "chat" });
-    closeMenu();
   };
 
   const toggleHidden = (id: FavoriteId) => {
@@ -194,14 +197,13 @@ export default memo(function AppLauncher({
       label: t.nav.account,
       icon: User,
       color: "from-amber-300 to-orange-500",
-      active: route.name === "settings" && route.tab === "account",
       run: () => {
+        closeMenu();
         if (!isAuthenticated || isGuest) {
           dispatch(setAuthModalOpen(true));
         } else {
           navigate({ name: "settings", tab: "account" });
         }
-        closeMenu();
       },
     },
     {
@@ -211,8 +213,8 @@ export default memo(function AppLauncher({
       color: "from-emerald-400 to-teal-600",
       active: route.name === "chat" || route.name === "signin" || route.name === "signup",
       run: () => {
-        navigate({ name: "chat" });
         closeMenu();
+        navigate({ name: "chat" });
       },
     },
     {
@@ -222,8 +224,8 @@ export default memo(function AppLauncher({
       color: "from-blue-400 to-indigo-600",
       active: route.name === "files" || route.name === "edit",
       run: () => {
-        navigate({ name: "files" });
         closeMenu();
+        navigate({ name: "files" });
       },
     },
     {
@@ -233,8 +235,8 @@ export default memo(function AppLauncher({
       color: "from-violet-400 to-purple-600",
       active: route.name === "learn",
       run: () => {
-        navigate({ name: "learn" });
         closeMenu();
+        navigate({ name: "learn" });
       },
     },
     {
@@ -244,8 +246,8 @@ export default memo(function AppLauncher({
       color: "from-rose-400 to-red-600",
       active: route.name === "news",
       run: () => {
-        navigate({ name: "news" });
         closeMenu();
+        navigate({ name: "news" });
       },
     },
     {
@@ -253,10 +255,9 @@ export default memo(function AppLauncher({
       label: t.nav.settings,
       icon: Settings,
       color: "from-slate-400 to-slate-600",
-      active: route.name === "settings",
       run: () => {
-        navigate({ name: "settings" });
         closeMenu();
+        navigate({ name: "settings" });
       },
     },
     {
@@ -265,9 +266,9 @@ export default memo(function AppLauncher({
       icon: Languages,
       color: "from-cyan-400 to-sky-600",
       run: () => {
+        closeMenu();
         dispatch(setMode("translate"));
         navigate({ name: "chat" });
-        closeMenu();
       },
     },
     {
@@ -276,9 +277,9 @@ export default memo(function AppLauncher({
       icon: Sparkles,
       color: "from-fuchsia-400 to-pink-600",
       run: () => {
+        closeMenu();
         dispatch(setMode("image"));
         navigate({ name: "chat" });
-        closeMenu();
       },
     },
     {
@@ -308,9 +309,9 @@ export default memo(function AppLauncher({
       icon: Pin,
       color: "from-rose-400 to-pink-600",
       run: () => {
+        closeMenu();
         dispatch(openDock("pins"));
         navigate({ name: "chat" });
-        closeMenu();
       },
     },
     {
@@ -319,8 +320,8 @@ export default memo(function AppLauncher({
       icon: CreditCard,
       color: "from-emerald-400 to-teal-600",
       run: () => {
-        navigate({ name: "subscription" });
         closeMenu();
+        navigate({ name: "subscription" });
       },
     },
   ];

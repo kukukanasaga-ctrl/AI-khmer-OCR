@@ -212,6 +212,19 @@ describe("AppLauncher", () => {
     fireEvent.click(screen.getByRole("button", { name: "Apps" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Settings" }));
     expect(window.location.hash).toBe("#/settings");
+    expect(screen.queryByRole("menu", { name: "Apps" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Apps" })).toBeNull();
+  });
+
+  it("renders no launcher trigger or menu when already on the settings route", () => {
+    window.location.hash = "#/settings";
+    const { container } = render(
+      <Provider store={setup()}>
+        <AppLauncher />
+      </Provider>,
+    );
+    expect(container.firstChild).toBeNull();
+    expect(screen.queryByRole("button", { name: "Apps" })).toBeNull();
   });
 
   it("selects the Translate and Create modes from the favorites grid", () => {

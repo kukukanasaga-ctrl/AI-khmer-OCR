@@ -72,6 +72,7 @@ export interface TranslationSchema {
     startNewChat: string;
     collapseSidebar: string;
     expandSidebar: string;
+    backToChat: string;
     suggestedTopics: string;
     noPastConversations: string;
     clearAll: string;
@@ -1125,6 +1126,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       startNewChat: "ចាប់ផ្តើមការសន្ទនាថ្មី",
       collapseSidebar: "បង្រួមរបារចំហៀង (Ctrl+B)",
       expandSidebar: "ពង្រីករបារចំហៀង",
+      backToChat: "ត្រឡប់ទៅការជជែកវិញ",
       suggestedTopics: "ប្រធានបទណែនាំ",
       noPastConversations: "មិនទាន់មានប្រវត្តិសន្ទនានៅឡើយទេ",
       recent: "ការសន្ទនាថ្មីៗ",
@@ -2268,6 +2270,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       startNewChat: "New chat",
       collapseSidebar: "Collapse sidebar (Ctrl+B)",
       expandSidebar: "Expand sidebar",
+      backToChat: "Back to Chat",
       suggestedTopics: "Suggested Topics",
       noPastConversations: "No past conversations yet",
       recent: "Recent",
@@ -3411,6 +3414,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       startNewChat: "Nouvelle discussion",
       collapseSidebar: "Réduire la barre latérale (Ctrl+B)",
       expandSidebar: "Agrandir la barre latérale",
+      backToChat: "Retour au chat",
       suggestedTopics: "Sujets suggérés",
       noPastConversations: "Aucune discussion précédente",
       recent: "Récents",
@@ -4554,6 +4558,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       startNewChat: "新建对话",
       collapseSidebar: "收起侧边栏 (Ctrl+B)",
       expandSidebar: "展开侧边栏",
+      backToChat: "返回聊天",
       suggestedTopics: "推荐探索主题",
       noPastConversations: "暂无历史对话记录",
       recent: "最近对话",

@@ -1,6 +1,6 @@
 import { memo, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Cpu, CreditCard, Palette, ShieldCheck, Sliders, SlidersHorizontal, User as UserIcon } from "lucide-react";
+import { ArrowLeft, Cpu, CreditCard, Palette, ShieldCheck, Sliders, SlidersHorizontal, User as UserIcon } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { setAuthModalOpen, updateUserProfile } from "../features/auth/authSlice";
 import { useUpdateProfileMutation } from "../features/auth/authApi";
@@ -8,7 +8,6 @@ import type { RootState } from "../store";
 import { useTranslation } from "../i18n/useTranslation";
 import { navigate } from "../lib/route";
 import { cn } from "../lib/utils";
-import AppLauncher from "./AppLauncher";
 import type { SettingsTab } from "./settings/types";
 import { useVoicePreview } from "./settings/useVoicePreview";
 import { AccountTab } from "./settings/AccountTab";
@@ -98,7 +97,15 @@ export default memo(function SettingsPage({ tab = "general" }: { tab?: SettingsT
       <div className="mx-auto max-w-[1400px] px-3 pb-12 pt-4 sm:px-5 lg:px-8">
         {/* ── Page header ── */}
         <header className="flex min-w-0 items-center gap-2.5">
-          <AppLauncher />
+          <button
+            type="button"
+            onClick={() => navigate({ name: "chat" })}
+            title={t.nav.backToChat}
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-stone-200 bg-white px-3 text-[12.5px] font-medium text-stone-600 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-colors hover:border-amber-300 hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 dark:border-white/10 dark:bg-white/[0.05] dark:text-zinc-300 dark:hover:border-amber-400/40 dark:hover:text-white cursor-pointer"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            {t.nav.backToChat}
+          </button>
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-500/30 bg-gradient-to-br from-amber-500/20 to-amber-700/5 text-amber-600 dark:text-amber-400">
             <Sliders className="h-5 w-5" />
           </div>

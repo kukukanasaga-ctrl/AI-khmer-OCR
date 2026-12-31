@@ -77,6 +77,20 @@ describe("SettingsPage", () => {
     expect(store.getState().auth.authMode).toBe("signup");
   });
 
+  it("replaces the app launcher with a Back to Chat button on the settings header", () => {
+    render(
+      <Provider store={setup()}>
+        <SettingsPage />
+      </Provider>,
+    );
+
+    expect(screen.queryByRole("button", { name: "Apps" })).toBeNull();
+    expect(screen.queryByRole("menu", { name: "Apps" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Back to Chat" }));
+    expect(window.location.hash).toBe("#/");
+  });
+
   it("confirms before deleting all conversations", () => {
     const store = setup();
     store.dispatch({ type: "conversations/saveConversation", payload: { messages: [{ role: "user", content: "hi", timestamp: "" }], sessionId: "s1" } });
