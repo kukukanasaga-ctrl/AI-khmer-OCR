@@ -489,8 +489,15 @@ export default function App() {
       const { prompt } = e.detail;
       handleSendRef.current(prompt);
     }
+    function handleNewChatFromMenu() {
+      handleNewChatRef.current();
+    }
     window.addEventListener("cambo-ask", handleAsk as EventListener);
-    return () => window.removeEventListener("cambo-ask", handleAsk as EventListener);
+    window.addEventListener("cambo-new-chat", handleNewChatFromMenu);
+    return () => {
+      window.removeEventListener("cambo-ask", handleAsk as EventListener);
+      window.removeEventListener("cambo-new-chat", handleNewChatFromMenu);
+    };
   }, []);
 
   // Global shortcuts: Ctrl+K search and commands, Ctrl+N new chat.

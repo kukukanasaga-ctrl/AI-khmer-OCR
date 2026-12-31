@@ -64,6 +64,11 @@ export interface TranslationSchema {
     newChat: string;
     /** Label for the grid button that opens the app dropdown. */
     apps: string;
+    favorites: string;
+    edit: string;
+    account: string;
+    tools: string;
+    subscription: string;
     startNewChat: string;
     collapseSidebar: string;
     expandSidebar: string;
@@ -1095,6 +1100,11 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       settings: "ការកំណត់",
       newChat: "ជជែក",
       apps: "កម្មវិធី",
+      favorites: "ចំណូលចិត្តរបស់អ្នក",
+      edit: "កែសម្រួល",
+      account: "គណនី",
+      tools: "ឧបករណ៍",
+      subscription: "ការជាវ",
       startNewChat: "ចាប់ផ្តើមការសន្ទនាថ្មី",
       collapseSidebar: "បង្រួមរបារចំហៀង (Ctrl+B)",
       expandSidebar: "ពង្រីករបារចំហៀង",
@@ -2217,6 +2227,11 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       settings: "Settings",
       newChat: "Chat",
       apps: "Apps",
+      favorites: "Your favorites",
+      edit: "Edit",
+      account: "Account",
+      tools: "Tools",
+      subscription: "Subscription",
       startNewChat: "New chat",
       collapseSidebar: "Collapse sidebar (Ctrl+B)",
       expandSidebar: "Expand sidebar",
@@ -3339,6 +3354,11 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       settings: "Paramètres",
       newChat: "Discussion",
       apps: "Applications",
+      favorites: "Vos favoris",
+      edit: "Modifier",
+      account: "Compte",
+      tools: "Outils",
+      subscription: "Abonnement",
       startNewChat: "Nouvelle discussion",
       collapseSidebar: "Réduire la barre latérale (Ctrl+B)",
       expandSidebar: "Agrandir la barre latérale",
@@ -4461,6 +4481,11 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       settings: "系统设置",
       newChat: "聊天",
       apps: "应用",
+      favorites: "您的收藏",
+      edit: "编辑",
+      account: "账户",
+      tools: "工具",
+      subscription: "订阅",
       startNewChat: "新建对话",
       collapseSidebar: "收起侧边栏 (Ctrl+B)",
       expandSidebar: "展开侧边栏",
