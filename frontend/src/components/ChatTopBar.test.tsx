@@ -7,15 +7,15 @@ import ChatTopBar from "./ChatTopBar";
 afterEach(cleanup);
 
 describe("ChatTopBar", () => {
-  it("keeps the chat breadcrumb without repeating the sidebar icon", () => {
+  it("does not show the conversation breadcrumb or sidebar icon", () => {
     const { container } = render(
       <Provider store={makeStore()}>
         <ChatTopBar title="Current conversation" messages={[]} onNewChat={() => {}} />
       </Provider>,
     );
 
-    expect(screen.getByRole("navigation", { name: "Conversation breadcrumb" }).textContent)
-      .toContain("Chat");
+    expect(screen.queryByRole("navigation", { name: "Conversation breadcrumb" })).toBeNull();
+    expect(screen.queryByText("Current conversation")).toBeNull();
     expect(container.querySelector(".lucide-message-square")).toBeNull();
     expect(container.querySelector(".lucide-sparkles")).toBeNull();
   });
@@ -30,19 +30,6 @@ describe("ChatTopBar", () => {
     const header = container.querySelector("header");
     expect(header?.className).toContain("bg-transparent");
     expect(header?.className).not.toContain("backdrop-blur");
-  });
-
-  it("keeps long conversation titles intact for CSS ellipsis", () => {
-    const title = "A long conversation title ".repeat(8);
-    const { container } = render(
-      <Provider store={makeStore()}>
-        <ChatTopBar title={title} messages={[]} onNewChat={() => {}} />
-      </Provider>,
-    );
-
-    const titleElement = container.querySelector("nav span:last-child");
-    expect(titleElement?.textContent).toBe(title);
-    expect(titleElement?.className).toContain("truncate");
   });
 
   it("shows the sidebar expand button only when the sidebar is collapsed", () => {

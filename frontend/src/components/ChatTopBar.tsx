@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, useState } from "react";
-import { Share2, Download, Plus, ChevronRight, MoreHorizontal, PanelLeft } from "lucide-react";
+import { Share2, Download, Plus, MoreHorizontal, PanelLeft } from "lucide-react";
 import { toast } from "react-hot-toast";
 import type { Message } from "../types/chat";
 import AppLauncher from "./AppLauncher";
@@ -14,7 +14,7 @@ function transcript(title: string, messages: Message[], you: string, assistant: 
   return `# ${title}\n\n${body}\n`;
 }
 
-/** Header bar for an active conversation: breadcrumb, share/export and new chat. */
+/** Header bar for an active conversation: share/export and new chat. */
 export default memo(function ChatTopBar({
   title,
   messages,
@@ -84,14 +84,7 @@ export default memo(function ChatTopBar({
           <PanelLeft className="h-[18px] w-[18px]" aria-hidden="true" />
         </button>
       )}
-      <nav
-        aria-label={t.a11y.breadcrumb}
-        className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px]"
-      >
-        <span className="shrink-0 text-stone-500 dark:text-zinc-500">{t.chatBar.chat}</span>
-        <ChevronRight className="h-3.5 w-3.5 shrink-0 text-stone-400 dark:text-zinc-600" aria-hidden="true" />
-        <span className="truncate font-medium text-stone-800 dark:text-zinc-100">{title}</span>
-      </nav>
+      <div className="min-w-0 flex-1" />
 
       <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
         <div className="relative" ref={menuRef}>
