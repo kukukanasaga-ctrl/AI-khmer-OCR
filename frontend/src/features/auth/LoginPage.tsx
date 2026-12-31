@@ -238,29 +238,34 @@ export default function LoginPage({ mode }: { mode: "signin" | "signup" }) {
   };
 
   return (
-    <div className="min-h-screen w-screen flex items-center justify-center bg-[#f9f7f2] dark:bg-basalt p-4 sm:p-6 lg:p-8 font-sans select-none">
-      <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 rounded-2xl border border-stone-200 dark:border-line-strong bg-[#f9f7f2] dark:bg-panel shadow-xl overflow-hidden">
+    <div className="relative min-h-screen w-screen flex items-center justify-center overflow-hidden bg-basalt p-4 sm:p-6 lg:p-8 font-sans select-none">
+      {/* Warm gold ambient glow, echoing the sanctuary backdrop behind the chat */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-40 left-1/2 h-[34rem] w-[34rem] -translate-x-1/2 rounded-full bg-gold/10 blur-3xl dark:bg-gold/[0.07]"
+      />
+      <div className="relative w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 rounded-[24px] border border-line-strong/60 bg-surface shadow-[0_28px_70px_-30px_rgba(0,0,0,0.35)] dark:border-white/10 dark:bg-panel dark:shadow-[0_28px_70px_-16px_rgba(0,0,0,0.75)] overflow-hidden animate-fade-in">
         {/* Left Column: Branding Panel */}
-        <div className="hidden lg:flex flex-col justify-between p-8 sm:p-10 bg-[#f5f1e6] dark:bg-panel">
+        <div className="hidden lg:flex flex-col justify-between p-8 sm:p-10 bg-panel dark:bg-surface/50">
           {/* Top: Logo */}
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-amber-700/40 bg-[#f5f1e6]">
-              <svg viewBox="0 0 24 24" className="h-6 w-6 text-amber-800" fill="none" stroke="currentColor" strokeWidth="2">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gold/50 bg-surface shadow-[0_2px_12px_rgba(245,158,11,0.18)]">
+              <svg viewBox="0 0 24 24" className="h-6 w-6 text-amber-800 dark:text-gold" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
               </svg>
             </div>
             <div className="flex flex-col">
-              <span className="font-bold text-amber-900 dark:text-gold text-sm uppercase tracking-wide">SASTRA AI</span>
-              <span className="text-xs text-stone-600 dark:text-stone-400 font-khmer">សាស្ត្រា</span>
+              <span className="font-heading font-bold text-stone-900 dark:text-gold text-sm uppercase tracking-wide">SASTRA AI</span>
+              <span className="text-xs text-stone-500 dark:text-stone-400 font-khmer">សាស្ត្រា</span>
             </div>
           </div>
 
           {/* Middle: Hero text */}
           <div className="flex-1 flex flex-col justify-center py-8">
-            <p className="text-sm text-stone-600 dark:text-stone-400 font-khmer mb-2">
+            <p className="text-sm text-amber-800 dark:text-gold/90 font-khmer mb-2">
               {t.heroSubtitle}
             </p>
-            <h1 className="text-3xl sm:text-4xl font-bold text-amber-900 dark:text-stone-100 leading-tight mb-4">
+            <h1 className="font-heading text-3xl sm:text-4xl font-bold text-stone-900 dark:text-white leading-tight mb-4">
               Khmer Optical Character Recognition,<br />Build to digitize khmer handwritten.
             </h1>
             <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed max-w-md">
@@ -269,23 +274,23 @@ export default function LoginPage({ mode }: { mode: "signin" | "signup" }) {
           </div>
 
           {/* Bottom: Quote */}
-          <div className="text-center">
-            <span className="text-amber-700 dark:text-gold text-lg">◆</span>
-            <p className="text-sm font-khmer text-stone-700 dark:text-stone-300 mt-2">{t.wisdomQuote}</p>
-            <p className="text-xs uppercase tracking-widest text-stone-500 dark:text-stone-400 mt-1">{t.wisdomSub}</p>
+          <div className="text-center rounded-xl border border-gold/25 bg-gold/[0.06] px-4 py-3">
+            <span className="text-gold text-lg">◆</span>
+            <p className="text-sm font-khmer text-stone-700 dark:text-stone-300 mt-1">{t.wisdomQuote}</p>
+            <p className="text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mt-1">{t.wisdomSub}</p>
           </div>
         </div>
 
         {/* Right Column: Form Panel */}
-        <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-10 bg-[#f9f7f2] dark:bg-panel relative">
+        <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-10 bg-surface dark:bg-panel relative">
           {/* Language switch + Dark mode toggle */}
           <div className="absolute top-4 right-4 flex items-center gap-2">
-            <div className="flex items-center rounded-full border border-stone-200 dark:border-line overflow-hidden">
+            <div className="flex items-center rounded-full border border-line bg-surface p-0.5 dark:border-white/10 dark:bg-white/[0.04] overflow-hidden">
               <button
                 type="button"
                 onClick={() => switchLanguage("en")}
                 aria-label="English"
-                className={`px-2.5 py-1 text-base leading-none cursor-pointer transition-colors ${language === "en" ? "bg-amber-700" : "hover:bg-stone-200 dark:hover:bg-raised"}`}
+                className={`px-2.5 py-1 text-base leading-none cursor-pointer rounded-full transition-colors ${language === "en" ? "bg-gold" : "hover:bg-raised"}`}
               >
                 🇺🇸
               </button>
@@ -293,18 +298,18 @@ export default function LoginPage({ mode }: { mode: "signin" | "signup" }) {
                 type="button"
                 onClick={() => switchLanguage("km")}
                 aria-label="Khmer"
-                className={`px-2.5 py-1 text-base leading-none cursor-pointer transition-colors ${language === "km" ? "bg-amber-700" : "hover:bg-stone-200 dark:hover:bg-raised"}`}
+                className={`px-2.5 py-1 text-base leading-none cursor-pointer rounded-full transition-colors ${language === "km" ? "bg-gold" : "hover:bg-raised"}`}
               >
                 🇰🇭
               </button>
             </div>
-            <button type="button" onClick={() => dispatch(toggleTheme())} className="flex h-8 w-8 items-center justify-center rounded-lg text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-raised transition-colors cursor-pointer">
+            <button type="button" onClick={() => dispatch(toggleTheme())} aria-label="Toggle dark mode" className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface text-stone-500 hover:bg-raised hover:text-amber-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-300 dark:hover:text-gold transition-colors cursor-pointer">
               <Moon className="h-4 w-4" />
             </button>
           </div>
 
           <div className="max-w-sm mx-auto w-full">
-            <h2 className="text-2xl font-bold text-stone-900 dark:text-stone-100 mb-1">
+            <h2 className="font-heading text-2xl font-bold text-stone-900 dark:text-white mb-1">
               {mode === "signup" ? t.createAccount : t.welcomeBack}
             </h2>
             <p className="text-sm text-stone-500 dark:text-stone-400 mb-6">
@@ -315,41 +320,41 @@ export default function LoginPage({ mode }: { mode: "signin" | "signup" }) {
             {GOOGLE_CLIENT_ID ? (
               <div ref={googleButtonRef} className="w-full min-h-[40px] mb-4" />
             ) : (
-              <button type="button" disabled className="w-full flex items-center justify-center gap-2.5 rounded-xl border border-stone-200 bg-white py-2.5 text-sm font-medium text-stone-500 opacity-70 cursor-not-allowed mb-4">
+              <button type="button" disabled className="w-full flex items-center justify-center gap-2.5 rounded-xl border border-line-strong/70 bg-surface py-2.5 text-sm font-medium text-stone-600 opacity-70 cursor-not-allowed mb-4 dark:border-white/10 dark:bg-white/[0.03] dark:text-stone-300">
                 <span>{t.googleSignIn}</span>
               </button>
             )}
 
             {/* OR Divider */}
             <div className="flex items-center gap-3 mb-4">
-              <div className="h-px flex-1 bg-stone-200 dark:bg-line" />
-              <span className="text-xs font-medium text-stone-500 dark:text-stone-400">{t.or}</span>
-              <div className="h-px flex-1 bg-stone-200 dark:bg-line" />
+              <div className="h-px flex-1 bg-line dark:bg-white/10" />
+              <span className="text-xs font-medium text-stone-400 dark:text-stone-500">{t.or}</span>
+              <div className="h-px flex-1 bg-line dark:bg-white/10" />
             </div>
 
             {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-4">
               {mode === "signup" && (
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-stone-700 dark:text-stone-300">{t.fullName}</label>
+                  <label className="text-xs font-medium text-stone-600 dark:text-stone-400">{t.fullName}</label>
                   <div className="relative">
-                    <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400 dark:text-stone-500" />
                     <input
                       type="text"
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder={t.fullNamePlaceholder}
-                      className="w-full rounded-lg border border-stone-200 dark:border-line bg-white dark:bg-surface py-2.5 pl-10 pr-3.5 text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:border-amber-700 focus:outline-none focus:ring-1 focus:ring-amber-700 transition-all"
+                      className="w-full rounded-xl border border-line-strong/70 bg-basalt py-2.5 pl-10 pr-3.5 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/25 dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-100 dark:placeholder:text-stone-500"
                     />
                   </div>
                 </div>
               )}
 
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-stone-700 dark:text-stone-300">{t.email}</label>
+                <label className="text-xs font-medium text-stone-600 dark:text-stone-400">{t.email}</label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400 dark:text-stone-500" />
                   <input
                     type="email"
                     required
@@ -357,15 +362,15 @@ export default function LoginPage({ mode }: { mode: "signin" | "signup" }) {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder={t.emailPlaceholder}
-                    className="w-full rounded-lg border border-stone-200 dark:border-line bg-white dark:bg-surface py-2.5 pl-10 pr-3.5 text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:border-amber-700 focus:outline-none focus:ring-1 focus:ring-amber-700 transition-all"
+                    className="w-full rounded-xl border border-line-strong/70 bg-basalt py-2.5 pl-10 pr-3.5 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/25 dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-100 dark:placeholder:text-stone-500"
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-stone-700 dark:text-stone-300">{t.password}</label>
+                <label className="text-xs font-medium text-stone-600 dark:text-stone-400">{t.password}</label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400 dark:text-stone-500" />
                   <input
                     type={showPassword ? "text" : "password"}
                     required
@@ -373,12 +378,12 @@ export default function LoginPage({ mode }: { mode: "signin" | "signup" }) {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={t.passwordPlaceholder}
-                    className="w-full rounded-lg border border-stone-200 dark:border-line bg-white dark:bg-surface py-2.5 pl-10 pr-10 text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:border-amber-700 focus:outline-none focus:ring-1 focus:ring-amber-700 transition-all"
+                    className="w-full rounded-xl border border-line-strong/70 bg-basalt py-2.5 pl-10 pr-10 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/25 dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-100 dark:placeholder:text-stone-500"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-amber-700 dark:text-stone-500 dark:hover:text-gold cursor-pointer"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -387,9 +392,9 @@ export default function LoginPage({ mode }: { mode: "signin" | "signup" }) {
 
               {mode === "signup" && (
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-stone-700 dark:text-stone-300">{t.confirmPassword}</label>
+                  <label className="text-xs font-medium text-stone-600 dark:text-stone-400">{t.confirmPassword}</label>
                   <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400 dark:text-stone-500" />
                     <input
                       type={showPassword ? "text" : "password"}
                       required
@@ -397,7 +402,7 @@ export default function LoginPage({ mode }: { mode: "signin" | "signup" }) {
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder={t.confirmPasswordPlaceholder}
-                      className="w-full rounded-lg border border-stone-200 dark:border-line bg-white dark:bg-surface py-2.5 pl-10 pr-3.5 text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:border-amber-700 focus:outline-none focus:ring-1 focus:ring-amber-700 transition-all"
+                      className="w-full rounded-xl border border-line-strong/70 bg-basalt py-2.5 pl-10 pr-3.5 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/25 dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-100 dark:placeholder:text-stone-500"
                     />
                   </div>
                 </div>
@@ -406,7 +411,7 @@ export default function LoginPage({ mode }: { mode: "signin" | "signup" }) {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full rounded-lg bg-amber-700 hover:bg-amber-800 text-white py-2.5 text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                className="amber-cta w-full rounded-xl py-2.5 text-sm font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isLoading ? "Processing..." : mode === "signin" ? t.signInBtn : t.createAccountBtn}
               </button>
@@ -418,7 +423,7 @@ export default function LoginPage({ mode }: { mode: "signin" | "signup" }) {
               <button
                 type="button"
                 onClick={() => navigate({ name: mode === "signup" ? "signin" : "signup" })}
-                className="text-amber-700 dark:text-gold font-semibold hover:underline cursor-pointer"
+                className="text-amber-700 dark:text-gold font-semibold hover:underline underline-offset-2 cursor-pointer"
               >
                 {mode === "signup" ? t.logIn : t.signUp}
               </button>
