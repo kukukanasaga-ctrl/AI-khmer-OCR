@@ -7,51 +7,38 @@ import ChatTopBar from "./ChatTopBar";
 
 afterEach(cleanup);
 
+const message = { role: "user" as const, content: "hello", timestamp: "2026-12-31T14:42:00Z" };
+
 describe("ChatTopBar", () => {
-  it("keeps the chat breadcrumb without repeating the sidebar icon", () => {
+  it("renders no bar or breadcrumb over the conversation", () => {
     const { container } = render(
       <Provider store={makeStore()}>
-        <ChatTopBar title="Current conversation" messages={[]} onNewChat={() => {}} />
+        <ChatTopBar title="Current conversation" messages={[message]} />
       </Provider>,
     );
 
-    expect(screen.getByRole("navigation", { name: "Conversation breadcrumb" }).textContent)
-      .toContain("Chat");
-    expect(container.querySelector(".lucide-message-square")).toBeNull();
-    expect(container.querySelector(".lucide-sparkles")).toBeNull();
+    expect(container.querySelector("header")).toBeNull();
+    expect(screen.queryByRole("navigation", { name: "Conversation breadcrumb" })).toBeNull();
   });
 
-  it("renders a fully transparent top bar", () => {
-    const { container } = render(
+  it("keeps share and export in the actions menu", () => {
+    render(
       <Provider store={makeStore()}>
-        <ChatTopBar title="Current conversation" messages={[]} onNewChat={() => {}} />
+        <ChatTopBar title="Current conversation" messages={[message]} />
       </Provider>,
     );
 
-    const header = container.querySelector("header");
-    expect(header?.className).toContain("bg-transparent");
-    expect(header?.className).not.toContain("backdrop-blur");
+    fireEvent.click(screen.getByRole("button", { name: "More actions" }));
+    expect(screen.getByRole("button", { name: "Share" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Export" })).toBeTruthy();
   });
 
-  it("keeps long conversation titles intact for CSS ellipsis", () => {
-    const title = "A long conversation title ".repeat(8);
-    const { container } = render(
-      <Provider store={makeStore()}>
-        <ChatTopBar title={title} messages={[]} onNewChat={() => {}} />
-      </Provider>,
-    );
-
-    const titleElement = container.querySelector("nav span:last-child");
-    expect(titleElement?.textContent).toBe(title);
-    expect(titleElement?.className).toContain("truncate");
-  });
-
-  it("restores a collapsed sidebar when its header control is clicked", () => {
+  it("restores a collapsed sidebar from its floating control", () => {
     const toggle = vi.fn();
     render(
       <Provider store={makeStore()}>
         <SidebarControlContext.Provider value={{ collapsed: true, toggle }}>
-          <ChatTopBar title="Current conversation" messages={[]} onNewChat={() => {}} />
+          <ChatTopBar title="Current conversation" messages={[message]} />
         </SidebarControlContext.Provider>
       </Provider>,
     );
