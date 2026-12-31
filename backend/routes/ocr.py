@@ -49,15 +49,21 @@ async def ocr_image(
 
     raw: bytes | None = None
     if file is not None:
-        raw = await file.read()
+        raw = await file.read(settings.max_image_bytes + 1)
         if len(raw) > settings.max_image_bytes:
             raise HTTPException(status_code=413, detail="Image too large.")
     elif image:
+        # Bound the input before decoding so a huge base64 string cannot exhaust memory.
+        max_b64 = settings.max_image_bytes * 4 // 3 + 256
+        if len(image) > max_b64:
+            raise HTTPException(status_code=413, detail="Image too large.")
         try:
             b64 = image.partition(",")[2] if image.startswith("data:") else image
             raw = base64.b64decode(b64)
         except Exception:
             raise HTTPException(status_code=400, detail="Invalid base64 image.")
+        if len(raw) > settings.max_image_bytes:
+            raise HTTPException(status_code=413, detail="Image too large.")
     else:
         raise HTTPException(status_code=400, detail="Provide either a file upload or an image field.")
 
@@ -75,6 +81,9 @@ async def ocr_json(payload: OcrRequest, user: dict = Depends(require_user)):
     """Extract text from a base64 image sent as JSON."""
     if not is_available():
         raise HTTPException(status_code=503, detail="Tesseract OCR is not installed on this server.")
+    max_b64 = settings.max_image_bytes * 4 // 3 + 256
+    if len(payload.image) > max_b64:
+        raise HTTPException(status_code=413, detail="Image too large.")
     try:
         text = await run_in_threadpool(run_ocr, payload.image, payload.lang, payload.psm)
     except Exception as e:

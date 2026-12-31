@@ -60,6 +60,8 @@ def _get_engine():
     later by init_db; this only catches a malformed URL.
     """
     db_url, connect_args = _normalize_db_url(settings.database_url)
+    if db_url.startswith("sqlite"):
+        return create_async_engine(db_url, echo=False), "sqlite"
     try:
         engine_kwargs = {
             "echo": False,
@@ -71,6 +73,8 @@ def _get_engine():
             engine_kwargs["connect_args"] = connect_args
         return create_async_engine(db_url, **engine_kwargs), "postgresql"
     except Exception as e:
+        if not settings.allow_sqlite_fallback:
+            raise
         logger.warning("Could not initialize PostgreSQL engine (%s). Falling back to SQLite.", e)
         return create_async_engine(SQLITE_URL, echo=False), "sqlite"
 
@@ -186,13 +190,23 @@ async def init_db(session_maker=None, bind=None):
     global _engine, _session_maker, db_backend_type
     bind = bind or engine
     session_maker = session_maker or async_session_maker
-    # Probe the configured backend; fall back to SQLite if it cannot be reached.
+    # Probe the configured backend. A silent SQLite fallback in production would
+    # split data (or lose it on an ephemeral host), so it is opt-in only.
     try:
         async with bind.connect() as conn:
             await conn.execute(text("SELECT 1"))
     except Exception as e:
+        if not settings.allow_sqlite_fallback:
+            logger.critical(
+                "Database unavailable (%s). Refusing to start because "
+                "ALLOW_SQLITE_FALLBACK is false. Set DATABASE_URL to a reachable "
+                "database, or enable ALLOW_SQLITE_FALLBACK for local development.",
+                e,
+            )
+            raise
         logger.warning(
-            "Configured database unavailable (%s). Falling back to SQLite at %s.",
+            "Configured database unavailable (%s). Falling back to SQLite at %s "
+            "(ALLOW_SQLITE_FALLBACK=true).",
             e, SQLITE_URL,
         )
         _engine = create_async_engine(SQLITE_URL, echo=False)

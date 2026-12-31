@@ -266,7 +266,7 @@ async def get_all_providers(_: dict = Depends(_require_admin)):
 @router.post("/providers")
 async def add_or_update_provider(req: AddProviderRequest, _: dict = Depends(_require_admin)):
     """Add a new AI provider / model configuration."""
-    prov_dict = req.dict()
+    prov_dict = req.model_dump()
     saved = provider_repo.add_provider(prov_dict)
     telemetry_service.record_activity(
         action="admin.provider_add",
@@ -314,11 +314,15 @@ async def test_provider_connection(provider_id: str, _: dict = Depends(_require_
         status = "online"
         message = "Cloud endpoint verified"
 
-    # Ping URL
+    # Ping URL (only public http(s) targets; an admin-supplied URL must not
+    # become an SSRF path to localhost, the Docker network or cloud metadata).
     base_url = target.get("base_url", "")
     if base_url:
+        from services.url_guard import BlockedURLError, assert_public_url
+
         try:
-            async with httpx.AsyncClient(timeout=4.0) as client:
+            assert_public_url(base_url)
+            async with httpx.AsyncClient(timeout=4.0, follow_redirects=False) as client:
                 resp = await client.get(base_url)
                 elapsed = (time.perf_counter() - start) * 1000
                 if resp.status_code < 400:
@@ -327,6 +331,10 @@ async def test_provider_connection(provider_id: str, _: dict = Depends(_require_
                 else:
                     status = "degraded"
                     message = f"Endpoint responded {resp.status_code}"
+        except BlockedURLError as e:
+            elapsed = (time.perf_counter() - start) * 1000
+            status = "blocked"
+            message = str(e)[:80]
         except Exception as e:
             elapsed = (time.perf_counter() - start) * 1000
             status = "offline"
@@ -349,6 +357,8 @@ async def update_provider_key(provider_id: str, req: UpdateProviderKeyRequest, _
     from services.image_service import image_service
 
     new_key = req.api_key.strip()
+    if any(ch in new_key for ch in ("\n", "\r", "\x00")):
+        raise HTTPException(status_code=400, detail="API key must be a single line.")
     target_id = provider_id.lower().strip()
 
     if target_id == "gemini" or target_id.startswith("gemini"):

@@ -27,8 +27,10 @@ services:
     env_file:
       - path: ./backend/.env
         required: false
+    # Bind to this machine only: the frontend nginx proxies /api to the backend
+    # over the private Docker network, so the API does not need a public port.
     ports:
-      - "8001:8001"
+      - "127.0.0.1:${BACKEND_PORT:-8001}:8001"
     environment:
       - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-cambo_ai}
       - GEMINI_API_KEY=${GEMINI_API_KEY}
@@ -38,6 +40,10 @@ services:
       - TRANSCRIPTION_MODEL=${TRANSCRIPTION_MODEL:-}
       - JWT_SECRET=${JWT_SECRET:?Set JWT_SECRET in .env (e.g. openssl rand -hex 32)}
       - DEBUG=false
+      # The coding agent reads and executes files on the host: never enable it in prod.
+      - AGENT_ENABLED=false
+      - AGENT_REQUIRE_ADMIN=true
+      - ALLOW_SQLITE_FALLBACK=false
       - GENERATED_IMAGES_DIR=/app/data/generated_images
       - DEFAULT_PROVIDER=${DEFAULT_PROVIDER:-coarena}
       - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:5173}

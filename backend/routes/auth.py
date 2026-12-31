@@ -85,7 +85,10 @@ async def get_current_user(authorization: str = Header(None)) -> Optional[dict]:
         return None
     if str(payload["sub"]).startswith(GUEST_ID_PREFIX) and payload.get("role") == "guest":
         return _guest_user(payload)
-    return await user_repo.find_by_id(payload["sub"])
+    user = await user_repo.find_by_id(payload["sub"])
+    if user and user.get("status") == "locked":
+        raise HTTPException(status_code=403, detail="Account is locked by administrator.")
+    return user
 
 
 def require_user(user: Optional[dict] = Depends(get_current_user)) -> dict:
@@ -139,7 +142,7 @@ async def register(req: RegisterRequest):
 @router.post("/login", response_model=AuthResponse)
 async def login(req: LoginRequest):
     """Log in with existing credentials."""
-    user = await user_repo.find_by_email(req.email)
+    user = await user_repo.find_by_email(req.email, allow_name=True)
     if not user:
         raise HTTPException(status_code=401, detail="Invalid email or password.")
 

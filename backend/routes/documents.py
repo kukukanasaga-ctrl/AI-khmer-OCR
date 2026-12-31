@@ -111,7 +111,8 @@ async def upload_document(
     import io
     from fastapi.concurrency import run_in_threadpool
 
-    raw = await file.read()
+    # Read at most one byte over the limit so a huge upload cannot exhaust memory.
+    raw = await file.read(settings.max_document_bytes + 1)
     if len(raw) > settings.max_document_bytes:
         raise HTTPException(
             status_code=413,

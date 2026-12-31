@@ -21,14 +21,32 @@ from config import settings as _settings
 JWT_SECRET_FILE = Path(__file__).resolve().parent.parent / "data" / ".jwt_secret"
 
 
+# Substrings that mark a copied .env.example value rather than a real secret.
+_PLACEHOLDER_JWT_MARKERS = ("your_", "changeme", "change-me", "placeholder", "_here")
+
+
+def _is_placeholder_jwt(value: str) -> bool:
+    lower = value.strip().lower()
+    return any(marker in lower for marker in _PLACEHOLDER_JWT_MARKERS)
+
+
 def _load_jwt_secret() -> str:
     """JWT_SECRET from the environment, or else a random one kept in data/.jwt_secret.
 
     Generating one means a fresh install (e.g. `docker compose up` on a new
     machine) works without manual setup, while sessions still survive restarts.
+    Refuses an example placeholder so a copied .env can never sign tokens with a
+    publicly known secret.
     """
-    configured = _settings.jwt_secret or os.environ.get("JWT_SECRET")
+    configured = (_settings.jwt_secret or os.environ.get("JWT_SECRET") or "").strip()
     if configured:
+        if _is_placeholder_jwt(configured):
+            raise RuntimeError(
+                "JWT_SECRET is still the example placeholder from .env.example. "
+                "Generate a real secret with `openssl rand -hex 32` and set JWT_SECRET."
+            )
+        if len(configured) < 32:
+            logger.warning("JWT_SECRET is shorter than 32 characters; use a longer random value.")
         return configured
     try:
         if JWT_SECRET_FILE.exists():
@@ -152,12 +170,20 @@ class UserRepository:
         async with self.session_maker() as s:
             return (await s.execute(select(func.count()).select_from(UserDB))).scalar_one()
 
-    async def find_by_email(self, email: str) -> Optional[dict]:
+    async def find_by_email(self, email: str, allow_name: bool = False) -> Optional[dict]:
+        """Look up an account by email; with allow_name, also by unique display name.
+
+        The name fallback is only for explicit sign-in (LoginRequest). Callers that
+        check whether an email is free must leave it off, or an account whose display
+        name equals the new email would falsely block registration.
+        """
         target = email.strip().lower()
         async with self.session_maker() as s:
             user = (await s.execute(select(UserDB).where(UserDB.email == target))).scalar_one_or_none()
             if user is not None:
                 return _user_dict(user)
+            if not allow_name:
+                return None
             # Allow signing in by display name only when exactly one account has it;
             # names aren't unique, so an ambiguous name must not pick an account.
             by_name = (await s.execute(

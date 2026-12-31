@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useDispatch } from "react-redux";
 import {
   ArrowLeft,
   ArrowRight,
@@ -1132,7 +1131,6 @@ function RelatedNews({ stories, onRead, onViewAll }: { stories: Story[]; onRead:
 /* ═══════════════════════ Main Panel ═══════════════════════ */
 
 export default function NewsPanel() {
-  const dispatch = useDispatch();
   const { t, locale } = useTranslation();
   const tn = t.newsPanel;
 
@@ -1285,7 +1283,7 @@ export default function NewsPanel() {
       url: story.url,
     });
     window.dispatchEvent(new CustomEvent("cambo-ask", { detail: { prompt } }));
-  }, [dispatch, locale, tn.askPrompt, tn.preparing]);
+  }, [locale, tn.askPrompt, tn.preparing]);
 
   const handleRead = useCallback((story: Story) => setSelectedArticle(story), []);
   const handleBack = useCallback(() => setSelectedArticle(null), []);

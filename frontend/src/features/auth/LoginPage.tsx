@@ -160,7 +160,7 @@ export default function LoginPage({ mode }: { mode: "signin" | "signup" }) {
       const res = await googleApi({ credential: response.credential }).unwrap();
       dispatch(setAuthCredentials({ user: res.user, token: res.access_token }));
       navigate({ name: "chat" });
-    } catch (err: any) {
+    } catch {
       toast.error("Google sign-in failed. Please try again.");
     }
   };

@@ -64,7 +64,8 @@ describe("MarkdownContent", () => {
 
   it("typesets math once the lazily loaded KaTeX chunk arrives", async () => {
     const { container } = render(<MarkdownContent content={"Area: $\\pi r^2$"} />);
-    await screen.findByText((_, el) => el?.classList.contains("katex") ?? false, undefined, { timeout: 5000 });
+    // Uses vitest.config.ts's 60s ceiling: the lazy KaTeX chunk can take >5s under load.
+    await screen.findByText((_, el) => el?.classList.contains("katex") ?? false);
     expect(container.querySelector(".katex")).not.toBeNull();
   });
 });

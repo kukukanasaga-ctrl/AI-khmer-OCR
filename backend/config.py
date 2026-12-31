@@ -54,6 +54,10 @@ class Settings(BaseSettings):
 
     # --- Database (PostgreSQL) ---
     database_url: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/cambo_ai"
+    # Local convenience only: when false (the default), an unreachable database
+    # stops startup instead of silently switching to a local SQLite file (which
+    # would split or lose data on an ephemeral production host).
+    allow_sqlite_fallback: bool = False
 
     # --- CORS ---
     # Production frontends must be listed explicitly in ALLOWED_ORIGINS
@@ -213,21 +217,30 @@ class Settings(BaseSettings):
 settings = Settings()
 
 
+_ENV_KEY_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+
+
 def update_env_variable(key: str, value: str) -> None:
     """Update a setting in memory and persist it to backend/.env when writable."""
+    if not _ENV_KEY_RE.fullmatch(key):
+        raise ValueError(f"Invalid environment variable name: {key!r}")
+    if any(ch in value for ch in ("\n", "\r", "\x00")):
+        raise ValueError(f"Value for {key} must be a single line.")
     setattr(settings, key.lower(), value)
     try:
         env_file = Path(__file__).resolve().parent / ".env"
+        line = f"{key}={value}"
         if not env_file.exists():
-            env_file.write_text(f"{key}={value}\n", encoding="utf-8")
+            env_file.write_text(f"{line}\n", encoding="utf-8")
             return
 
         content = env_file.read_text(encoding="utf-8")
         pattern = re.compile(rf"^{re.escape(key)}=.*$", re.MULTILINE)
         if pattern.search(content):
-            new_content = pattern.sub(f"{key}={value}", content)
+            # A callable replacement keeps backslashes in API keys literal.
+            new_content = pattern.sub(lambda _m: line, content)
         else:
-            new_content = content.rstrip() + f"\n{key}={value}\n"
+            new_content = content.rstrip() + f"\n{line}\n"
         env_file.write_text(new_content, encoding="utf-8")
     except Exception as e:
         logger.warning("Could not persist %s to .env: %s", key, e)
