@@ -1,10 +1,12 @@
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Check, Copy } from "lucide-react";
 import { highlightTokens } from "./syntaxHighlight";
+import { useTranslation } from "../../i18n/useTranslation";
 
 /** Transparent Glassmorphic Code Block with Modern Real-Coding Platform Multi-Color Syntax */
 /** `action`: an extra button for the header (e.g. "Open in Code Lab" in lessons). */
 export function CodeBlock({ code, language, action }: { code: string; language: string; action?: ReactNode }) {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   const [lineNumbers, setLineNumbers] = useState(false);
   // Tokenizing a long snippet is the expensive part of this block, and the code does not
@@ -41,23 +43,23 @@ export function CodeBlock({ code, language, action }: { code: string; language: 
         </div>
         <div className="flex items-center gap-2">
           {action}
-          <button type="button" onClick={() => setLineNumbers((value) => !value)} aria-pressed={lineNumbers} className="rounded px-2 py-1 text-[11px] text-[#A3AA9E] hover:bg-[#252D23] hover:text-[#F5F3EA]" title="Toggle line numbers">Lines</button>
+          <button type="button" onClick={() => setLineNumbers((value) => !value)} aria-pressed={lineNumbers} className="rounded px-2 py-1 text-[11px] text-[#A3AA9E] hover:bg-[#252D23] hover:text-[#F5F3EA]" title={t.a11y.toggleLineNumbers}>{t.a11y.lines}</button>
         <button
           type="button"
           onClick={handleCopy}
           className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-medium text-[#A3AA9E] hover:bg-[#252D23] hover:text-[#F5F3EA] cursor-pointer"
-          aria-label="Copy code snippet"
-          title="Copy code"
+          aria-label={t.a11y.copyCodeSnippet}
+          title={t.a11y.copyCode}
         >
           {copied ? (
             <>
               <Check className="h-3.5 w-3.5 text-emerald-400" />
-              <span className="text-emerald-400 font-semibold">Copied!</span>
+              <span className="text-emerald-400 font-semibold">{t.common.copied}</span>
             </>
           ) : (
             <>
               <Copy className="h-3.5 w-3.5" />
-              <span>Copy</span>
+              <span>{t.common.copy}</span>
             </>
           )}
         </button>

@@ -226,22 +226,34 @@ function formatRelative(iso: string, locale: Locale, justNow: string): string {
   }
 }
 
-/** One request per story and language, shared by the detail view and "Ask AI". */
-const summaryRequests = new Map<string, Promise<Summary>>();
+/**
+ * One request per story and language, shared by the detail view and "Ask AI". Entries expire so a
+ * re-opened story gets a fresh summary, and the cache is bounded so a long reading session does
+ * not keep every promise it ever made.
+ */
+const SUMMARY_TTL_MS = 10 * 60 * 1000;
+const SUMMARY_CACHE_LIMIT = 40;
+const summaryRequests = new Map<string, { at: number; request: Promise<Summary> }>();
 
 function fetchSummary(storyId: string, locale: Locale): Promise<Summary> {
   const key = `${storyId}:${locale}`;
-  let request = summaryRequests.get(key);
-  if (!request) {
-    request = fetch(`${API_BASE}/api/news/stories/${storyId}/summary?language=${locale}`, { headers: authHeaders() })
-      .then(async (res) => {
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.detail || "");
-        return data as Summary;
-      });
-    request.catch(() => summaryRequests.delete(key)); // a failure can be retried
-    summaryRequests.set(key, request);
+  const now = Date.now();
+  const cached = summaryRequests.get(key);
+  if (cached && now - cached.at < SUMMARY_TTL_MS) return cached.request;
+
+  const request = fetch(`${API_BASE}/api/news/stories/${storyId}/summary?language=${locale}`, { headers: authHeaders() })
+    .then(async (res) => {
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "");
+      return data as Summary;
+    });
+  request.catch(() => summaryRequests.delete(key)); // a failure can be retried
+  summaryRequests.delete(key);
+  if (summaryRequests.size >= SUMMARY_CACHE_LIMIT) {
+    const oldest = summaryRequests.keys().next().value;
+    if (oldest !== undefined) summaryRequests.delete(oldest);
   }
+  summaryRequests.set(key, { at: now, request });
   return request;
 }
 
@@ -1143,10 +1155,13 @@ export default function NewsPanel() {
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   /* ── Data fetching ── */
-  const refresh = useCallback(async () => {
+  /** `silent`: a background refresh that must not flash the list or replace a visible error. */
+  const refresh = useCallback(async (silent = false) => {
     const request = ++requestRef.current;
-    setLoading(true);
-    setError("");
+    if (!silent) {
+      setLoading(true);
+      setError("");
+    }
     try {
       let params = "";
       if (selectedDate) {
@@ -1160,17 +1175,24 @@ export default function NewsPanel() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || tn.loadFailed);
-      if (request === requestRef.current) setBriefing(data);
+      if (request === requestRef.current) {
+        setBriefing(data);
+        setError("");
+      }
     } catch (cause) {
-      if (request === requestRef.current) setError((cause instanceof Error && cause.message) || tn.loadFailed);
+      if (request === requestRef.current && !silent) {
+        setError((cause instanceof Error && cause.message) || tn.loadFailed);
+      }
     } finally {
-      if (request === requestRef.current) setLoading(false);
+      if (request === requestRef.current && !silent) setLoading(false);
     }
   }, [selectedDate, tn.loadFailed]);
 
   useEffect(() => {
     void refresh();
-    const timer = window.setInterval(() => void refresh(), 15 * 60 * 1000);
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") void refresh(true);
+    }, 15 * 60 * 1000);
     return () => window.clearInterval(timer);
   }, [refresh]);
 

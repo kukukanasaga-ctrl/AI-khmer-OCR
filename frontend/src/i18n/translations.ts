@@ -280,6 +280,7 @@ export interface TranslationSchema {
     webSearch: string;
     voiceInput: string;
     stopListening: string;
+    voiceLanguage: string;
     sendMessage: string;
     stopGenerating: string;
     clearInput: string;
@@ -311,9 +312,12 @@ export interface TranslationSchema {
     mentionKindDoc: string;
     mentionKindNews: string;
     mentionKindLesson: string;
+    mentionSeeAll: string;
   };
   files: {
     navMyFiles: string;
+    chooseFolder: string;
+    chooseFolderHint: string;
     title: string;
     subtitle: string;
     newFolder: string;
@@ -931,6 +935,120 @@ export interface TranslationSchema {
     categories: Record<string, string>;
     regions: { Cambodia: string; World: string };
   };
+  /** Screen-reader labels and other assistive text. */
+  a11y: {
+    breadcrumb: string;
+    moreActions: string;
+    sidebar: string;
+    mainNav: string;
+    renameConversation: string;
+    searchAndCommands: string;
+    scrollToBottom: string;
+    imagePreview: string;
+    downloadImage: string;
+    closePreview: string;
+    previousImage: string;
+    nextImage: string;
+    previewImage: string;
+    copyCode: string;
+    copyCodeSnippet: string;
+    lines: string;
+    toggleLineNumbers: string;
+    copyMessage: string;
+    helpfulResponse: string;
+    notHelpfulResponse: string;
+    markHelpful: string;
+    markHelpfulLocal: string;
+    markUnhelpful: string;
+    markUnhelpfulLocal: string;
+    shareResponse: string;
+    changeAvatar: string;
+    editorBreadcrumb: string;
+    resizePanels: string;
+    ocrReviewUnavailable: string;
+    ocrReviewHint: string;
+  };
+  /** The ⌘K command palette. */
+  palette: {
+    placeholder: string;
+    nothingMatches: string;
+    groupGoTo: string;
+    groupTools: string;
+    groupConversations: string;
+    toLight: string;
+    toDark: string;
+  };
+  /** The chat header bar and its share/export actions. */
+  chatBar: {
+    chat: string;
+    share: string;
+    export: string;
+    newConversation: string;
+    copied: string;
+    exported: string;
+    exportFailed: string;
+    you: string;
+    assistant: string;
+    responseTitle: string;
+    conversationTitle: string;
+  };
+  /** The profile editor in settings. */
+  profile: {
+    change: string;
+    guestUser: string;
+    guestAccess: string;
+    administrator: string;
+    verifiedMember: string;
+    displayName: string;
+    namePlaceholder: string;
+    uploadPhoto: string;
+    uploadHint: string;
+    presetLabel: string;
+    saving: string;
+    saveProfile: string;
+    notAnImage: string;
+    tooLarge: string;
+    imageLoaded: string;
+    selectedPreset: string;
+  };
+  /** The editor's find and replace bar. */
+  findBar: {
+    findPlaceholder: string;
+    replacePlaceholder: string;
+    close: string;
+    matchCase: string;
+    matchCount: string;
+    matches: string;
+    noMatches: string;
+    replace: string;
+    replaceAll: string;
+  };
+  /** Confirmation and prompt dialogs (replacing window.confirm / window.prompt). */
+  dialogs: {
+    leaveTitle: string;
+    leaveMessage: string;
+    leave: string;
+    proceed: string;
+    renameTitle: string;
+    renameLabel: string;
+  };
+  /** Editor chrome that is not part of the files/editor vocabulary yet. */
+  editorUi: {
+    more: string;
+    findAndReplace: string;
+    copyAllText: string;
+    attachToAskAi: string;
+    ocrBackendNote: string;
+    lightCanvas: string;
+    darkCanvas: string;
+    focusMode: string;
+    exitFocusMode: string;
+    aiSuggestion: string;
+    accept: string;
+    reject: string;
+    characters: string;
+    suggestionChanged: string;
+  };
 }
 
 export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
@@ -1202,6 +1320,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       webSearch: "ស្វែងរកតាមអ៊ីនធឺណិត",
       voiceInput: "បញ្ចូលសំឡេង",
       stopListening: "បញ្ឈប់ការស្តាប់",
+      voiceLanguage: "ភាសាសម្រាប់សំឡេង",
       sendMessage: "ផ្ញើសារ (Enter)",
       stopGenerating: "បញ្ឈប់ការបង្កើត",
       clearInput: "សម្អាតប្រអប់អក្សរ",
@@ -1233,9 +1352,12 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       mentionKindDoc: "ឯកសារ",
       mentionKindNews: "ព័ត៌មាន",
       mentionKindLesson: "មេរៀន",
+      mentionSeeAll: "មើលទាំងអស់ ({n})",
     },
     files: {
       navMyFiles: "ឯកសារ",
+      chooseFolder: "ជ្រើសរើសថត",
+      chooseFolderHint: "ឯកសារនឹងត្រូវបានរក្សាទុកក្នុងថតណា?",
       title: "ថតឯកសាររបស់ខ្ញុំ",
       subtitle: "ផ្ទុកឡើង PDF និងរូបភាព — Sastra AI នឹងចម្លងជាអត្ថបទដែលអ្នកអាចកែសម្រួលបាន។",
       newFolder: "ថតឯកសារថ្មី",
@@ -1934,6 +2056,113 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       },
       regions: { Cambodia: "កម្ពុជា", World: "ពិភពលោក" },
     },
+    a11y: {
+      breadcrumb: "ផ្លូវរុករកសន្ទនា",
+      moreActions: "សកម្មភាពច្រើនទៀត",
+      sidebar: "របារចំហៀង",
+      mainNav: "ម៉ឺនុយមេ",
+      renameConversation: "ប្ដូរឈ្មោះសន្ទនា៖ {title}",
+      searchAndCommands: "ស្វែងរក និងពាក្យបញ្ជា",
+      scrollToBottom: "រំកិលទៅខាងក្រោម",
+      imagePreview: "មើលរូបភាពជាមុន",
+      downloadImage: "ទាញយករូបភាព",
+      closePreview: "បិទការមើលជាមុន",
+      previousImage: "រូបភាពមុន",
+      nextImage: "រូបភាពបន្ទាប់",
+      previewImage: "រូបភាពទី {n}",
+      copyCode: "ចម្លងកូដ",
+      copyCodeSnippet: "ចម្លងអត្ថបទកូដ",
+      lines: "បន្ទាត់",
+      toggleLineNumbers: "បង្ហាញ ឬលាក់លេខបន្ទាត់",
+      copyMessage: "ចម្លងសារ",
+      helpfulResponse: "ចម្លើយមានប្រយោជន៍",
+      notHelpfulResponse: "ចម្លើយមិនមានប្រយោជន៍",
+      markHelpful: "សម្គាល់ថាមានប្រយោជន៍",
+      markHelpfulLocal: "សម្គាល់ថាមានប្រយោជន៍លើឧបករណ៍នេះ",
+      markUnhelpful: "សម្គាល់ថាមិនមានប្រយោជន៍",
+      markUnhelpfulLocal: "សម្គាល់ថាមិនមានប្រយោជន៍លើឧបករណ៍នេះ",
+      shareResponse: "ចែករំលែកចម្លើយ",
+      changeAvatar: "ប្ដូររូបភាពប្រវត្តិរូប",
+      editorBreadcrumb: "ផ្លូវរុករក",
+      resizePanels: "ប្ដូរទំហំផ្ទាំងឯកសារដើម និងអត្ថបទ",
+      ocrReviewUnavailable: "មិនមានការពិនិត្យ OCR",
+      ocrReviewHint: "សេវា OCR មិនផ្ដល់ទិន្នន័យភាពជឿជាក់ ឬការផ្ទៀងផ្ទាត់",
+    },
+    palette: {
+      placeholder: "ស្វែងរកសន្ទនា និងពាក្យបញ្ជា",
+      nothingMatches: "គ្មានអ្វីត្រូវនឹង «{query}» ទេ។",
+      groupGoTo: "ទៅកាន់",
+      groupTools: "ឧបករណ៍",
+      groupConversations: "សន្ទនា",
+      toLight: "ប្ដូរទៅផ្ទៃខាងក្រោមភ្លឺ",
+      toDark: "ប្ដូរទៅផ្ទៃខាងក្រោមងងឹត",
+    },
+    chatBar: {
+      chat: "ជជែក",
+      share: "ចែករំលែក",
+      export: "នាំចេញ",
+      newConversation: "សន្ទនាថ្មី",
+      copied: "បានចម្លងសន្ទនាទៅក្ដារត្រឡប់",
+      exported: "បាននាំចេញសន្ទនា",
+      exportFailed: "មិនអាចនាំចេញសន្ទនានេះបាន",
+      you: "អ្នក",
+      assistant: "Sastra AI",
+      responseTitle: "ចម្លើយពី Sastra AI",
+      conversationTitle: "Sastra AI — {title}",
+    },
+    profile: {
+      change: "ប្ដូរ",
+      guestUser: "អ្នកប្រើប្រាស់ភ្ញៀវ",
+      guestAccess: "ការចូលប្រើជាភ្ញៀវ",
+      administrator: "អ្នកគ្រប់គ្រង",
+      verifiedMember: "សមាជិកបានផ្ទៀងផ្ទាត់",
+      displayName: "ឈ្មោះបង្ហាញ",
+      namePlaceholder: "បញ្ចូលឈ្មោះពេញរបស់អ្នក",
+      uploadPhoto: "ផ្ទុករូបភាពផ្ទាល់ខ្លួន (JPG / PNG)",
+      uploadHint: "អតិបរមា 5MB • ប្ដូរទំហំដោយស្វ័យប្រវត្តិ",
+      presetLabel: "ឬជ្រើសរើសរូបភាពដាក់ជាមុន",
+      saving: "កំពុងរក្សាទុក...",
+      saveProfile: "រក្សាទុកប្រវត្តិរូប និងរូបភាព",
+      notAnImage: "សូមផ្ទុកឯកសាររូបភាព (PNG, JPG, WebP)",
+      tooLarge: "ឯកសាររូបភាពធំពេក (អតិបរមា 5MB)",
+      imageLoaded: "បានផ្ទុករូបភាពផ្ទាល់ខ្លួន! ចុច «រក្សាទុក» ដើម្បីអនុវត្ត។",
+      selectedPreset: "បានជ្រើសរើស {name}",
+    },
+    findBar: {
+      findPlaceholder: "ស្វែងរកអត្ថបទ",
+      replacePlaceholder: "ជំនួសដោយ",
+      close: "បិទស្វែងរក និងជំនួស",
+      matchCase: "ប្រកាស់អក្សរធំតូច",
+      matches: "{n} នៃ {total}",
+      noMatches: "គ្មានលទ្ធផល",
+      replace: "ជំនួស",
+      replaceAll: "ជំនួសទាំងអស់",
+      matchCount: "{n} លទ្ធផល",
+    },
+    dialogs: {
+      leaveTitle: "ចាកចេញដោយមិនរក្សាទុក?",
+      leaveMessage: "ការផ្លាស់ប្ដូរមិនទាន់ត្រូវបានរក្សាទុក។ ចាកចេញពីឯកសារនេះ?",
+      leave: "ចាកចេញ",
+      proceed: "បន្ត",
+      renameTitle: "ប្ដូរឈ្មោះឯកសារ",
+      renameLabel: "ឈ្មោះឯកសារ",
+    },
+    editorUi: {
+      more: "ច្រើនទៀត",
+      findAndReplace: "ស្វែងរក និងជំនួស",
+      copyAllText: "ចម្លងអត្ថបទទាំងអស់",
+      attachToAskAi: "ភ្ជាប់ទៅ សួរ AI",
+      ocrBackendNote: "ការពិនិត្យ OCR និងប្រវត្តិកំណែត្រូវការការគាំទ្រពី backend។",
+      lightCanvas: "ផ្ទៃក្រណាល់ភ្លឺ",
+      darkCanvas: "ផ្ទៃក្រណាល់ងងឹត",
+      focusMode: "របៀបផ្ដោតអារម្មណ៍",
+      exitFocusMode: "ចាកចេញពីរបៀបផ្ដោតអារម្មណ៍",
+      aiSuggestion: "សំណើពី AI",
+      accept: "ទទួលយក",
+      reject: "បដិសេធ",
+      characters: "{n} តួអក្សរ",
+      suggestionChanged: "អត្ថបទនេះបានប្ដូរបន្ទាប់ពីសំណើត្រូវបានបង្កើត។ សូមពិនិត្យម្តងទៀតមុននឹងអនុវត្ត។",
+    },
   },
 
   // ─────────────────────────────────────────────────────────────
@@ -2204,6 +2433,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       webSearch: "Web search",
       voiceInput: "Voice input",
       stopListening: "Stop listening",
+      voiceLanguage: "Voice language",
       sendMessage: "Send message (Enter)",
       stopGenerating: "Stop generating",
       clearInput: "Clear input",
@@ -2235,9 +2465,12 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       mentionKindDoc: "Document",
       mentionKindNews: "News story",
       mentionKindLesson: "Lesson",
+      mentionSeeAll: "See all {n}",
     },
     files: {
       navMyFiles: "Documents",
+      chooseFolder: "Choose a folder",
+      chooseFolderHint: "Which folder should this go into?",
       title: "My folder",
       subtitle: "Upload PDFs and images — Sastra AI transcribes them into text you can edit.",
       newFolder: "New folder",
@@ -2936,6 +3169,113 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       },
       regions: { Cambodia: "Cambodia", World: "World" },
     },
+    a11y: {
+      breadcrumb: "Conversation breadcrumb",
+      moreActions: "More actions",
+      sidebar: "Sidebar",
+      mainNav: "Main",
+      renameConversation: "Rename conversation: {title}",
+      searchAndCommands: "Search and commands",
+      scrollToBottom: "Scroll to bottom",
+      imagePreview: "Image preview",
+      downloadImage: "Download image",
+      closePreview: "Close preview",
+      previousImage: "Previous image",
+      nextImage: "Next image",
+      previewImage: "Preview {n}",
+      copyCode: "Copy code",
+      copyCodeSnippet: "Copy code snippet",
+      lines: "Lines",
+      toggleLineNumbers: "Toggle line numbers",
+      copyMessage: "Copy message",
+      helpfulResponse: "Helpful response",
+      notHelpfulResponse: "Not helpful response",
+      markHelpful: "Mark helpful",
+      markHelpfulLocal: "Mark helpful on this device",
+      markUnhelpful: "Mark unhelpful",
+      markUnhelpfulLocal: "Mark unhelpful on this device",
+      shareResponse: "Share response",
+      changeAvatar: "Change profile picture",
+      editorBreadcrumb: "Breadcrumb",
+      resizePanels: "Resize original and text panels",
+      ocrReviewUnavailable: "OCR review unavailable",
+      ocrReviewHint: "The OCR service does not supply confidence or verification data",
+    },
+    palette: {
+      placeholder: "Search conversations and commands",
+      nothingMatches: "Nothing matches “{query}”.",
+      groupGoTo: "Go to",
+      groupTools: "Tools",
+      groupConversations: "Conversations",
+      toLight: "Switch to light background",
+      toDark: "Switch to dark background",
+    },
+    chatBar: {
+      chat: "Chat",
+      share: "Share",
+      export: "Export",
+      newConversation: "New conversation",
+      copied: "Conversation copied to clipboard",
+      exported: "Conversation exported",
+      exportFailed: "Could not export this conversation",
+      you: "You",
+      assistant: "Sastra AI",
+      responseTitle: "Sastra AI response",
+      conversationTitle: "Sastra AI — {title}",
+    },
+    profile: {
+      change: "Change",
+      guestUser: "Guest User",
+      guestAccess: "Guest Access",
+      administrator: "Administrator",
+      verifiedMember: "Verified Member",
+      displayName: "Display Name",
+      namePlaceholder: "Enter your full name",
+      uploadPhoto: "Upload Custom Photo (JPG / PNG)",
+      uploadHint: "Max 5MB • Automatically scaled",
+      presetLabel: "Or Choose a Preset Avatar",
+      saving: "Saving...",
+      saveProfile: "Save Profile & Picture",
+      notAnImage: "Please upload an image file (PNG, JPG, WebP)",
+      tooLarge: "Image file is too large (max 5MB)",
+      imageLoaded: "Custom image loaded! Click Save to apply.",
+      selectedPreset: "Selected {name}",
+    },
+    findBar: {
+      findPlaceholder: "Find text",
+      replacePlaceholder: "Replace with",
+      close: "Close find and replace",
+      matchCase: "Match case",
+      matches: "{n} of {total}",
+      noMatches: "No matches",
+      replace: "Replace",
+      replaceAll: "Replace all",
+      matchCount: "{n} matches",
+    },
+    dialogs: {
+      leaveTitle: "Leave without saving?",
+      leaveMessage: "Changes have not been saved. Leave the document?",
+      leave: "Leave",
+      proceed: "Continue",
+      renameTitle: "Rename document",
+      renameLabel: "Document filename",
+    },
+    editorUi: {
+      more: "More",
+      findAndReplace: "Find and replace",
+      copyAllText: "Copy all text",
+      attachToAskAi: "Attach to Ask AI",
+      ocrBackendNote: "OCR review and version history require backend support.",
+      lightCanvas: "Light canvas",
+      darkCanvas: "Dark canvas",
+      focusMode: "Focus mode",
+      exitFocusMode: "Exit focus mode",
+      aiSuggestion: "AI suggestion",
+      accept: "Accept",
+      reject: "Reject",
+      characters: "{n} characters",
+      suggestionChanged: "This text changed after the suggestion was created. Review it again before applying.",
+    },
   },
 
   // ─────────────────────────────────────────────────────────────
@@ -3206,6 +3546,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       webSearch: "Recherche Web",
       voiceInput: "Saisie vocale",
       stopListening: "Arrêter l'écoute",
+      voiceLanguage: "Langue vocale",
       sendMessage: "Envoyer le message (Entrée)",
       stopGenerating: "Arrêter la génération",
       clearInput: "Effacer la saisie",
@@ -3237,9 +3578,12 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       mentionKindDoc: "Document",
       mentionKindNews: "Article",
       mentionKindLesson: "Leçon",
+      mentionSeeAll: "Voir les {n}",
     },
     files: {
       navMyFiles: "Document",
+      chooseFolder: "Choisir un dossier",
+      chooseFolderHint: "Dans quel dossier cela doit-il aller ?",
       title: "Mon dossier",
       subtitle: "Importez des PDF et des images — Sastra AI les transcrit en texte modifiable.",
       newFolder: "Nouveau dossier",
@@ -3938,6 +4282,113 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       },
       regions: { Cambodia: "Cambodge", World: "Monde" },
     },
+    a11y: {
+      breadcrumb: "Fil d'Ariane de la conversation",
+      moreActions: "Plus d'actions",
+      sidebar: "Barre latérale",
+      mainNav: "Navigation principale",
+      renameConversation: "Renommer la conversation : {title}",
+      searchAndCommands: "Recherche et commandes",
+      scrollToBottom: "Aller en bas",
+      imagePreview: "Aperçu de l'image",
+      downloadImage: "Télécharger l'image",
+      closePreview: "Fermer l'aperçu",
+      previousImage: "Image précédente",
+      nextImage: "Image suivante",
+      previewImage: "Aperçu {n}",
+      copyCode: "Copier le code",
+      copyCodeSnippet: "Copier l'extrait de code",
+      lines: "Lignes",
+      toggleLineNumbers: "Afficher ou masquer les numéros de ligne",
+      copyMessage: "Copier le message",
+      helpfulResponse: "Réponse utile",
+      notHelpfulResponse: "Réponse peu utile",
+      markHelpful: "Marquer comme utile",
+      markHelpfulLocal: "Marquer comme utile sur cet appareil",
+      markUnhelpful: "Marquer comme peu utile",
+      markUnhelpfulLocal: "Marquer comme peu utile sur cet appareil",
+      shareResponse: "Partager la réponse",
+      changeAvatar: "Changer la photo de profil",
+      editorBreadcrumb: "Fil d'Ariane",
+      resizePanels: "Redimensionner les panneaux original et texte",
+      ocrReviewUnavailable: "Vérification OCR indisponible",
+      ocrReviewHint: "Le service OCR ne fournit pas de données de confiance ou de vérification",
+    },
+    palette: {
+      placeholder: "Rechercher des conversations et des commandes",
+      nothingMatches: "Rien ne correspond à « {query} ».",
+      groupGoTo: "Aller à",
+      groupTools: "Outils",
+      groupConversations: "Conversations",
+      toLight: "Passer au fond clair",
+      toDark: "Passer au fond sombre",
+    },
+    chatBar: {
+      chat: "Discussion",
+      share: "Partager",
+      export: "Exporter",
+      newConversation: "Nouvelle conversation",
+      copied: "Conversation copiée dans le presse-papiers",
+      exported: "Conversation exportée",
+      exportFailed: "Impossible d'exporter cette conversation",
+      you: "Vous",
+      assistant: "Sastra AI",
+      responseTitle: "Réponse Sastra AI",
+      conversationTitle: "Sastra AI — {title}",
+    },
+    profile: {
+      change: "Changer",
+      guestUser: "Utilisateur invité",
+      guestAccess: "Accès invité",
+      administrator: "Administrateur",
+      verifiedMember: "Membre vérifié",
+      displayName: "Nom affiché",
+      namePlaceholder: "Saisissez votre nom complet",
+      uploadPhoto: "Importer une photo (JPG / PNG)",
+      uploadHint: "Max 5 Mo • Redimensionnée automatiquement",
+      presetLabel: "Ou choisir un avatar prédéfini",
+      saving: "Enregistrement...",
+      saveProfile: "Enregistrer le profil et la photo",
+      notAnImage: "Veuillez importer un fichier image (PNG, JPG, WebP)",
+      tooLarge: "Le fichier image est trop volumineux (max 5 Mo)",
+      imageLoaded: "Image personnalisée chargée ! Cliquez sur Enregistrer pour l'appliquer.",
+      selectedPreset: "{name} sélectionné",
+    },
+    findBar: {
+      findPlaceholder: "Rechercher du texte",
+      replacePlaceholder: "Remplacer par",
+      close: "Fermer la recherche et le remplacement",
+      matchCase: "Respecter la casse",
+      matches: "{n} sur {total}",
+      noMatches: "Aucune correspondance",
+      replace: "Remplacer",
+      replaceAll: "Tout remplacer",
+      matchCount: "{n} occurrences",
+    },
+    dialogs: {
+      leaveTitle: "Quitter sans enregistrer ?",
+      leaveMessage: "Les modifications n'ont pas été enregistrées. Quitter le document ?",
+      leave: "Quitter",
+      proceed: "Continuer",
+      renameTitle: "Renommer le document",
+      renameLabel: "Nom du fichier",
+    },
+    editorUi: {
+      more: "Plus",
+      findAndReplace: "Rechercher et remplacer",
+      copyAllText: "Copier tout le texte",
+      attachToAskAi: "Joindre à Demander à l'IA",
+      ocrBackendNote: "La vérification OCR et l'historique des versions nécessitent la prise en charge du serveur.",
+      lightCanvas: "Canevas clair",
+      darkCanvas: "Canevas sombre",
+      focusMode: "Mode concentration",
+      exitFocusMode: "Quitter le mode concentration",
+      aiSuggestion: "Suggestion de l'IA",
+      accept: "Accepter",
+      reject: "Refuser",
+      characters: "{n} caractères",
+      suggestionChanged: "Ce texte a changé depuis la création de la suggestion. Vérifiez-le avant de l'appliquer.",
+    },
   },
 
   // ─────────────────────────────────────────────────────────────
@@ -4208,6 +4659,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       webSearch: "搜索网络",
       voiceInput: "语音输入",
       stopListening: "停止录音",
+      voiceLanguage: "语音语言",
       sendMessage: "发送消息 (Enter)",
       stopGenerating: "停止生成",
       clearInput: "清空输入框",
@@ -4239,9 +4691,12 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       mentionKindDoc: "文档",
       mentionKindNews: "新闻",
       mentionKindLesson: "课程",
+      mentionSeeAll: "查看全部 {n} 项",
     },
     files: {
       navMyFiles: "文档",
+      chooseFolder: "选择文件夹",
+      chooseFolderHint: "要保存到哪个文件夹？",
       title: "我的文件夹",
       subtitle: "上传 PDF 和图片 —— Sastra AI 会将其转写为可编辑的文本。",
       newFolder: "新建文件夹",
@@ -4939,6 +5394,113 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
         government: "政府",
       },
       regions: { Cambodia: "柬埔寨", World: "国际" },
+    },
+    a11y: {
+      breadcrumb: "对话面包屑导航",
+      moreActions: "更多操作",
+      sidebar: "侧边栏",
+      mainNav: "主导航",
+      renameConversation: "重命名对话：{title}",
+      searchAndCommands: "搜索与命令",
+      scrollToBottom: "滚动到底部",
+      imagePreview: "图片预览",
+      downloadImage: "下载图片",
+      closePreview: "关闭预览",
+      previousImage: "上一张图片",
+      nextImage: "下一张图片",
+      previewImage: "预览 {n}",
+      copyCode: "复制代码",
+      copyCodeSnippet: "复制代码片段",
+      lines: "行号",
+      toggleLineNumbers: "显示或隐藏行号",
+      copyMessage: "复制消息",
+      helpfulResponse: "回答有帮助",
+      notHelpfulResponse: "回答没有帮助",
+      markHelpful: "标记为有帮助",
+      markHelpfulLocal: "在此设备上标记为有帮助",
+      markUnhelpful: "标记为没有帮助",
+      markUnhelpfulLocal: "在此设备上标记为没有帮助",
+      shareResponse: "分享回答",
+      changeAvatar: "更换头像",
+      editorBreadcrumb: "面包屑导航",
+      resizePanels: "调整原文与文本面板大小",
+      ocrReviewUnavailable: "无法进行 OCR 校对",
+      ocrReviewHint: "OCR 服务不提供置信度或校验数据",
+    },
+    palette: {
+      placeholder: "搜索对话和命令",
+      nothingMatches: "没有与“{query}”匹配的内容。",
+      groupGoTo: "前往",
+      groupTools: "工具",
+      groupConversations: "对话",
+      toLight: "切换到浅色背景",
+      toDark: "切换到深色背景",
+    },
+    chatBar: {
+      chat: "聊天",
+      share: "分享",
+      export: "导出",
+      newConversation: "新对话",
+      copied: "对话已复制到剪贴板",
+      exported: "对话已导出",
+      exportFailed: "无法导出此对话",
+      you: "你",
+      assistant: "Sastra AI",
+      responseTitle: "Sastra AI 的回答",
+      conversationTitle: "Sastra AI — {title}",
+    },
+    profile: {
+      change: "更换",
+      guestUser: "访客用户",
+      guestAccess: "访客访问",
+      administrator: "管理员",
+      verifiedMember: "已验证成员",
+      displayName: "显示名称",
+      namePlaceholder: "输入您的全名",
+      uploadPhoto: "上传自定义照片（JPG / PNG）",
+      uploadHint: "最大 5MB • 自动缩放",
+      presetLabel: "或选择预设头像",
+      saving: "保存中...",
+      saveProfile: "保存资料和图片",
+      notAnImage: "请上传图片文件（PNG、JPG、WebP）",
+      tooLarge: "图片文件过大（最大 5MB）",
+      imageLoaded: "自定义图片已加载！点击“保存”以应用。",
+      selectedPreset: "已选择 {name}",
+    },
+    findBar: {
+      findPlaceholder: "查找文本",
+      replacePlaceholder: "替换为",
+      close: "关闭查找和替换",
+      matchCase: "区分大小写",
+      matches: "第 {n} 个，共 {total} 个",
+      noMatches: "无匹配项",
+      replace: "替换",
+      replaceAll: "全部替换",
+      matchCount: "{n} 个匹配项",
+    },
+    dialogs: {
+      leaveTitle: "不保存就离开？",
+      leaveMessage: "更改尚未保存。要离开此文档吗？",
+      leave: "离开",
+      proceed: "继续",
+      renameTitle: "重命名文档",
+      renameLabel: "文档文件名",
+    },
+    editorUi: {
+      more: "更多",
+      findAndReplace: "查找和替换",
+      copyAllText: "复制全部文本",
+      attachToAskAi: "附加到“询问 AI”",
+      ocrBackendNote: "OCR 校对和版本历史需要后端支持。",
+      lightCanvas: "浅色画布",
+      darkCanvas: "深色画布",
+      focusMode: "专注模式",
+      exitFocusMode: "退出专注模式",
+      aiSuggestion: "AI 建议",
+      accept: "接受",
+      reject: "拒绝",
+      characters: "{n} 个字符",
+      suggestionChanged: "此文本在建议创建后已更改。请先重新检查再应用。",
     },
   },
 };

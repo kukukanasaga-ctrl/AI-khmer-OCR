@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ClipboardEvent, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type ClipboardEvent, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { cn } from "../../../lib/utils";
 import type { Paper, Shape, WorkspaceBlock, WorkspaceContent, WorkspacePage } from "../types";
 import { TYPE_DEFAULTS, blockCss, paperLen, paperPx, sanitizeHtml } from "./blocks";
@@ -94,6 +94,14 @@ function Sheet({ page, ...props }: PagePaneProps & { page: WorkspacePage }) {
   const [overflowScale, setOverflowScale] = useState(1);
   const flowing = page.blocks.filter((b) => !b.frame);
   const free = flowing.length < page.blocks.length;
+  const { pageRef } = props;
+  const setArticleRef = useCallback(
+    (el: HTMLElement | null) => {
+      ref.current = el;
+      pageRef(page.index, el);
+    },
+    [page.index, pageRef],
+  );
 
   // The sheet grows when the text is longer than the paper: mark where the paper ends
   // and compute a responsive scale factor so "Fit to page" shrinks text to fit cleanly.
@@ -125,10 +133,7 @@ function Sheet({ page, ...props }: PagePaneProps & { page: WorkspacePage }) {
   return (
     <>
     <article
-      ref={(el) => {
-        ref.current = el;
-        props.pageRef(page.index, el);
-      }}
+      ref={setArticleRef}
       aria-label={labels.page(page.index + 1)}
       // Free layout: a click on the empty page lets go of the selection, like a slide.
       onPointerDown={free ? (e) => { if (e.target === e.currentTarget || e.target === flowRef.current) props.onDeselect(); } : undefined}
@@ -206,6 +211,14 @@ function TextBlock({ block, paper, selectedId, labels, onSelect, onHtml, onSplit
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const setBlockRef = useCallback(
+    (el: HTMLDivElement | null) => {
+      ref.current = el;
+      blockRef(block.id, el);
+    },
+    [block.id, blockRef],
+  );
+
   const emit = () => ref.current && onHtml(block.id, sanitizeHtml(ref.current.innerHTML));
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -241,10 +254,7 @@ function TextBlock({ block, paper, selectedId, labels, onSelect, onHtml, onSplit
 
   return (
     <div
-      ref={(el) => {
-        ref.current = el;
-        blockRef(block.id, el);
-      }}
+      ref={setBlockRef}
       contentEditable
       suppressContentEditableWarning
       role="textbox"
@@ -290,12 +300,11 @@ function TableBlock({ block, paper, selectedId, labels, onSelect, onCellHtml, on
   const css = blockCss(block, docStyle);
   // A table without lines still shows faint guides here, so its cells can be found; exports have none.
   const border = table.borderless ? "1px dashed rgba(120, 113, 108, 0.35)" : `max(1px, ${paperLen(1)}) solid ${docStyle.borderColor}`;
+  const setTableRef = useCallback((el: HTMLDivElement | null) => blockRef(block.id, el), [block.id, blockRef]);
 
   return (
     <div
-      ref={(el) => {
-        blockRef(block.id, el);
-      }}
+      ref={setTableRef}
       tabIndex={-1}
       role="group"
       aria-label={labels.block(block)}

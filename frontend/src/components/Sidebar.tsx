@@ -20,7 +20,7 @@ import {
   BadgeCheck,
   MessageCircle,
 } from "lucide-react";
-import { navigate, useRoute } from "../lib/route";
+import { fmt, navigate, useRoute } from "../lib/route";
 
 import { deleteConversation, renameConversation, type SavedConversation } from "../features/conversations/conversationsSlice";
 import { resetChat, setSessionId, setMessages, type ChatState } from "../features/chat/chatSlice";
@@ -217,7 +217,7 @@ export default memo(function Sidebar({
             ? "translate-x-0 opacity-100 pointer-events-auto"
             : "-translate-x-full md:translate-x-0 opacity-0 md:opacity-100 pointer-events-none md:pointer-events-auto",
         )}
-        aria-label="Sidebar"
+        aria-label={t.a11y.sidebar}
       >
         <div className="flex h-full w-full max-w-[85vw] flex-col p-3 shrink-0 overflow-hidden">
           {/* ── Brand: lives here and nowhere else ── */}
@@ -272,12 +272,12 @@ export default memo(function Sidebar({
               }}
               className="amber-cta flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-[13px] font-semibold transition-all cursor-pointer active:scale-[0.99]"
             >
-              + New conversation
+              + {t.chatBar.newConversation}
             </button>
           </div>
 
           {/* ── Destinations: every one of them is a route ── */}
-          <nav className="mt-3 shrink-0 space-y-1" aria-label="Main">
+          <nav className="mt-3 shrink-0 space-y-1" aria-label={t.a11y.mainNav}>
             {navItems.filter((item) => item.show).map(({ key, to, active, icon: Icon, label }) => (
               <button
                 key={key}
@@ -347,7 +347,7 @@ export default memo(function Sidebar({
                               if (e.key === "Escape") setRenamingId(null);
                             }}
                             maxLength={120}
-                            aria-label={`Rename conversation: ${conv.title}`}
+                            aria-label={fmt(t.a11y.renameConversation, { title: conv.title })}
                             className="w-full rounded-lg border border-amber-500/60 bg-surface px-2.5 py-1.5 font-khmer text-[13px] text-stone-900 focus:outline-none dark:text-zinc-100"
                           />
                         </div>
@@ -418,8 +418,8 @@ export default memo(function Sidebar({
                                 setRenamingId(conv.id);
                               }}
                               className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-stone-500 transition-colors hover:bg-surface hover:text-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 dark:text-zinc-400 dark:hover:text-amber-400"
-                              aria-label={`Rename conversation: ${conv.title}`}
-                              title="Rename conversation"
+                              aria-label={fmt(t.a11y.renameConversation, { title: conv.title })}
+                              title={fmt(t.a11y.renameConversation, { title: conv.title })}
                             >
                               <Pencil className="h-3.5 w-3.5" />
                             </button>

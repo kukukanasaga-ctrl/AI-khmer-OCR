@@ -1,8 +1,13 @@
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { preprocessLaTeX } from "../../lib/utils";
 import { MarkdownContent } from "./MarkdownContent";
 import { contentNeedsMath } from "./useMathPlugins";
+
+vi.mock("../../i18n/useTranslation", async () => {
+  const { TRANSLATIONS } = await import("../../i18n/translations");
+  return { useTranslation: () => ({ t: TRANSLATIONS.en, locale: "en" as const }) };
+});
 
 afterEach(cleanup);
 

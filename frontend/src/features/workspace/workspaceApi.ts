@@ -48,12 +48,36 @@ export const workspaceApi = createApi({
       query: () => "/files",
       providesTags: [{ type: "Files" }],
     }),
-    uploadFile: b.mutation<WorkspaceFile, { folderId: string; file: File }>({
-      query: ({ folderId, file }) => {
-        const body = new FormData();
-        body.append("file", file);
-        return { url: `/folders/${folderId}/files`, method: "POST", body };
-      },
+    uploadFile: b.mutation<WorkspaceFile, { folderId: string; file: File; onProgress?: (fraction: number) => void }>({
+      // XHR rather than fetch: only XHR reports how much of the body has been sent, which is
+      // what makes a 25 MB scan feel like it is moving.
+      queryFn: ({ folderId, file, onProgress }, api) =>
+        new Promise<{ data: WorkspaceFile } | { error: FetchBaseQueryError }>((resolve) => {
+          const xhr = new XMLHttpRequest();
+          xhr.open("POST", `${API_BASE}/api/workspace/folders/${folderId}/files`);
+          for (const [k, v] of Object.entries(authHeaders())) xhr.setRequestHeader(k, v);
+          xhr.upload.onprogress = (e) => {
+            if (e.lengthComputable) onProgress?.(e.loaded / e.total);
+          };
+          xhr.onload = () => {
+            let data: unknown = null;
+            try {
+              data = JSON.parse(xhr.responseText);
+            } catch {
+              /* not JSON */
+            }
+            if (xhr.status >= 200 && xhr.status < 300) {
+              resolve({ data: data as WorkspaceFile });
+              return;
+            }
+            if (xhr.status === 401) api.dispatch(logout());
+            resolve({ error: { status: xhr.status, data: data ?? xhr.responseText } as FetchBaseQueryError });
+          };
+          xhr.onerror = () => resolve({ error: { status: "FETCH_ERROR", error: "Network error" } as FetchBaseQueryError });
+          const body = new FormData();
+          body.append("file", file);
+          xhr.send(body);
+        }),
       invalidatesTags: (_r, _e, { folderId }) => [{ type: "Files", id: folderId }, { type: "Files" }, "Folders"],
     }),
     createDocument: b.mutation<WorkspaceFile, { folderId: string; name: string; content: WorkspaceContent }>({

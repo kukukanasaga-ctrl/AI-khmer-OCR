@@ -36,6 +36,7 @@ import {
 } from "./features/chat/chatApi";
 import { API_BASE, authHeaders } from "./config/api";
 import { navigate, useRoute } from "./lib/route";
+import { useTranslation } from "./i18n/useTranslation";
 import Sidebar from "./components/Sidebar";
 import ChatContainer from "./components/ChatContainer";
 import ChatInput from "./components/ChatInput";
@@ -68,6 +69,7 @@ const PageFallback = () => (
 );
 
 export default function App() {
+  const { t } = useTranslation();
   const dispatch = useDispatch<AppDispatch>();
   const route = useRoute();
   const { sessionId, messages, isStreaming, processingStage, generationError, generationStopped } = useSelector(
@@ -739,9 +741,10 @@ export default function App() {
                   type="button"
                   onClick={scrollToBottom}
                   className="absolute bottom-32 left-1/2 z-30 -translate-x-1/2 rounded-full border border-line-strong bg-surface/95 px-3 py-1.5 text-xs font-medium text-stone-900 backdrop-blur-md transition-colors hover:border-gold/70 dark:text-stone-100 cursor-pointer"
-                  title="Scroll to bottom"
+                  title={t.a11y.scrollToBottom}
+                  aria-label={t.a11y.scrollToBottom}
                 >
-                  ↓
+                  <span aria-hidden="true">↓</span>
                 </button>
               )}
 

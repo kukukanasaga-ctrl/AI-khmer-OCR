@@ -1,4 +1,4 @@
-import { useEffect, useImperativeHandle, useMemo, useRef, useState, type ComponentType, type KeyboardEvent, type Ref } from "react";
+import { useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type ComponentType, type KeyboardEvent, type Ref } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { AtSign, BookOpen, Check, CheckCircle2, ChevronLeft, ChevronRight, FileImage, FileText, Globe, GraduationCap, Layers, Loader2, Newspaper, Sparkles } from "lucide-react";
 import { useTranslation } from "../../i18n/useTranslation";
@@ -27,6 +27,8 @@ interface MentionPickerProps {
   onResetQuery: () => void;
   onClose: () => void;
   plusMenu?: boolean;
+  /** The row the arrow keys are on, and the list it is in, for the composer's aria-activedescendant. */
+  onActiveRow?: (rowId: string | undefined, listboxId: string) => void;
   ref?: Ref<MentionPickerHandle>;
 }
 
@@ -72,7 +74,7 @@ const grouped = (group: string, rows: Row[]) => rows.map((r, i) => (i === 0 ? { 
  * The chat box's "@" menu: Documents, News and Learning, then the items of each, to attach to the
  * next message. Typing after "@" on the first page searches all three.
  */
-export default function MentionPicker({ query, onPick, onResetQuery, onClose, plusMenu = false, ref }: MentionPickerProps) {
+export default function MentionPicker({ query, onPick, onResetQuery, onClose, plusMenu = false, onActiveRow, ref }: MentionPickerProps) {
   const { t: all, locale } = useTranslation();
   const dispatch = useDispatch();
   const t = all.input;
@@ -88,6 +90,7 @@ export default function MentionPicker({ query, onPick, onResetQuery, onClose, pl
   const [level, setLevel] = useState<Level>({ kind: "root" });
   const [active, setActive] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
+  const listboxId = useId();
   const q = query.trim().toLowerCase();
   const searching = level.kind === "root" && !!q;
 
@@ -109,9 +112,9 @@ export default function MentionPicker({ query, onPick, onResetQuery, onClose, pl
     return [...seen.values()];
   }, [topics.data]);
 
-  const enter = (next: Level) => {
+  const enter = (next: Level, keepQuery = false) => {
     setLevel(next);
-    onResetQuery();
+    if (!keepQuery) onResetQuery();
   };
   const back = () => {
     setLevel(level.kind === "major" ? { kind: "learn" } : { kind: "root" });
@@ -187,10 +190,24 @@ export default function MentionPicker({ query, onPick, onResetQuery, onClose, pl
       },
     }));
   } else if (searching) {
+    // Each source shows its best few hits and, when there are more, a row that opens the rest.
+    const seeAll = (next: Level, total: number): Row => ({
+      key: `all:${next.kind}`,
+      icon: ChevronRight,
+      title: fmt(t.mentionSeeAll, { n: total }),
+      opens: true,
+      choose: () => enter(next, true),
+    });
+    const docHits = docs.filter((f) => has(q, f.name));
+    const newsHits = stories.filter((s) => has(q, s.title, s.source));
+    const topicHits = (topics.data ?? []).filter(topicMatches);
     rows = [
-      ...grouped(t.mentionDocuments, docs.filter((f) => has(q, f.name)).slice(0, PER_GROUP).map(docRow)),
-      ...grouped(t.mentionNews, stories.filter((s) => has(q, s.title, s.source)).slice(0, PER_GROUP).map(newsRow)),
-      ...grouped(t.mentionLearning, (topics.data ?? []).filter(topicMatches).slice(0, PER_GROUP).map((e) => topicRow(e, true))),
+      ...grouped(t.mentionDocuments, docHits.slice(0, PER_GROUP).map(docRow)),
+      ...(docHits.length > PER_GROUP ? [seeAll({ kind: "docs" }, docHits.length)] : []),
+      ...grouped(t.mentionNews, newsHits.slice(0, PER_GROUP).map(newsRow)),
+      ...(newsHits.length > PER_GROUP ? [seeAll({ kind: "news" }, newsHits.length)] : []),
+      ...grouped(t.mentionLearning, topicHits.slice(0, PER_GROUP).map((e) => topicRow(e, true))),
+      ...(topicHits.length > PER_GROUP ? [seeAll({ kind: "learn" }, topicHits.length)] : []),
     ];
   } else if (level.kind === "docs") {
     rows = docs.filter((f) => has(q, f.name)).slice(0, MAX_ROWS).map(docRow);
@@ -246,6 +263,11 @@ export default function MentionPicker({ query, onPick, onResetQuery, onClose, pl
   useEffect(() => {
     listRef.current?.querySelector<HTMLElement>(`[data-index="${active}"]`)?.scrollIntoView?.({ block: "nearest" });
   }, [active]);
+
+  const activeRowId = rows[active] ? `${listboxId}-row-${active}` : undefined;
+  useEffect(() => {
+    onActiveRow?.(activeRowId, listboxId);
+  }, [activeRowId, listboxId, onActiveRow]);
 
   useEffect(() => {
     if (!plusMenu) return;
@@ -312,6 +334,7 @@ export default function MentionPicker({ query, onPick, onResetQuery, onClose, pl
   return (
     <div
       ref={listRef}
+      id={listboxId}
       role={plusMenu ? "dialog" : "listbox"}
       aria-label={title}
       className="absolute bottom-full left-0 right-0 z-40 mb-3 max-h-80 overflow-y-auto rounded-2xl border border-gold/50 bg-surface/98 p-2 shadow-2xl shadow-black/20 dark:shadow-black/90 backdrop-blur-2xl scrollbar-thin animate-fade-in"
@@ -357,6 +380,7 @@ export default function MentionPicker({ query, onPick, onResetQuery, onClose, pl
               {r.group && <p className="px-3 pb-1 pt-2 font-khmer text-[11px] font-semibold text-stone-500" role="presentation">{r.group}</p>}
               <button
                 type="button"
+                id={`${listboxId}-row-${i}`}
                 role={plusMenu ? "button" : "option"}
                 aria-selected={plusMenu ? undefined : i === active}
                 aria-pressed={r.key === "web-search" || level.kind === "models" ? !!r.selected : undefined}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { Loader2 } from "lucide-react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { cn } from "../../../lib/utils";
@@ -171,12 +171,12 @@ function PageLayer({ pageIndex, content, selectedId, showBoxes, mode, onSelect, 
 
 function ImagePage(props: OriginalPaneProps & { url: string }) {
   const scaledWidth = props.sheetWidth && props.sheetWidth > 0 ? props.sheetWidth : null;
+  const { pageRef } = props;
+  const setPageRef = useCallback((el: HTMLDivElement | null) => pageRef(0, el), [pageRef]);
   return (
     <div className={cn("mx-auto flex flex-col items-center px-4 py-5 sm:px-6", scaledWidth ? "w-fit min-w-full" : "w-full max-w-3xl")}>
       <div
-        ref={(el) => {
-          props.pageRef(0, el);
-        }}
+        ref={setPageRef}
         style={scaledWidth ? { width: scaledWidth } : undefined}
         className={cn(
           "relative rounded-md shadow-[0_2px_12px_rgba(20,24,19,0.08),0_12px_32px_rgba(20,24,19,0.10)] ring-1 ring-black/[0.06] dark:shadow-[0_12px_40px_rgba(0,0,0,0.5)] dark:ring-white/10",
@@ -208,6 +208,14 @@ function PdfPage({ index, doc, ...props }: OriginalPaneProps & { index: number; 
   const [aspect, setAspect] = useState(1.414);
   const [rendered, setRendered] = useState(false);
   const scaledWidth = props.sheetWidth && props.sheetWidth > 0 ? props.sheetWidth : null;
+  const { pageRef } = props;
+  const setHolderRef = useCallback(
+    (el: HTMLDivElement | null) => {
+      holderRef.current = el;
+      pageRef(index, el);
+    },
+    [index, pageRef],
+  );
 
   // Render when the page scrolls near the viewport.
   useEffect(() => {
@@ -263,10 +271,7 @@ function PdfPage({ index, doc, ...props }: OriginalPaneProps & { index: number; 
 
   return (
     <div
-      ref={(el) => {
-        holderRef.current = el;
-        props.pageRef(index, el);
-      }}
+      ref={setHolderRef}
       className={cn(
         "relative rounded-md bg-white shadow-[0_2px_12px_rgba(20,24,19,0.08),0_12px_32px_rgba(20,24,19,0.10)] ring-1 ring-black/[0.06] dark:shadow-[0_12px_40px_rgba(0,0,0,0.5)] dark:ring-white/10",
         !scaledWidth && "w-full",

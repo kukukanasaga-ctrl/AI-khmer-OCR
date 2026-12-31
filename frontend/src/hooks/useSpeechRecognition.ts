@@ -12,7 +12,7 @@ export function getLangLabel(lang: SpeechLang): string {
 }
 
 export interface UseSpeechRecognitionOptions {
-  /** Called with the final transcript when recognition completes */
+  /** Called once with the whole transcript when recognition ends */
   onResult?: (transcript: string) => void;
   /** Called on error */
   onError?: (error: string) => void;
@@ -27,11 +27,11 @@ export interface UseSpeechRecognitionReturn {
   interim: string;
   /** The language being recognized */
   lang: SpeechLang;
-  /** Set the recognition language */
+  /** Set the recognition language (ends an active session so the new language applies) */
   setLang: (lang: SpeechLang) => void;
   /** Start listening */
   start: () => void;
-  /** Stop listening and return the final transcript */
+  /** Stop listening; the transcript is delivered when recognition ends */
   stop: () => void;
   /** Toggle between Khmer and English */
   toggleLang: () => void;
@@ -59,12 +59,18 @@ export function useSpeechRecognition(
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const finalRef = useRef("");
   const interimRef = useRef("");
+  const deliveredRef = useRef(false);
 
   // Cleanup on unmount
   useEffect(() => {
     return () => {
-      recognitionRef.current?.abort();
+      const recognition = recognitionRef.current;
       recognitionRef.current = null;
+      if (!recognition) return;
+      recognition.onresult = null;
+      recognition.onerror = null;
+      recognition.onend = null;
+      try { recognition.abort(); } catch { /* noop */ }
     };
   }, []);
 
@@ -81,15 +87,33 @@ export function useSpeechRecognition(
     return recognition;
   }, [supported, lang]);
 
+  /** Hands the accumulated text to the caller exactly once per session. */
+  const deliver = useCallback(() => {
+    if (deliveredRef.current) return;
+    deliveredRef.current = true;
+    const transcript = `${finalRef.current} ${interimRef.current}`.trim();
+    finalRef.current = "";
+    interimRef.current = "";
+    setInterim("");
+    if (transcript) onResult?.(transcript);
+  }, [onResult]);
+
+  const detach = useCallback((recognition: SpeechRecognition) => {
+    recognition.onresult = null;
+    recognition.onerror = null;
+    recognition.onend = null;
+    try { recognition.abort(); } catch { /* noop */ }
+  }, []);
+
   const start = useCallback(() => {
     if (!supported) {
       onError?.("Speech recognition is not supported in this browser. Try Chrome or Edge.");
       return;
     }
 
-    // Clean up previous instance
+    // Clean up previous instance: its handlers must not deliver into this session.
     if (recognitionRef.current) {
-      try { recognitionRef.current.abort(); } catch { /* noop */ }
+      detach(recognitionRef.current);
       recognitionRef.current = null;
     }
 
@@ -101,6 +125,7 @@ export function useSpeechRecognition(
 
     finalRef.current = "";
     interimRef.current = "";
+    deliveredRef.current = false;
     setInterim("");
 
     recognition.onresult = (event: SpeechRecognitionEvent) => {
@@ -126,7 +151,6 @@ export function useSpeechRecognition(
     recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
       console.warn("Speech recognition error:", event.error, event.message);
       setListening(false);
-      setInterim("");
 
       const messages: Record<string, string> = {
         "not-allowed": "Microphone access was denied. Please allow microphone permissions and try again.",
@@ -141,16 +165,12 @@ export function useSpeechRecognition(
       if (msg) onError?.(msg);
     };
 
+    // Recognition ends on its own or after stop(); either way this is the only place the
+    // transcript is delivered, so the last words are never dropped or sent twice.
     recognition.onend = () => {
       setListening(false);
-      // If recognition ends on its own (not via stop()), return the accumulated text
-      const transcript = (finalRef.current + " " + interimRef.current).trim();
-      finalRef.current = "";
-      interimRef.current = "";
-      setInterim("");
-      if (transcript) {
-        onResult?.(transcript);
-      }
+      if (recognitionRef.current === recognition) recognitionRef.current = null;
+      deliver();
     };
 
     try {
@@ -162,7 +182,7 @@ export function useSpeechRecognition(
       onError?.("Failed to start speech recognition. Please try again.");
       setListening(false);
     }
-  }, [supported, initRecognition, onError, lang, onResult]);
+  }, [supported, initRecognition, onError, lang, detach, deliver]);
 
   const stop = useCallback(() => {
     const recognition = recognitionRef.current;
@@ -170,38 +190,28 @@ export function useSpeechRecognition(
       setListening(false);
       return;
     }
-
     try {
       recognition.stop();
     } catch {
-      // Ignore if already stopped
-    }
-    recognitionRef.current = null;
-    setListening(false);
-
-    const transcript = (finalRef.current + " " + interim).trim();
-    setInterim("");
-    finalRef.current = "";
-    interimRef.current = "";
-
-    if (transcript) {
-      onResult?.(transcript);
-    }
-  }, [onResult, interim]);
-
-  const setLang = useCallback((newLang: SpeechLang) => {
-    const wasListening = listening;
-    if (wasListening) {
-      try { recognitionRef.current?.stop(); } catch { /* noop */ }
+      // Already stopped: nothing will fire onend, so deliver what we have.
       recognitionRef.current = null;
       setListening(false);
+      deliver();
+    }
+  }, [deliver]);
+
+  const setLang = useCallback((newLang: SpeechLang) => {
+    // An active session keeps the language it started with, so end it first.
+    const recognition = recognitionRef.current;
+    if (recognition) {
+      try { recognition.stop(); } catch { /* noop */ }
     }
     setLangState(newLang);
-  }, [listening]);
+  }, []);
 
   const toggleLang = useCallback(() => {
-    setLangState(prev => prev === "km-KH" ? "en-US" : "km-KH");
-  }, []);
+    setLang(lang === "km-KH" ? "en-US" : "km-KH");
+  }, [lang, setLang]);
 
   return {
     supported,

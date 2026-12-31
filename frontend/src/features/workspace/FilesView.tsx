@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "react-hot-toast";
 import {
@@ -66,6 +66,7 @@ import {
 import { TemplateGallery } from "./templates/TemplateGallery";
 import type { DocTemplate } from "./templates/catalog";
 import { ZoomControls } from "./editor/ZoomControls";
+import { Modal } from "./editor/Dialogs";
 import { clampZoom, computeFitZoom, useElementSize, usePinchZoom, type ZoomMode } from "./editor/zoom";
 import type { WorkspaceContent, WorkspaceFile, WorkspaceFolder } from "./types";
 import { formatBytes, toIso } from "./format";
@@ -1158,19 +1159,24 @@ function FilesHome({ folders, loading }: { folders: WorkspaceFolder[]; loading: 
   const [page, setPage] = useState(0);
 
   const [dragging, setDragging] = useState(false);
-  const [uploading, setUploading] = useState<string[]>([]);
+  const [uploading, setUploading] = useState<UploadItem[]>([]);
+  const [folderPick, setFolderPick] = useState<{ resolve: (id: string | null) => void } | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
   const files = useMemo(() => allFiles ?? [], [allFiles]);
   const folderNames = useMemo(() => new Map(folders.map((f) => [f.id, f.name])), [folders]);
 
+  // Sorting and the search keys are built once per data change, so a keystroke only pays for a scan.
+  const sorted = useMemo(() => [...files].sort((a, b) => b.updated_at - a.updated_at), [files]);
+  const searchKeys = useMemo(
+    () => new Map(sorted.map((f) => [f.id, `${f.name} ${folderNames.get(f.folder_id) ?? ""}`.toLowerCase()])),
+    [sorted, folderNames],
+  );
+  const deferredQuery = useDeferredValue(query);
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return files
-      .filter((f) => matchesFilter(f, filter))
-      .filter((f) => !q || `${f.name} ${folderNames.get(f.folder_id) ?? ""}`.toLowerCase().includes(q))
-      .sort((a, b) => b.updated_at - a.updated_at);
-  }, [files, filter, query, folderNames]);
+    const q = deferredQuery.trim().toLowerCase();
+    return sorted.filter((f) => matchesFilter(f, filter) && (!q || (searchKeys.get(f.id) ?? "").includes(q)));
+  }, [sorted, searchKeys, filter, deferredQuery]);
 
   const featured = filtered[0] ?? null;
   const recent = filtered.slice(1);
@@ -1178,12 +1184,20 @@ function FilesHome({ folders, loading }: { folders: WorkspaceFolder[]; loading: 
   const currentPage = Math.min(page, pages - 1);
   const shown = recent.slice(currentPage * HOME_PAGE_SIZE, (currentPage + 1) * HOME_PAGE_SIZE);
 
-  // Refresh the home list while any document is still transcribing.
-  const anyProcessing = files.some((f) => f.status === "processing");
+  // Transcription can run for minutes: poll slowly, only while something is transcribing, never
+  // while the tab is hidden — and catch up as soon as it comes back.
+  const anyProcessing = useMemo(() => files.some((f) => f.status === "processing"), [files]);
   useEffect(() => {
     if (!anyProcessing) return;
-    const timer = window.setInterval(() => void refetch(), 2500);
-    return () => window.clearInterval(timer);
+    const refresh = () => {
+      if (document.visibilityState === "visible") void refetch();
+    };
+    const timer = window.setInterval(refresh, 5000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
   }, [anyProcessing, refetch]);
 
   const openFile = useCallback((f: WorkspaceFile) => navigate({ name: "edit", fileId: f.id }), []);
@@ -1231,39 +1245,51 @@ function FilesHome({ folders, loading }: { folders: WorkspaceFolder[]; loading: 
     }
   };
 
-  // Upload without a folder: reuse the first folder, or create a default one.
+  // Nothing on this screen names a folder, so ask rather than quietly dropping the file into
+  // whichever folder happens to sort first. With no folders yet there is only one answer.
   const ensureFolderId = async (): Promise<string | null> => {
-    if (folders[0]) return folders[0].id;
-    try {
-      const folder = await createFolder({ name: "My Documents" }).unwrap();
-      return folder.id;
-    } catch (err) {
-      toast.error(apiErrorMessage(err, t.files.failed));
-      return null;
+    if (folders.length === 0) {
+      try {
+        const folder = await createFolder({ name: "My Documents" }).unwrap();
+        return folder.id;
+      } catch (err) {
+        toast.error(apiErrorMessage(err, t.files.failed));
+        return null;
+      }
     }
+    return new Promise((resolve) => setFolderPick({ resolve }));
   };
 
   const uploadAll = async (list: FileList | File[]) => {
     const folderId = await ensureFolderId();
     if (!folderId) return;
-    let ok = 0;
-    for (const file of Array.from(list)) {
+    const batch = Date.now();
+    const accepted = Array.from(list).flatMap((file, i) => {
       if (!isSupported(file)) {
         toast.error(fmt(t.files.unsupported, { name: file.name }));
-        continue;
+        return [];
       }
       if (file.size > MAX_BYTES) {
         toast.error(fmt(t.files.tooBig, { name: file.name }));
-        continue;
+        return [];
       }
-      setUploading((u) => [...u, file.name]);
+      return [{ id: `${batch}-${i}`, file }];
+    });
+    setUploading((u) => [...u, ...accepted.map(({ id, file }) => ({ id, name: file.name, progress: 0 }))]);
+    let ok = 0;
+    for (const { id, file } of accepted) {
       try {
-        await uploadFile({ folderId, file }).unwrap();
+        await uploadFile({
+          folderId,
+          file,
+          onProgress: (fraction) =>
+            setUploading((u) => u.map((item) => (item.id === id ? { ...item, progress: fraction } : item))),
+        }).unwrap();
         ok += 1;
       } catch (err) {
         toast.error(fmt(t.files.uploadFailed, { name: file.name, reason: apiErrorMessage(err, t.files.failed) }));
       } finally {
-        setUploading((u) => u.filter((n) => n !== file.name));
+        setUploading((u) => u.filter((item) => item.id !== id));
       }
     }
     if (ok > 0) toast.success(fmt(t.files.uploaded, { n: ok }));
@@ -1383,7 +1409,7 @@ function FilesHome({ folders, loading }: { folders: WorkspaceFolder[]; loading: 
           </nav>
         )}
 
-        <UploadingList names={uploading} />
+        <UploadingList items={uploading} />
 
         <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(16rem,1fr)]">
           {/* ── Left column: featured + recent ── */}
@@ -1579,6 +1605,48 @@ function FilesHome({ folders, loading }: { folders: WorkspaceFolder[]; loading: 
           </form>
         </div>
       )}
+      {folderPick && (
+        <Modal
+          open
+          title={t.files.chooseFolder}
+          onCancel={() => {
+            folderPick.resolve(null);
+            setFolderPick(null);
+          }}
+        >
+          <p className="mt-2 text-[13px] text-stone-600 dark:text-stone-300">{t.files.chooseFolderHint}</p>
+          <ul className="mt-3 max-h-[50vh] space-y-1 overflow-y-auto scrollbar-thin">
+            {folders.map((f) => (
+              <li key={f.id}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    folderPick.resolve(f.id);
+                    setFolderPick(null);
+                  }}
+                  className="flex w-full items-center gap-2 rounded-xl border border-line px-3 py-2 text-left text-[13px] font-medium text-stone-700 transition-colors hover:bg-raised dark:text-stone-200 cursor-pointer"
+                >
+                  <Folder className="h-4 w-4 shrink-0 text-amber-700 dark:text-gold" />
+                  <span className="min-w-0 flex-1 truncate">{f.name}</span>
+                  <span className="shrink-0 text-[11px] tabular-nums text-stone-400">{f.file_count}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-4 flex justify-end">
+            <button
+              type="button"
+              onClick={() => {
+                folderPick.resolve(null);
+                setFolderPick(null);
+              }}
+              className="rounded-xl border border-line px-3.5 py-2 text-[13px] font-semibold text-stone-700 hover:bg-raised dark:text-stone-200 cursor-pointer"
+            >
+              {t.files.cancel}
+            </button>
+          </div>
+        </Modal>
+      )}
       {gallery}
     </div>
   );
@@ -1598,18 +1666,38 @@ function DropOverlay() {
   );
 }
 
-function UploadingList({ names }: { names: string[] }) {
+/** One file in flight; `id` is unique per attempt so two files with the same name stay separate. */
+type UploadItem = { id: string; name: string; progress: number };
+
+function UploadingList({ items }: { items: UploadItem[] }) {
   const { t } = useTranslation();
-  if (names.length === 0) return null;
+  if (items.length === 0) return null;
   return (
     <ul className="mt-3 space-y-2">
-      {names.map((upName, i) => (
-        <li key={`up-${i}-${upName}`} className="flex items-center gap-3 rounded-xl border border-gold/30 bg-surface/80 px-4 py-2.5">
-          <Loader2 className="h-4 w-4 animate-spin text-amber-700 dark:text-gold" />
-          <span className="min-w-0 flex-1 truncate text-sm text-foreground">{upName}</span>
-          <span className="font-khmer text-[12px] text-muted-foreground">{t.files.uploading}</span>
-        </li>
-      ))}
+      {items.map((item) => {
+        const percent = Math.round(item.progress * 100);
+        return (
+          <li key={item.id} className="rounded-xl border border-gold/30 bg-surface/80 px-4 py-2.5">
+            <div className="flex items-center gap-3">
+              <Loader2 className="h-4 w-4 animate-spin text-amber-700 dark:text-gold" />
+              <span className="min-w-0 flex-1 truncate text-sm text-foreground">{item.name}</span>
+              <span className="font-khmer text-[12px] tabular-nums text-muted-foreground">
+                {percent > 0 ? `${percent}%` : t.files.uploading}
+              </span>
+            </div>
+            <div
+              role="progressbar"
+              aria-label={item.name}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={percent}
+              className="mt-2 h-1 overflow-hidden rounded-full bg-gold/20"
+            >
+              <div className="h-full rounded-full bg-gold transition-[width] duration-150" style={{ width: `${percent}%` }} />
+            </div>
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -1850,7 +1938,7 @@ function FolderFiles({ folder }: { folder: WorkspaceFolder }) {
   const [query, setQueryState] = useState("");
   const [page, setPage] = useState(0);
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [uploading, setUploading] = useState<string[]>([]);
+  const [uploading, setUploading] = useState<UploadItem[]>([]);
   const [dragging, setDragging] = useState(false);
   const [menu, setMenu] = useState<"upload" | "folder" | "sort" | null>(null);
   const [confirm, setConfirm] = useState<"folder" | "selection" | null>(null);
@@ -1922,25 +2010,34 @@ function FolderFiles({ folder }: { folder: WorkspaceFolder }) {
 
   const uploadAll = async (list: FileList | File[], fromFolder = false) => {
     let skipped = 0;
-    let ok = 0;
-    for (const file of Array.from(list)) {
+    const batch = Date.now();
+    const accepted = Array.from(list).flatMap((file, i) => {
       if (!isSupported(file)) {
         if (fromFolder) skipped += 1;
         else toast.error(fmt(t.files.unsupported, { name: file.name }));
-        continue;
+        return [];
       }
       if (file.size > MAX_BYTES) {
         toast.error(fmt(t.files.tooBig, { name: file.name }));
-        continue;
+        return [];
       }
-      setUploading((u) => [...u, file.name]);
+      return [{ id: `${batch}-${i}`, file }];
+    });
+    setUploading((u) => [...u, ...accepted.map(({ id, file }) => ({ id, name: file.name, progress: 0 }))]);
+    let ok = 0;
+    for (const { id, file } of accepted) {
       try {
-        await uploadFile({ folderId: folder.id, file }).unwrap();
+        await uploadFile({
+          folderId: folder.id,
+          file,
+          onProgress: (fraction) =>
+            setUploading((u) => u.map((item) => (item.id === id ? { ...item, progress: fraction } : item))),
+        }).unwrap();
         ok += 1;
       } catch (err) {
         toast.error(fmt(t.files.uploadFailed, { name: file.name, reason: apiErrorMessage(err, t.files.failed) }));
       } finally {
-        setUploading((u) => u.filter((n) => n !== file.name));
+        setUploading((u) => u.filter((item) => item.id !== id));
       }
     }
     if (skipped) toast(fmt(t.files.skippedFiles, { n: skipped }));
@@ -2106,7 +2203,7 @@ function FolderFiles({ folder }: { folder: WorkspaceFolder }) {
 
           {!empty && all.length > 0 && <FilterPills files={all} value={filter} onChange={setFilter} />}
 
-          <UploadingList names={uploading} />
+          <UploadingList items={uploading} />
 
           <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(16rem,1fr)]">
             {/* ── Left column: the folder's documents ── */}

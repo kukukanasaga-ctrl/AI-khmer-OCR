@@ -20,7 +20,7 @@ import type { MessageRef, RefKind } from "../types/chat";
 import type { WorkspaceFile } from "../features/workspace/types";
 import { fmt } from "../lib/route";
 import type { RootState } from "../store";
-import { useSpeechRecognition } from "../hooks/useSpeechRecognition";
+import { getLangLabel, useSpeechRecognition } from "../hooks/useSpeechRecognition";
 
 const MAX_LENGTH = 4000;
 // One line of 16px text plus padding; the box grows up to INPUT_MAX_HEIGHT, then scrolls.
@@ -56,7 +56,12 @@ export default function ChatInput({
   const dispatch = useDispatch();
   const { t } = useTranslation();
   const [value, setValue] = useState("");
+  // Escape hides the "/" picker without touching what was typed; retyping "/" reopens it.
+  const [slashDismissed, setSlashDismissed] = useState(false);
   const pickerRef = useRef<DocPickerHandle>(null);
+  const valueRef = useRef(value);
+  const dictationBaseRef = useRef("");
+  const dictationActiveRef = useRef(false);
 
   const ref = useRef<HTMLTextAreaElement>(null);
   const composingRef = useRef(false);
@@ -68,7 +73,7 @@ export default function ChatInput({
   const attachments = useSelector((s: RootState) => s.chat.attachments);
   const workspaceDocs = useSelector((s: RootState) => s.chat.workspaceDocs);
   // "/" at the start opens the picker of the user's Files folders and documents.
-  const pickerOpen = value.startsWith("/");
+  const pickerOpen = value.startsWith("/") && !slashDismissed;
 
   // "@" opens the menu of documents, news and lessons to attach (Esc hides it for that "@").
   const mentionRef = useRef<MentionPickerHandle>(null);
@@ -77,6 +82,11 @@ export default function ChatInput({
   const mention = pickerOpen ? null : findMention(value, caret);
   if (!mention && dismissedAt !== null) setDismissedAt(null);
   const mentionOpen = !!mention && mention.start !== dismissedAt;
+  // What the composer tells a screen reader about the open list (the caret never leaves the textarea).
+  const [mentionAria, setMentionAria] = useState<{ listboxId: string; rowId?: string } | null>(null);
+  const reportActiveRow = useCallback((rowId: string | undefined, listboxId: string) => {
+    setMentionAria((prev) => (prev && prev.listboxId === listboxId && prev.rowId === rowId ? prev : { listboxId, rowId }));
+  }, []);
 
   const placeCaret = (at: number) => {
     setCaret(at);
@@ -117,6 +127,7 @@ export default function ChatInput({
 
   const pickDocument = (file: WorkspaceFile) => {
     setValue("");
+    setSlashDismissed(false);
     userTypedRef.current = false;
     onSend(fmt(t.input.summarizeDoc, { name: file.name }), { docs: [{ id: file.id, name: file.name }] });
   };
@@ -132,12 +143,24 @@ export default function ChatInput({
     return () => window.removeEventListener("cambo-attach-doc", onAttachDoc);
   }, [dispatch]);
 
-  const handleTranscript = useCallback((transcript: string) => {
-    const trimmed = transcript.trim();
-    if (!trimmed) return;
-    setValue(trimmed);
-    ref.current?.focus();
+  useEffect(() => {
+    valueRef.current = value;
+  }, [value]);
+
+  /** Dictation is appended to what was already typed instead of replacing it. */
+  const joinDictation = useCallback((base: string, spoken: string) => {
+    const text = spoken.trim();
+    if (!text) return base;
+    const joined = base.trimEnd() ? `${base.trimEnd()} ${text}` : text;
+    return joined.slice(0, MAX_LENGTH);
   }, []);
+
+  const handleTranscript = useCallback((transcript: string) => {
+    // Typing during dictation wins: never overwrite what the user wrote themselves.
+    if (!transcript.trim() || userTypedRef.current) return;
+    setValue(joinDictation(dictationBaseRef.current, transcript));
+    ref.current?.focus();
+  }, [joinDictation]);
 
   const handleError = useCallback((error: string) => {
     if (!error) return;
@@ -180,10 +203,21 @@ export default function ChatInput({
   }, []);
 
   useEffect(() => {
-    if (speech.listening && speech.interim && !userTypedRef.current) {
-      setValue(speech.interim);
+    if (speech.listening) {
+      if (!dictationActiveRef.current) {
+        dictationActiveRef.current = true;
+        dictationBaseRef.current = valueRef.current;
+      }
+    } else {
+      dictationActiveRef.current = false;
     }
-  }, [speech.listening, speech.interim]);
+  }, [speech.listening]);
+
+  useEffect(() => {
+    if (speech.listening && speech.interim && !userTypedRef.current) {
+      setValue(joinDictation(dictationBaseRef.current, speech.interim));
+    }
+  }, [speech.listening, speech.interim, joinDictation]);
 
   async function handleImages(files: FileList | File[]) {
     for (const file of Array.from(files)) {
@@ -257,9 +291,10 @@ export default function ChatInput({
 
   const handleSubmit = () => {
     const trimmed = value.trim();
-    if ((!trimmed && attachments.length === 0) || disabled) return;
+    if ((!trimmed && attachments.length === 0) || disabled || isStreaming) return;
     onSend(trimmed);
     setValue("");
+    setSlashDismissed(false);
     userTypedRef.current = false;
     if (ref.current) {
       ref.current.style.height = `${INPUT_MIN_HEIGHT}px`;
@@ -283,7 +318,7 @@ export default function ChatInput({
             query={value.slice(1)}
             onPick={pickDocument}
             onResetQuery={() => setValue("/")}
-            onClose={() => setValue("")}
+            onClose={() => setSlashDismissed(true)}
           />
         )}
         {plusMenuOpen ? (
@@ -304,6 +339,7 @@ export default function ChatInput({
             onPick={pickRef}
             onResetQuery={resetMentionQuery}
             onClose={() => setDismissedAt(mention.start)}
+            onActiveRow={reportActiveRow}
           />
         ) : null}
 
@@ -403,6 +439,7 @@ export default function ChatInput({
               value={value}
               onChange={(e) => {
                 setValue(e.target.value);
+                if (!e.target.value.startsWith("/")) setSlashDismissed(false);
                 setCaret(e.target.selectionStart ?? e.target.value.length);
                 userTypedRef.current = true;
                 setPlusMenuOpen(false);
@@ -413,17 +450,25 @@ export default function ChatInput({
               onCompositionStart={() => (composingRef.current = true)}
               onCompositionEnd={() => (composingRef.current = false)}
               placeholder={t.input.placeholder}
-              disabled={disabled}
               rows={1}
               maxLength={MAX_LENGTH}
               aria-label={t.input.placeholder}
               aria-describedby="chat-input-shortcuts"
+              aria-expanded={mentionOpen || undefined}
+              aria-controls={mentionOpen ? mentionAria?.listboxId : undefined}
+              aria-activedescendant={mentionOpen ? mentionAria?.rowId : undefined}
               title={t.input.shortcuts}
               style={{ minHeight: `${INPUT_MIN_HEIGHT}px`, overflowY: "hidden" }}
               className="chat-copy min-w-0 flex-1 resize-none bg-transparent px-1 py-1.5 text-[15.5px] leading-[1.55] text-stone-900 dark:text-[#F5F3EA] placeholder:text-stone-500 dark:placeholder:text-[#A3AA9E] focus:outline-none scrollbar-thin sm:text-base"
             />
             {value.length > 200 && (
-              <span className="hidden shrink-0 select-none font-mono text-[10px] tabular-nums text-stone-500 sm:inline">
+              <span
+                role="status"
+                className={cn(
+                  "shrink-0 select-none font-mono text-[10px] tabular-nums",
+                  value.length >= MAX_LENGTH * 0.95 ? "text-rose-500" : "text-stone-500",
+                )}
+              >
                 {value.length}/{MAX_LENGTH}
               </span>
             )}
@@ -432,6 +477,7 @@ export default function ChatInput({
                 type="button"
                 onClick={() => {
                   setValue("");
+                  setSlashDismissed(false);
                   userTypedRef.current = false;
                   if (ref.current) {
                     ref.current.style.height = `${INPUT_MIN_HEIGHT}px`;
@@ -465,6 +511,18 @@ export default function ChatInput({
               >
                 <Paperclip className="h-[18px] w-[18px]" />
               </button>
+
+              {speech.supported && (
+                <button
+                  type="button"
+                  onClick={speech.toggleLang}
+                  className="hidden h-9 shrink-0 items-center justify-center rounded-full px-2 font-khmer text-[11px] font-semibold text-stone-500 transition-colors hover:bg-black/[0.06] hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 dark:text-zinc-300 dark:hover:bg-white/[0.08] dark:hover:text-white sm:inline-flex cursor-pointer"
+                  title={`${t.input.voiceLanguage}: ${getLangLabel(speech.lang)}`}
+                  aria-label={`${t.input.voiceLanguage}: ${getLangLabel(speech.lang)}`}
+                >
+                  {getLangLabel(speech.lang)}
+                </button>
+              )}
 
               {speech.supported && (
                 <button

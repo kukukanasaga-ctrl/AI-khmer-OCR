@@ -3,10 +3,12 @@ import { Share2, Download, Plus, ChevronRight, MoreHorizontal } from "lucide-rea
 import { toast } from "react-hot-toast";
 import type { Message } from "../types/chat";
 import { SidebarToggle } from "./SidebarToggle";
+import { fmt } from "../lib/route";
+import { useTranslation } from "../i18n/useTranslation";
 
-function transcript(title: string, messages: Message[]): string {
+function transcript(title: string, messages: Message[], you: string, assistant: string): string {
   const body = messages
-    .map((m) => `${m.role === "user" ? "You" : "Sastra AI"}:\n${m.content}`)
+    .map((m) => `${m.role === "user" ? you : assistant}:\n${m.content}`)
     .join("\n\n");
   return `# ${title}\n\n${body}\n`;
 }
@@ -21,6 +23,7 @@ export default memo(function ChatTopBar({
   messages: Message[];
   onNewChat: () => void;
 }) {
+  const { t } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -32,14 +35,14 @@ export default memo(function ChatTopBar({
     return () => document.removeEventListener("mousedown", close);
   }, [menuOpen]);
   const handleShare = async () => {
-    const text = transcript(title, messages);
+    const text = transcript(title, messages, t.chatBar.you, t.chatBar.assistant);
     try {
       if (navigator.share) {
-        await navigator.share({ title: `Sastra AI — ${title}`, text });
+        await navigator.share({ title: fmt(t.chatBar.conversationTitle, { title }), text });
         return;
       }
       await navigator.clipboard.writeText(text);
-      toast.success("Conversation copied to clipboard");
+      toast.success(t.chatBar.copied);
     } catch {
       /* dismissed or clipboard blocked */
     }
@@ -47,7 +50,7 @@ export default memo(function ChatTopBar({
 
   const handleExport = () => {
     try {
-      const blob = new Blob([transcript(title, messages)], { type: "text/markdown;charset=utf-8" });
+      const blob = new Blob([transcript(title, messages, t.chatBar.you, t.chatBar.assistant)], { type: "text/markdown;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -56,9 +59,9 @@ export default memo(function ChatTopBar({
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      toast.success("Conversation exported");
+      toast.success(t.chatBar.exported);
     } catch {
-      toast.error("Could not export this conversation");
+      toast.error(t.chatBar.exportFailed);
     }
   };
 
@@ -66,10 +69,10 @@ export default memo(function ChatTopBar({
     <header className="relative z-20 flex shrink-0 items-center gap-2 border-b border-line bg-transparent px-3 py-2.5 sm:px-5 dark:border-white/[0.07]">
       <SidebarToggle className="h-8 w-8 rounded-lg border-transparent bg-transparent shadow-none hover:bg-raised" />
       <nav
-        aria-label="Conversation breadcrumb"
+        aria-label={t.a11y.breadcrumb}
         className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px]"
       >
-        <span className="shrink-0 text-stone-500 dark:text-zinc-500">Chat</span>
+        <span className="shrink-0 text-stone-500 dark:text-zinc-500">{t.chatBar.chat}</span>
         <ChevronRight className="h-3.5 w-3.5 shrink-0 text-stone-400 dark:text-zinc-600" aria-hidden="true" />
         <span className="truncate font-medium text-stone-800 dark:text-zinc-100">{title}</span>
       </nav>
@@ -80,8 +83,8 @@ export default memo(function ChatTopBar({
             type="button"
             onClick={() => setMenuOpen((o) => !o)}
             className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface/70 px-2.5 text-[12px] font-medium text-stone-600 transition-colors hover:border-amber-500/40 hover:text-amber-700 dark:border-white/10 dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:text-amber-300 cursor-pointer"
-            title="More actions"
-            aria-label="More actions"
+            title={t.a11y.moreActions}
+            aria-label={t.a11y.moreActions}
             aria-expanded={menuOpen}
           >
             <MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
@@ -94,7 +97,7 @@ export default memo(function ChatTopBar({
                 className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12px] font-medium text-stone-700 transition-colors hover:bg-raised hover:text-amber-700 dark:text-zinc-200 dark:hover:text-amber-300 cursor-pointer"
               >
                 <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-                Share
+                {t.chatBar.share}
               </button>
               <button
                 type="button"
@@ -102,7 +105,7 @@ export default memo(function ChatTopBar({
                 className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12px] font-medium text-stone-700 transition-colors hover:bg-raised hover:text-amber-700 dark:text-zinc-200 dark:hover:text-amber-300 cursor-pointer"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                Export
+                {t.chatBar.export}
               </button>
             </div>
           )}
@@ -111,10 +114,10 @@ export default memo(function ChatTopBar({
           type="button"
           onClick={onNewChat}
           className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface/70 px-2.5 text-[12px] font-medium text-stone-600 transition-colors hover:border-amber-500/40 hover:text-amber-700 dark:border-white/10 dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:text-amber-300 cursor-pointer"
-          title="New chat"
+          title={t.chatBar.newConversation}
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-          <span className="hidden md:inline">New conversation</span>
+          <span className="hidden md:inline">{t.chatBar.newConversation}</span>
         </button>
       </div>
     </header>

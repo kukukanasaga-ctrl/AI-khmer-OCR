@@ -26,6 +26,7 @@ import {
 import { setResponseLanguage } from "../../chat/chatSlice";
 import type { Locale } from "../../../i18n/translations";
 import { useTranslation } from "../../../i18n/useTranslation";
+import { ConfirmDialog, PromptDialog } from "./Dialogs";
 import { cn } from "../../../lib/utils";
 import { fmt, navigate } from "../../../lib/route";
 import { API_BASE, authHeaders, downloadAuthenticated } from "../../../config/api";
@@ -77,6 +78,7 @@ import { formatBytes, typeLabel } from "../format";
 import { SidePanel, type TableOp } from "./SidePanel";
 import { SidebarToggle } from "../../../components/SidebarToggle";
 import { blocksToCheck, findTextRanges, keepPresent, setUncertainHighlight } from "./uncertain";
+import { countInHtml, replaceInHtml } from "./findReplace";
 import { ZoomControls } from "./ZoomControls";
 import { clampZoom, computeFitZoom, stepZoom, useElementSize, usePinchZoom, type ZoomMode } from "./zoom";
 
@@ -101,6 +103,8 @@ type HistoryAction =
   | { type: "redo" };
 
 const MAX_HISTORY = 100;
+// Keystrokes this close together in the same block or cell are one undo step.
+const TYPING_WINDOW = 1500;
 
 function historyReducer(s: History, a: HistoryAction): History {
   switch (a.type) {
@@ -247,12 +251,16 @@ export default function EditorView({ fileId }: { fileId: string }) {
   const [busy, setBusy] = useState<"rewrite" | "translate" | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [leaveOpen, setLeaveOpen] = useState(false);
+  const [renameOpen, setRenameOpen] = useState(false);
+  const [retranscribeOpen, setRetranscribeOpen] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
   const [darkCanvas, setDarkCanvas] = useState(false);
   const [split, setSplit] = useState(45);
   const [findOpen, setFindOpen] = useState(false);
   const [findText, setFindText] = useState("");
   const [replaceWith, setReplaceWith] = useState("");
+  const [matchCase, setMatchCase] = useState(false);
   const [suggestion, setSuggestion] = useState<{ id: string; source: string; proposed: string } | null>(null);
   const [mode, setMode] = useState<ToolMode>("select");
   const [railOpen, setRailOpenState] = useState(() => readPref("sastra_editor_rail", window.innerWidth >= 1024));
@@ -272,7 +280,12 @@ export default function EditorView({ fileId }: { fileId: string }) {
   contentRef.current = hist.content;
   const versionRef = useRef(0);
   const editCount = useRef(0);
-  const lastRecordAt = useRef(0);
+  // Typing is grouped per block and per cell, so an edit anywhere else starts its own undo step
+  // instead of disappearing into the burst before it.
+  const lastTextAt = useRef(0);
+  const lastTextId = useRef<string | null>(null);
+  const lastCellAt = useRef(0);
+  const lastCellKey = useRef<string | null>(null);
   const loaded = useRef(false);
   const saving = useRef(false);
   const pendingFocus = useRef<{ id: string; atEnd: boolean } | null>(null);
@@ -280,6 +293,11 @@ export default function EditorView({ fileId }: { fileId: string }) {
   const originalPages = useRef(new Map<number, HTMLElement>());
   const editedPages = useRef(new Map<number, HTMLElement>());
   const originalScroller = useRef<HTMLDivElement>(null);
+  // Stable for the component's life: a fresh callback on every render would make React detach
+  // and re-attach every page and block ref on each keystroke.
+  const originalPageRef = useMemo(() => trackIn(originalPages.current), []);
+  const blockRef = useMemo(() => trackIn(blockEls.current), []);
+  const editedPageRef = useMemo(() => trackIn(editedPages.current), []);
 
   const [saveContent] = useSaveContentMutation();
   const [retranscribe] = useRetranscribeMutation();
@@ -374,10 +392,15 @@ export default function EditorView({ fileId }: { fileId: string }) {
 
   /* ───────── Editing ───────── */
 
-  const commit = useCallback((next: WorkspaceContent, opts: { record?: boolean; remount?: boolean } = {}) => {
+  const commit = useCallback((next: WorkspaceContent, opts: { record?: boolean; remount?: boolean; typing?: boolean } = {}) => {
     editCount.current += 1;
     dispatch({ type: "edit", content: next, record: opts.record ?? true });
     if (opts.remount) setRev((r) => r + 1);
+    // Anything that is not typing ends the burst: the next keystroke must open a new undo step.
+    if (!opts.typing) {
+      lastTextAt.current = 0;
+      lastCellAt.current = 0;
+    }
     markUnsaved();
   }, [markUnsaved]);
 
@@ -445,12 +468,15 @@ export default function EditorView({ fileId }: { fileId: string }) {
       const c = contentRef.current;
       if (!c) return;
       const now = Date.now();
-      const record = now - lastRecordAt.current > 1500; // group a burst of typing into one undo step
-      if (record) lastRecordAt.current = now;
+      const record = now - lastTextAt.current > TYPING_WINDOW || lastTextId.current !== id;
+      if (record) {
+        lastTextAt.current = now;
+        lastTextId.current = id;
+      }
       commit(updateBlock(c, id, (b) => {
         const text = htmlToText(html);
         return { ...b, html, script: detectScript(text), uncertain: keepPresent(b.uncertain, text) };
-      }), { record });
+      }), { record, typing: true });
     },
     [commit],
   );
@@ -612,14 +638,18 @@ export default function EditorView({ fileId }: { fileId: string }) {
       const c = contentRef.current;
       if (!c) return;
       const now = Date.now();
-      const record = now - lastRecordAt.current > 1500;
-      if (record) lastRecordAt.current = now;
+      const key = `${blockId}:${r}:${col}`;
+      const record = now - lastCellAt.current > TYPING_WINDOW || lastCellKey.current !== key;
+      if (record) {
+        lastCellAt.current = now;
+        lastCellKey.current = key;
+      }
       commit(updateBlock(c, blockId, (b) => {
         if (!b.table) return b;
         const table = setCellHtml(b.table, r, col, html);
         const text = table.rows.flat().map((cell) => htmlToText(cell.html)).join(" ");
         return { ...b, table, uncertain: keepPresent(b.uncertain, text) };
-      }), { record });
+      }), { record, typing: true });
     },
     [commit],
   );
@@ -976,26 +1006,42 @@ export default function EditorView({ fileId }: { fileId: string }) {
     commit(updateBlock(c, id, (b) => ({ ...b, html: textToHtml(text), script: detectScript(text) })), { remount: true });
   };
 
+  /** How many matches the replace would touch: every block and every table cell. */
+  const matchCount = useMemo(() => {
+    if (!findText || !content) return 0;
+    let n = 0;
+    for (const page of content.pages) {
+      for (const b of page.blocks) {
+        if (b.table) for (const row of b.table.rows) for (const cell of row) n += countInHtml(cell.html, findText, matchCase);
+        else n += countInHtml(b.html, findText, matchCase);
+      }
+    }
+    return n;
+  }, [content, findText, matchCase]);
+
   const replaceMatches = () => {
     const c = contentRef.current;
     if (!c || !findText) return;
     let changed = false;
     const pages = c.pages.map((page) => ({ ...page, blocks: page.blocks.map((b) => {
-      if (b.type === "table") return b;
-      const holder = document.createElement("div");
-      holder.innerHTML = b.html;
-      const walker = document.createTreeWalker(holder, NodeFilter.SHOW_TEXT);
-      let node: Node | null;
-      let blockChanged = false;
-      while ((node = walker.nextNode())) {
-        const value = node.textContent || "";
-        if (!value.includes(findText)) continue;
-        node.textContent = value.split(findText).join(replaceWith);
-        blockChanged = true;
+      if (b.table) {
+        let tableChanged = false;
+        const rows = b.table.rows.map((row) => row.map((cell) => {
+          if (cell.covered) return cell;
+          const html = replaceInHtml(cell.html, findText, replaceWith, matchCase);
+          if (html === null) return cell;
+          tableChanged = true;
+          return { ...cell, html };
+        }));
+        if (!tableChanged) return b;
+        changed = true;
+        const text = rows.flat().map((cell) => htmlToText(cell.html)).join(" ");
+        return { ...b, table: { ...b.table, rows }, uncertain: keepPresent(b.uncertain, text) };
       }
-      if (!blockChanged) return b;
+      const html = replaceInHtml(b.html, findText, replaceWith, matchCase);
+      if (html === null) return b;
       changed = true;
-      return { ...b, html: sanitizeHtml(holder.innerHTML), script: detectScript(holder.textContent || "") };
+      return { ...b, html, script: detectScript(htmlToText(html)) };
     }) }));
     if (changed) commit({ ...c, pages }, { remount: true });
   };
@@ -1020,12 +1066,16 @@ export default function EditorView({ fileId }: { fileId: string }) {
     dispatch({ type: "undo" });
     editCount.current += 1;
     setRev((r) => r + 1);
+    lastTextAt.current = 0;
+    lastCellAt.current = 0;
     markUnsaved();
   }, [markUnsaved]);
   const redo = useCallback(() => {
     dispatch({ type: "redo" });
     editCount.current += 1;
     setRev((r) => r + 1);
+    lastTextAt.current = 0;
+    lastCellAt.current = 0;
     markUnsaved();
   }, [markUnsaved]);
 
@@ -1126,6 +1176,9 @@ export default function EditorView({ fileId }: { fileId: string }) {
         }
         return;
       }
+      // Inside a text field Ctrl+Z, Ctrl+B and Ctrl+S belong to that field, not to the document.
+      const field = e.target as HTMLElement | null;
+      if (field && /^(INPUT|TEXTAREA|SELECT)$/.test(field.tagName)) return;
       const k = e.key.toLowerCase();
       if (k === "=" || k === "+") {
         e.preventDefault();
@@ -1208,19 +1261,19 @@ export default function EditorView({ fileId }: { fileId: string }) {
     }
   };
 
+  const leave = () => navigate(file ? { name: "files", folderId: file.folder_id } : { name: "files" });
   const close = () => {
-    if (["unsaved", "saving", "error", "conflict"].includes(saveState) && !window.confirm("Changes have not been saved. Leave the document?")) return;
-    navigate(file ? { name: "files", folderId: file.folder_id } : { name: "files" });
+    if (["unsaved", "saving", "error", "conflict"].includes(saveState)) setLeaveOpen(true);
+    else leave();
   };
   const attach = () => {
     if (!file) return;
     navigate({ name: "chat" });
     window.setTimeout(() => window.dispatchEvent(new CustomEvent("cambo-attach-doc", { detail: { id: file.id, name: file.name } })), 30);
   };
-  const rename = async () => {
-    if (!file) return;
-    const name = window.prompt("Document filename", file.name)?.trim();
-    if (!name || name === file.name) return;
+  const commitRename = async (name: string) => {
+    setRenameOpen(false);
+    if (!file || !name || name === file.name) return;
     try { await updateFile({ id: file.id, name }).unwrap(); }
     catch (err) { toast.error(apiErrorMessage(err, t.failed)); }
   };
@@ -1290,8 +1343,8 @@ export default function EditorView({ fileId }: { fileId: string }) {
       <button type="button" onClick={close} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-stone-700 dark:text-stone-300 hover:bg-raised hover:text-amber-700 dark:hover:text-gold cursor-pointer" title={t.back} aria-label={t.back}>
         <ArrowLeft className="h-4 w-4" />
       </button>
-      <nav data-tour="document" className="flex min-w-0 items-center gap-1.5 text-sm" aria-label="Breadcrumb">
-        <button type="button" onClick={close} className="hidden whitespace-nowrap text-stone-600 dark:text-[#A3AA9E] hover:text-amber-700 dark:hover:text-[#DFB646] sm:inline cursor-pointer">Documents</button>
+      <nav data-tour="document" className="flex min-w-0 items-center gap-1.5 text-sm" aria-label={all.a11y.editorBreadcrumb}>
+        <button type="button" onClick={close} className="hidden whitespace-nowrap text-stone-600 dark:text-[#A3AA9E] hover:text-amber-700 dark:hover:text-[#DFB646] sm:inline cursor-pointer">{t.navMyFiles}</button>
         <span className="hidden text-stone-400 dark:text-[#A3AA9E] sm:inline">/</span>
         {folder && (
           <>
@@ -1325,8 +1378,8 @@ export default function EditorView({ fileId }: { fileId: string }) {
 
       {file?.status === "ready" && (
         <div className="flex shrink-0 items-center gap-1.5">
-          <button type="button" onClick={() => void doSave()} disabled={saveState === "saved" || saveState === "saving"} className="hidden shrink-0 whitespace-nowrap rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-semibold text-stone-900 dark:text-[#F5F3EA] hover:border-gold disabled:opacity-45 sm:inline-flex cursor-pointer">Save</button>
-          <button type="button" data-tour="ask-ai" onClick={attach} className="hidden shrink-0 whitespace-nowrap rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs text-stone-900 dark:text-[#F5F3EA] hover:border-gold xl:inline-flex cursor-pointer">Ask AI</button>
+          <button type="button" onClick={() => void doSave()} disabled={saveState === "saved" || saveState === "saving"} className="hidden shrink-0 whitespace-nowrap rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-semibold text-stone-900 dark:text-[#F5F3EA] hover:border-gold disabled:opacity-45 sm:inline-flex cursor-pointer">{all.common.save}</button>
+          <button type="button" data-tour="ask-ai" onClick={attach} className="hidden shrink-0 whitespace-nowrap rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs text-stone-900 dark:text-[#F5F3EA] hover:border-gold xl:inline-flex cursor-pointer">{t.askAI}</button>
           {scanned && <div data-tour="view" className="hidden shrink-0 items-center rounded-xl border border-line bg-surface p-0.5 sm:flex" role="radiogroup" aria-label={t.viewSide}>
             {([["original", t.viewOriginal], ["edited", t.viewEdited], ["side", t.viewSide]] as const).map(([id, label]) => (
               <button
@@ -1397,16 +1450,16 @@ export default function EditorView({ fileId }: { fileId: string }) {
             )}
           </div>
           <div className="relative shrink-0">
-            <button type="button" data-tour="more" onClick={() => setMoreOpen((v) => !v)} aria-expanded={moreOpen} className="whitespace-nowrap rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs text-stone-900 dark:text-[#F5F3EA] hover:border-gold cursor-pointer">More <ChevronDown className="inline h-3 w-3" /></button>
+            <button type="button" data-tour="more" onClick={() => setMoreOpen((v) => !v)} aria-expanded={moreOpen} className="whitespace-nowrap rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs text-stone-900 dark:text-[#F5F3EA] hover:border-gold cursor-pointer">{all.editorUi.more} <ChevronDown className="inline h-3 w-3" /></button>
             {moreOpen && <div className="absolute right-0 top-full z-50 mt-1 w-56 rounded-xl border border-line-strong bg-surface p-1.5 shadow-2xl">
-              <button type="button" onClick={() => { setMoreOpen(false); void rename(); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs text-stone-900 dark:text-[#F5F3EA] hover:bg-raised cursor-pointer">Rename</button>
-              {scanned && <button type="button" onClick={() => { setMoreOpen(false); void downloadOriginal(); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs text-stone-900 dark:text-[#F5F3EA] hover:bg-raised cursor-pointer">Download original</button>}
-              {scanned && <button type="button" onClick={() => { setMoreOpen(false); if (window.confirm("Re-transcribing will replace this document's corrected text. Continue?")) void retranscribe(file.id).unwrap().catch((err) => toast.error(apiErrorMessage(err, t.failed))); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs text-stone-900 dark:text-[#F5F3EA] hover:bg-raised cursor-pointer">Re-transcribe</button>}
-              <button type="button" onClick={() => { setMoreOpen(false); setFindOpen(true); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs text-stone-900 dark:text-[#F5F3EA] hover:bg-raised cursor-pointer">Find and replace</button>
-              <button type="button" onClick={() => { setMoreOpen(false); setDarkCanvas((v) => !v); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs text-stone-900 dark:text-[#F5F3EA] hover:bg-raised cursor-pointer">{darkCanvas ? "Light canvas" : "Dark canvas"}</button>
-              <button type="button" onClick={() => { setMoreOpen(false); setFocusMode((v) => !v); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs text-stone-900 dark:text-[#F5F3EA] hover:bg-raised cursor-pointer">{focusMode ? "Exit focus mode" : "Focus mode"}</button>
-              <button type="button" onClick={() => { setMoreOpen(false); void navigator.clipboard.writeText(plainText).catch(() => toast.error(t.failed)); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs text-stone-900 dark:text-[#F5F3EA] hover:bg-raised cursor-pointer">Copy all text</button>
-              <button type="button" onClick={() => { setMoreOpen(false); attach(); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs text-stone-900 dark:text-[#F5F3EA] hover:bg-raised xl:hidden cursor-pointer">Attach to Ask AI</button>
+              <button type="button" onClick={() => { setMoreOpen(false); setRenameOpen(true); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs text-stone-900 dark:text-[#F5F3EA] hover:bg-raised cursor-pointer">{t.rename}</button>
+              {scanned && <button type="button" onClick={() => { setMoreOpen(false); void downloadOriginal(); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs text-stone-900 dark:text-[#F5F3EA] hover:bg-raised cursor-pointer">{t.downloadOriginal}</button>}
+              {scanned && <button type="button" onClick={() => { setMoreOpen(false); setRetranscribeOpen(true); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs text-stone-900 dark:text-[#F5F3EA] hover:bg-raised cursor-pointer">{t.retranscribe}</button>}
+              <button type="button" onClick={() => { setMoreOpen(false); setFindOpen(true); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs text-stone-900 dark:text-[#F5F3EA] hover:bg-raised cursor-pointer">{all.editorUi.findAndReplace}</button>
+              <button type="button" onClick={() => { setMoreOpen(false); setDarkCanvas((v) => !v); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs text-stone-900 dark:text-[#F5F3EA] hover:bg-raised cursor-pointer">{darkCanvas ? all.editorUi.lightCanvas : all.editorUi.darkCanvas}</button>
+              <button type="button" onClick={() => { setMoreOpen(false); setFocusMode((v) => !v); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs text-stone-900 dark:text-[#F5F3EA] hover:bg-raised cursor-pointer">{focusMode ? all.editorUi.exitFocusMode : all.editorUi.focusMode}</button>
+              <button type="button" onClick={() => { setMoreOpen(false); void navigator.clipboard.writeText(plainText).catch(() => toast.error(t.failed)); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs text-stone-900 dark:text-[#F5F3EA] hover:bg-raised cursor-pointer">{all.editorUi.copyAllText}</button>
+              <button type="button" onClick={() => { setMoreOpen(false); attach(); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs text-stone-900 dark:text-[#F5F3EA] hover:bg-raised xl:hidden cursor-pointer">{all.editorUi.attachToAskAi}</button>
               <div className="mt-1 border-t border-line px-3 py-2 flex items-center justify-between gap-2">
                 <span className="text-[11px] text-stone-600 dark:text-[#A3AA9E]">{all.settings.prefs.interfaceLanguage}</span>
                 <select
@@ -1418,7 +1471,7 @@ export default function EditorView({ fileId }: { fileId: string }) {
                   {LANGS.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
                 </select>
               </div>
-              <div className="border-t border-line px-3 py-2 text-[11px] text-stone-600 dark:text-[#A3AA9E]">OCR review and version history require backend support.</div>
+              <div className="border-t border-line px-3 py-2 text-[11px] text-stone-600 dark:text-[#A3AA9E]">{all.editorUi.ocrBackendNote}</div>
             </div>}
           </div>
           <button
@@ -1535,23 +1588,37 @@ export default function EditorView({ fileId }: { fileId: string }) {
 
       {findOpen && <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-line bg-panel px-3 py-2 text-sm">
         <Search className="h-4 w-4 text-amber-700 dark:text-[#DFB646]" />
-        <input value={findText} onChange={(e) => setFindText(e.target.value)} placeholder="Find text" aria-label="Find text" className="rounded border border-line bg-basalt px-2 py-1 text-stone-900 dark:text-[#F5F3EA]" />
-        <input value={replaceWith} onChange={(e) => setReplaceWith(e.target.value)} placeholder="Replace with" aria-label="Replace with" className="rounded border border-line bg-basalt px-2 py-1 text-stone-900 dark:text-[#F5F3EA]" />
-        <span className="text-xs text-stone-600 dark:text-[#A3AA9E]">{findText ? plainText.split(findText).length - 1 : 0} matches</span>
-        <button type="button" onClick={replaceMatches} disabled={!findText} className="rounded bg-[#DFB646] px-3 py-1 font-semibold text-[#111510] disabled:opacity-40">Replace all</button>
-        <button type="button" onClick={() => setFindOpen(false)} aria-label="Close find and replace" title="Close find and replace"><X className="h-4 w-4 text-stone-600 dark:text-[#A3AA9E]" /></button>
+        <input value={findText} onChange={(e) => setFindText(e.target.value)} placeholder={all.findBar.findPlaceholder} aria-label={all.findBar.findPlaceholder} className="rounded border border-line bg-basalt px-2 py-1 text-stone-900 dark:text-[#F5F3EA]" />
+        <input value={replaceWith} onChange={(e) => setReplaceWith(e.target.value)} placeholder={all.findBar.replacePlaceholder} aria-label={all.findBar.replacePlaceholder} className="rounded border border-line bg-basalt px-2 py-1 text-stone-900 dark:text-[#F5F3EA]" />
+        <button
+          type="button"
+          onClick={() => setMatchCase((v) => !v)}
+          aria-pressed={matchCase}
+          title={all.findBar.matchCase}
+          className={cn(
+            "rounded border px-2 py-1 text-xs font-semibold cursor-pointer",
+            matchCase ? "border-[#DFB646] bg-gold/15 text-amber-800 dark:text-[#DFB646]" : "border-line text-stone-600 dark:text-[#A3AA9E]",
+          )}
+        >
+          Aa
+        </button>
+        <span role="status" className="text-xs text-stone-600 dark:text-[#A3AA9E]">
+          {!findText ? "" : matchCount > 0 ? fmt(all.findBar.matchCount, { n: matchCount }) : all.findBar.noMatches}
+        </span>
+        <button type="button" onClick={replaceMatches} disabled={!findText || matchCount === 0} className="rounded bg-[#DFB646] px-3 py-1 font-semibold text-[#111510] disabled:opacity-40">{all.findBar.replaceAll}</button>
+        <button type="button" onClick={() => setFindOpen(false)} aria-label={all.findBar.close} title={all.findBar.close}><X className="h-4 w-4 text-stone-600 dark:text-[#A3AA9E]" /></button>
       </div>}
       {suggestion && <div className="flex shrink-0 items-start gap-3 border-b border-line bg-raised px-4 py-3 text-sm">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-[#DFB646]" />
-        <div className="min-w-0 flex-1"><strong className="text-stone-900 dark:text-[#F5F3EA]">AI suggestion</strong><p className="mt-1 max-h-28 overflow-y-auto whitespace-pre-wrap font-['Noto_Serif_Khmer'] text-stone-900 dark:text-[#F5F3EA]">{suggestion.proposed}</p></div>
+        <div className="min-w-0 flex-1"><strong className="text-stone-900 dark:text-[#F5F3EA]">{all.editorUi.aiSuggestion}</strong><p className="mt-1 max-h-28 overflow-y-auto whitespace-pre-wrap font-['Noto_Serif_Khmer'] text-stone-900 dark:text-[#F5F3EA]">{suggestion.proposed}</p></div>
         <button type="button" onClick={() => {
           const current = contentRef.current && locate(contentRef.current, suggestion.id)?.block;
           if (!current || htmlToText(blockHtml(current)).trim() !== suggestion.source) {
-            toast.error("This text changed after the suggestion was created. Review it again before applying.");
+            toast.error(all.editorUi.suggestionChanged);
           } else replaceText(suggestion.id, suggestion.proposed);
           setSuggestion(null);
-        }} className="rounded bg-[#DFB646] px-3 py-1 font-semibold text-[#111510]">Accept</button>
-        <button type="button" onClick={() => setSuggestion(null)} className="rounded border border-line px-3 py-1 text-stone-900 dark:text-[#F5F3EA]">Reject</button>
+        }} className="rounded bg-[#DFB646] px-3 py-1 font-semibold text-[#111510]">{all.editorUi.accept}</button>
+        <button type="button" onClick={() => setSuggestion(null)} className="rounded border border-line px-3 py-1 text-stone-900 dark:text-[#F5F3EA]">{all.editorUi.reject}</button>
       </div>}
 
       <div className="relative flex min-h-0 flex-1">
@@ -1562,7 +1629,7 @@ export default function EditorView({ fileId }: { fileId: string }) {
             className="absolute right-4 top-3 z-40 inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-surface/90 px-3 py-1.5 text-xs font-medium text-stone-800 shadow-lg backdrop-blur hover:border-gold/60 hover:text-amber-700 dark:text-stone-100 dark:hover:text-gold cursor-pointer"
           >
             <Minimize2 className="h-3.5 w-3.5" />
-            Exit focus mode
+            {all.editorUi.exitFocusMode}
           </button>
         )}
         {elementsOpen && !focusMode && (
@@ -1621,11 +1688,11 @@ export default function EditorView({ fileId }: { fileId: string }) {
               onSelect={selectFromBox}
               onBoxChange={onBoxChange}
               onCreateBox={onCreateBox}
-              pageRef={trackIn(originalPages.current)}
+              pageRef={originalPageRef}
             />
           </div>
         )}
-        {shown === "side" && <div role="separator" aria-label="Resize original and text panels" aria-orientation="vertical" aria-valuenow={split} tabIndex={0} onKeyDown={(e) => { if (e.key === "ArrowLeft") setSplit((n) => Math.max(25, n - 5)); if (e.key === "ArrowRight") setSplit((n) => Math.min(70, n + 5)); }} onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); }} onPointerMove={(e) => { if (e.buttons !== 1) return; const area = e.currentTarget.parentElement; if (!area) return; setSplit(Math.max(25, Math.min(70, ((e.clientX - area.getBoundingClientRect().left) / area.clientWidth) * 100))); }} className="hidden w-1.5 shrink-0 cursor-col-resize bg-line hover:bg-[#DFB646] focus:bg-[#DFB646] lg:block" />}
+        {shown === "side" && <div role="separator" aria-label={all.a11y.resizePanels} aria-orientation="vertical" aria-valuenow={split} tabIndex={0} onKeyDown={(e) => { if (e.key === "ArrowLeft") setSplit((n) => Math.max(25, n - 5)); if (e.key === "ArrowRight") setSplit((n) => Math.min(70, n + 5)); }} onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); }} onPointerMove={(e) => { if (e.buttons !== 1) return; const area = e.currentTarget.parentElement; if (!area) return; setSplit(Math.max(25, Math.min(70, ((e.clientX - area.getBoundingClientRect().left) / area.clientWidth) * 100))); }} className="hidden w-1.5 shrink-0 cursor-col-resize bg-line hover:bg-[#DFB646] focus:bg-[#DFB646] lg:block" />}
         {shown !== "original" && (
           <div
             ref={setEditedEl}
@@ -1681,8 +1748,8 @@ export default function EditorView({ fileId }: { fileId: string }) {
               onFrame={onFrame}
               onDeselect={onDeselect}
               onDropPicture={onDropPicture}
-              blockRef={trackIn(blockEls.current)}
-              pageRef={trackIn(editedPages.current)}
+              blockRef={blockRef}
+              pageRef={editedPageRef}
             />
           </div>
         )}
@@ -1759,8 +1826,8 @@ export default function EditorView({ fileId }: { fileId: string }) {
         </div>
         <span className="hidden h-4 w-px bg-line sm:inline-block" aria-hidden="true" />
         <span className="shrink-0 whitespace-nowrap">{fmt(t.wordsCount, { n: wordCount })}</span>
-        <span className="hidden shrink-0 whitespace-nowrap sm:inline">{characterCount.toLocaleString()} characters</span>
-        {scanned && <span className="hidden shrink-0 whitespace-nowrap 2xl:inline" title="The OCR service does not supply confidence or verification data">OCR review unavailable</span>}
+        <span className="hidden shrink-0 whitespace-nowrap sm:inline">{fmt(all.editorUi.characters, { n: characterCount.toLocaleString() })}</span>
+        {scanned && <span className="hidden shrink-0 whitespace-nowrap 2xl:inline" title={all.a11y.ocrReviewHint}>{all.a11y.ocrReviewUnavailable}</span>}
         {block && <span className="hidden shrink-0 rounded bg-raised px-1.5 py-0.5 font-khmer text-[11px] sm:inline">{{ khmer: t.scriptKhmer, latin: t.scriptLatin, mixed: t.scriptMixed }[block.script]}</span>}
         <span className="hidden max-w-[12rem] truncate text-stone-600 dark:text-stone-500 xl:inline" title={file.name}>{file.name}</span>
         {/* Opt-in: this document and the owner's corrections may be used to improve Khmer reading. */}
@@ -1805,6 +1872,38 @@ export default function EditorView({ fileId }: { fileId: string }) {
           </button>
         )}
       </footer>
+      <ConfirmDialog
+        open={leaveOpen}
+        title={all.dialogs.leaveTitle}
+        message={all.dialogs.leaveMessage}
+        confirmLabel={all.dialogs.leave}
+        cancelLabel={all.common.cancel}
+        onConfirm={() => { setLeaveOpen(false); leave(); }}
+        onCancel={() => setLeaveOpen(false)}
+      />
+      <PromptDialog
+        open={renameOpen}
+        title={all.dialogs.renameTitle}
+        label={all.dialogs.renameLabel}
+        defaultValue={file?.name ?? ""}
+        confirmLabel={t.rename}
+        cancelLabel={all.common.cancel}
+        onSubmit={(name) => void commitRename(name)}
+        onCancel={() => setRenameOpen(false)}
+      />
+      <ConfirmDialog
+        open={retranscribeOpen}
+        title={t.retranscribe}
+        message={t.retranscribeReplaces}
+        confirmLabel={all.dialogs.proceed}
+        cancelLabel={all.common.cancel}
+        destructive
+        onConfirm={() => {
+          setRetranscribeOpen(false);
+          if (file) void retranscribe(file.id).unwrap().catch((err) => toast.error(apiErrorMessage(err, t.failed)));
+        }}
+        onCancel={() => setRetranscribeOpen(false)}
+      />
       {tourOpen && <EditorTour steps={editorTourSteps(t)} labels={t.tour} onClose={endTour} />}
     </div>
   );

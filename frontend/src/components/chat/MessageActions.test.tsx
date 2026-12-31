@@ -2,6 +2,11 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FeedbackButtons } from "./MessageActions";
 
+vi.mock("../../i18n/useTranslation", async () => {
+  const { TRANSLATIONS } = await import("../../i18n/translations");
+  return { useTranslation: () => ({ t: TRANSLATIONS.en, locale: "en" as const }) };
+});
+
 afterEach(() => {
   cleanup();
   localStorage.clear();

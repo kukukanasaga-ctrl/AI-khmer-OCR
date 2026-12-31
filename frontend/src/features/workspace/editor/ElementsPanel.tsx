@@ -13,6 +13,8 @@ import type { TranslationSchema } from "../../../i18n/translations";
 import { apiErrorMessage, useDeleteAssetMutation, useGetElementsQuery, useListAssetsQuery, useUploadAssetMutation } from "../workspaceApi";
 import { PictureView } from "./Picture";
 import { assetChoice, elementChoice, elementUrl, forgetAsset, PICTURE_DRAG, type PictureChoice } from "./pictures";
+import { ConfirmDialog } from "./Dialogs";
+import { useTranslation } from "../../../i18n/useTranslation";
 
 type T = TranslationSchema["files"];
 
@@ -155,7 +157,9 @@ function ElementsTabView({ t, km, onPick }: { t: T; km: boolean; onPick: (c: Pic
 }
 
 function UploadsTabView({ t, onPick }: { t: T; onPick: (c: PictureChoice) => void }) {
+  const { t: all } = useTranslation();
   const { data: assets = [], isLoading } = useListAssetsQuery();
+  const [pendingDelete, setPendingDelete] = useState<{ id: string; name: string } | null>(null);
   const [upload, { isLoading: uploading }] = useUploadAssetMutation();
   const [remove] = useDeleteAssetMutation();
   const input = useRef<HTMLInputElement>(null);
@@ -233,15 +237,7 @@ function UploadsTabView({ t, onPick }: { t: T; onPick: (c: PictureChoice) => voi
                   </button>
                   <button
                     type="button"
-                    onClick={async () => {
-                      if (!window.confirm(fmt(t.deletePictureConfirm, { name: a.name }))) return;
-                      try {
-                        await remove(a.id).unwrap();
-                        forgetAsset(a.id);
-                      } catch (err) {
-                        toast.error(apiErrorMessage(err, t.failed));
-                      }
-                    }}
+                    onClick={() => setPendingDelete({ id: a.id, name: a.name })}
                     className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-md bg-black/60 text-white opacity-0 transition-opacity hover:bg-rose-600 focus:opacity-100 group-hover:opacity-100 [div:hover>&]:opacity-100 cursor-pointer"
                     aria-label={`${t.deletePicture}: ${a.name}`}
                     title={t.deletePicture}
@@ -254,6 +250,24 @@ function UploadsTabView({ t, onPick }: { t: T; onPick: (c: PictureChoice) => voi
           </div>
         )}
       </div>
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        title={t.deletePicture}
+        message={pendingDelete ? fmt(t.deletePictureConfirm, { name: pendingDelete.name }) : ""}
+        confirmLabel={all.common.delete}
+        cancelLabel={all.common.cancel}
+        destructive
+        onConfirm={() => {
+          const target = pendingDelete;
+          setPendingDelete(null);
+          if (!target) return;
+          void remove(target.id)
+            .unwrap()
+            .then(() => forgetAsset(target.id))
+            .catch((err) => toast.error(apiErrorMessage(err, t.failed)));
+        }}
+        onCancel={() => setPendingDelete(null)}
+      />
     </div>
   );
 }

@@ -1,19 +1,19 @@
 # SASTRA AI — review & fix plan (findings 1–36, P0→P4)
 
-Handoff document for continuing the audit work. Written 2026-12-31 after implementing P0 (1–5) and P1 (6–14).
+Handoff document for continuing the audit work. Written 2026-12-31 after implementing P0 (1–5), P1 (6–14) and P2 (15–25).
 
-- **Repo:** `C:\Users\USER\Desktop\jap\sastra-main` (git, branch at `83c35d0`; **19 files modified, nothing committed**)
+- **Repo:** `C:\Users\USER\Desktop\jap\sastra-main` (git, branch at `83c35d0`; **23 files modified, 3 added, nothing committed**)
 - **Stack:** FastAPI + Python 3.11 backend (`backend/`), React 19 / TS / Redux Toolkit / RTK Query / Vite 8 / Tailwind 3 / Vitest 5 frontend (`frontend/`), 4 locales (km/en/fr/zh)
 - **Secrets in the tree — never read or commit:** `backend/.env`, `backend/data/.jwt_secret`, `.env.neon`
-- **Approval status:** the user approved **P0 (1–5) + P1 (6–14) only**. P2 (15–25) and P3 (26–36) were **not** approved — get explicit approval before changing code for them.
+- **Approval status:** the user approved **P0 (1–5) + P1 (6–14)**, then **P2 (15–25)**. **P3 (26–36) is not approved** — get an explicit go-ahead before changing code for it.
 
 ## Verification commands & baselines
 
 ```bash
 # frontend
 cd frontend && npx tsc -b --force        # must be clean
-cd frontend && npx oxlint                # baseline: 9 warnings, 0 errors, 179 files
-cd frontend && npx vitest run            # baseline: 30 files, 278/278 passing
+cd frontend && npx oxlint                # baseline: 9 warnings, 0 errors, 182 files
+cd frontend && npx vitest run            # baseline: 31 files, 285/285 passing
 
 # backend
 cd backend && python -m pytest -q -p no:cacheprovider
@@ -31,7 +31,7 @@ emits a pre-existing `SyntaxWarning` (`"\e"` invalid escape in a LaTeX string).
 | --- | --- | --- |
 | P0 | 1–5 | **Done** |
 | P1 | 6–14 | **Done** |
-| P2 | 15–25 | Not started, **not approved** |
+| P2 | 15–25 | **Done** |
 | P3 | 26–36 | Not started, **not approved** |
 | P4 | — | Follow-ups found while implementing (see end) |
 
@@ -124,48 +124,59 @@ Khmer terms), so no image is appended to ordinary explanatory answers and the st
 
 ---
 
-## P2 — not started, needs approval (polish / a11y / i18n)
+## P2 — done (polish / a11y / i18n)
 
-Line numbers below are from the **pre-implementation** audit — P0/P1 edits shifted several files
-(`App.tsx`, `EditorView.tsx`, `chat.py`, `chat_service.py`, `ChatContainer.tsx`, `CodeBlock.tsx`). Re-locate each
-symbol before editing.
+**15. ~49 hardcoded English a11y/label strings** — `i18n/translations.ts` gained `a11y`, `palette`, `chatBar`,
+`profile`, `findBar`, `dialogs`, `editorUi` and `input.voiceLanguage` (schema **and** all four locales). `App.tsx`,
+`chat/CodeBlock.tsx`, `chat/ImageLightbox.tsx`, `chat/MessageActions.tsx`, `ChatTopBar.tsx`, `CommandPalette.tsx`,
+`Sidebar.tsx`, `settings/ProfileEditor.tsx` and `editor/EditorView.tsx` now read every label from the dictionary.
+`chat/*` tests mock `../../i18n/useTranslation` to return `TRANSLATIONS.en`, since they render without a Provider.
 
-**15. ~49 hardcoded English a11y/label strings** — `App.tsx` (scroll button), `chat/CodeBlock.tsx` (Copy/Lines),
-`chat/ImageLightbox.tsx`, `chat/MessageActions.tsx`, `ChatTopBar.tsx`, `CommandPalette.tsx`, `Sidebar.tsx`,
-`settings/ProfileEditor.tsx`, `editor/EditorView.tsx` (+13 hardcoded JSX strings). The typed 4-locale dictionary
-enforces key parity, so add keys to the schema **and** all four locale blocks. Note `saveGaveUp` was added this way.
+**16. CommandPalette is not a combobox** — the input is `role="combobox"` with `aria-expanded`, `aria-controls`,
+`aria-autocomplete="list"` and `aria-activedescendant`; rows are `role="option"` with `aria-selected` and a stable id;
+the active row scrolls into view; Tab stays on the input; the empty state is `role="status"`. Files are still not
+searched — the placeholder no longer promises them.
 
-**16. CommandPalette is not a combobox** — no `aria-activedescendant`, no scroll-into-view for the active row, no focus
-trap; its placeholder promises "conversations, files and tools" while files are never searched.
+**17. Click-only affordances** — the avatar is `role="button" tabIndex={0}` with Enter/Space and a visible focus ring.
+`MentionPicker` ids its list and rows and reports the active row to `ChatInput`, which puts `aria-expanded` /
+`aria-controls` / `aria-activedescendant` on the textarea; a search group with more than `PER_GROUP = 5` hits now ends
+with a "See all {n}" row that opens the full list with the query kept.
 
-**17. Click-only affordances** — avatar upload is a `<div onClick>` with no role/tabIndex/keyboard handler
-(`settings/ProfileEditor.tsx`); `MentionPicker` has no `aria-activedescendant` and silently caps each group at 5.
+**18. `window.confirm` / `window.prompt`** — new `editor/Dialogs.tsx` (`Modal` portal, `ConfirmDialog`, `PromptDialog`:
+focus moves in, Tab is trapped, Escape cancels, focus returns). `EditorView` uses it for leave-with-unsaved-changes,
+rename and re-transcribe; `ElementsPanel` uses it for deleting a picture.
 
-**18. `window.confirm` / `window.prompt` with hardcoded English** — `editor/EditorView.tsx` (leave-document, rename,
-delete) and `editor/ElementsPanel.tsx`.
+**19. ChatInput loses typed text** — dictation appends to what was typed instead of replacing it (`joinDictation`,
+capped at `MAX_LENGTH`); Esc on the `/` picker hides it (`slashDismissed`) without clearing the input; a `role="status"`
+character counter turns rose at 95% of the limit; the textarea is no longer `disabled` while streaming
+(`handleSubmit` blocks instead).
 
-**19. ChatInput loses typed text three ways** — the transcript overwrites the input; Esc with the `/` picker open wipes
-it because `onClose` is `setValue("")`; `maxLength={4000}` truncates with no counter. The textarea is `disabled` while
-streaming, so the next message cannot be drafted.
+**20. Speech recognition drops the last words** — `useSpeechRecognition` accumulates final + interim text and delivers
+it once, from `onend`; `stop()` ends the session instead of reading a stale `interim`; `setLang` ends an active session
+first so its transcript survives; `ChatInput` shows the active language and a toggle (`input.voiceLanguage`).
 
-**20. Speech recognition drops the last words** — `hooks/useSpeechRecognition.ts`: `stop()` reads a stale `interim` and
-can fire `onResult` twice; `setLang` discards the transcript; the active language (default `km-KH`) is never shown.
+**21. Undo is coarse and lossy** — typing is grouped per block (`lastTextAt` / `lastTextId`) and per table cell
+(`lastCellAt` / `lastCellKey`) with `TYPING_WINDOW = 1500`; any non-typing commit, and undo/redo, ends the burst so the
+next keystroke opens a new step. The capture-phase key handler ignores Ctrl-shortcuts when the target is an
+`INPUT` / `TEXTAREA` / `SELECT`, so a field keeps its own Ctrl+Z / Ctrl+B / Ctrl+S.
 
-**21. Undo is coarse and lossy** — 100 full-document snapshots with one time-based grouping window shared by text and
-table edits; the global capture-phase handler also swallows Ctrl+Z/Y/S/B/I/U inside inputs.
+**22. Find & replace can't do its job** — new `editor/findReplace.ts` (`countInHtml`, `replaceInHtml`, unit-tested in
+`findReplace.test.ts`): a match spans inline elements but never a `<br>`, is case-insensitive unless "Aa" is pressed,
+and the text after it keeps its formatting. The bar counts matches over blocks **and** table cells, replaces in both,
+and disables "Replace all" when nothing matches. Single replace and next-match navigation are still missing.
 
-**22. Find & replace can't do its job** — `EditorView.tsx`: skips tables, case-sensitive only, cannot match across
-inline elements, reports no match count.
+**23. NewsPanel background refresh** — the interval refreshes silently (no `loading`, no error clobber) and only while
+the tab is visible; `summaryRequests` has a 10-minute TTL and a 40-entry cap.
 
-**23. NewsPanel background refresh flashes and leaks** — the 15-min interval sets `loading` even when idle or hidden;
-`summaryRequests` never evicts successes (unbounded growth, summaries never refresh).
+**24. FilesView scales badly** — the list is sorted and its search keys built once per data change, and the query goes
+through `useDeferredValue`, so a keystroke is a linear scan; the home poll runs every 5s, only while something is
+transcribing and only while the tab is visible (and refreshes on `visibilitychange`); `uploadFile` now uses XHR and
+reports progress, `UploadingList` shows a per-file bar and percentage, and entries are keyed by a per-attempt id so
+duplicate names no longer collide; `ensureFolderId()` asks which folder instead of silently reusing `folders[0]`.
 
-**24. FilesView scales badly** — filters/sorts the whole list per keystroke and refetches *all* files every 2.5s while
-one is transcribing; `uploadAll` has no per-file progress; `ensureFolderId()` silently reuses `folders[0]`; the
-uploading set breaks on duplicate names.
-
-**25. Editor ref churn** — `blockRef={trackIn(blockEls.current)}` / `pageRef={trackIn(...)}` allocate new closures every
-render, so refs detach/attach on each keystroke; panes are not memoized.
+**25. Editor ref churn** — the three `trackIn(...)` callbacks are memoized in `EditorView`, and `PagePane` /
+`OriginalPane` hold their ref callbacks in `useCallback`, so React no longer detaches and re-attaches every page and
+block ref on each keystroke. The panes themselves are still not memoized (see P4).
 
 ---
 
@@ -219,13 +230,22 @@ ending is dropped with no marker, unlike the Files path which marks truncation.
 2. **`prompts/khmer_linguistics.py:224`** — pre-existing `SyntaxWarning` (`"\e"` in a LaTeX string); make it a raw string.
 3. **Windows pytest exit code** — the temp-dir teardown failure makes a fully green run exit 1; worth pinning down
    (pytest temp root / symlink cleanup) so CI does not read it as a failure.
-4. **`ChatInput` / `ChatContainer` / `CodeBlock`** were touched by P1-6; re-read them before starting P2 items 15, 19, 26.
+4. **`ChatInput` / `ChatContainer` / `CodeBlock`** were touched by P1-6 and again by P2-15/19/20; re-read them before editing.
 5. **`saveGaveUp`** is a new i18n key — any new locale must include it.
 6. Nothing has been committed. Ask the user before committing or pushing.
+7. **Panes are still not memoized (item 25, second half).** `PagePane` / `OriginalPane` take ~12 handlers that are plain
+   functions in `EditorView`; wrapping them in `memo` needs every handler and the `labels` object to be stable, which
+   is a refactor with stale-closure risk. The per-keystroke ref churn it was about is fixed.
+8. **`findBar.replace` and `findBar.matches` are unused** — find & replace has no single replace and no next-match
+   navigation; the keys were added for it.
+9. **`uploadAsset` (elements panel) still has no progress**, and the Files home poll still refetches the whole list —
+   a lighter "which files are still processing" endpoint would be the real fix.
+10. **Browser QA is owed for P2**: folder picker, leave/rename/re-transcribe dialogs, find bar, upload progress,
+    mention "See all" rows, speech language toggle.
 
 ## Rules for the next agent
 
-- Do not implement P2/P3 without an explicit go-ahead; the user approved P0+P1 only.
+- Do not implement P3 without an explicit go-ahead; the user approved P0+P1+P2.
 - Re-verify every file:line reference above before editing — the audit predates the P0/P1 changes.
-- Keep the verification baselines green (`tsc -b`, oxlint 9 warnings / 0 errors, vitest 278/278, backend pytest 0 failed).
+- Keep the verification baselines green (`tsc -b`, oxlint 9 warnings / 0 errors, vitest 285/285, backend pytest 0 failed).
 - Do not read or commit `backend/.env`, `backend/data/.jwt_secret`, `.env.neon`.
