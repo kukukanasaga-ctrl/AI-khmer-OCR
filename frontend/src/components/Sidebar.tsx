@@ -226,12 +226,18 @@ export default memo(function Sidebar({
                 <span className="truncate font-heading text-[15px] font-bold leading-none text-amber-600 dark:text-amber-400">
                   Sastra AI
                 </span>
-                <span className="mt-1 truncate font-khmer text-[10.5px] leading-none text-stone-500 dark:text-zinc-400">
-                  {t.common.tagline}
-                </span>
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-1">
+              <button
+                type="button"
+                onClick={() => onOpenSearch?.()}
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-stone-500 transition-colors hover:bg-raised hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 dark:text-zinc-400 dark:hover:bg-white/[0.06] dark:hover:text-zinc-100 cursor-pointer"
+                title={t.common.search}
+                aria-label={t.common.search}
+              >
+                <Search className="h-4 w-4" aria-hidden="true" />
+              </button>
               <button
                 type="button"
                 onClick={onToggleCollapse}
@@ -253,7 +259,7 @@ export default memo(function Sidebar({
           </div>
 
           {/* ── New chat + search ── */}
-          <div className="flex shrink-0 flex-col gap-2">
+          <div className="shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -263,19 +269,6 @@ export default memo(function Sidebar({
               className="amber-cta flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-[13px] font-semibold transition-all cursor-pointer active:scale-[0.99]"
             >
               + New conversation
-            </button>
-            <button
-              type="button"
-              onClick={() => onOpenSearch?.()}
-              className="flex w-full items-center justify-between gap-2 rounded-xl border border-line bg-surface/70 px-3 py-2 text-[12.5px] text-stone-500 transition-colors hover:border-amber-500/40 hover:bg-raised hover:text-stone-800 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-400 dark:hover:text-zinc-100 cursor-pointer"
-            >
-              <span className="flex items-center gap-2">
-                <Search className="h-3.5 w-3.5" />
-                {t.common.search}
-              </span>
-              <kbd className="rounded-md border border-line bg-panel px-1.5 py-0.5 font-mono text-[10px] text-stone-500 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-400">
-                ⌘K
-              </kbd>
             </button>
           </div>
 

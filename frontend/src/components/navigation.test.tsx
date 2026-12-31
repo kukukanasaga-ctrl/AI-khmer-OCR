@@ -61,7 +61,7 @@ describe("WelcomeScreen", () => {
 });
 
 describe("Sidebar", () => {
-  const renderSidebar = (store: ReturnType<typeof makeStore>, onOpenSettings = noop) =>
+  const renderSidebar = (store: ReturnType<typeof makeStore>, onOpenSettings = noop, onOpenSearch = noop) =>
     render(
       <Provider store={store}>
         <Sidebar
@@ -70,9 +70,26 @@ describe("Sidebar", () => {
           onClose={noop}
           onToggleCollapse={noop}
           onOpenSettings={onOpenSettings}
+          onOpenSearch={onOpenSearch}
         />
       </Provider>,
     );
+
+  it("places search beside the sidebar toggle and removes the brand tagline", () => {
+    const onOpenSearch = vi.fn();
+    const { container } = renderSidebar(setup(), noop, onOpenSearch);
+    const searchButton = screen.getByRole("button", { name: "Search" });
+    const headerActions = searchButton.parentElement;
+    const actionButtons = headerActions?.querySelectorAll("button");
+
+    expect(actionButtons?.[0]).toBe(searchButton);
+    expect(actionButtons?.[1]?.getAttribute("aria-label")).toMatch(/^Collapse sidebar/);
+    expect(container.querySelector("aside")?.textContent).not.toContain("Your Assistant for Digitizing Khmer");
+    expect(screen.getAllByRole("button", { name: "Search" })).toHaveLength(1);
+
+    fireEvent.click(searchButton);
+    expect(onOpenSearch).toHaveBeenCalledOnce();
+  });
 
   it("invites the first conversation when there are none", () => {
     renderSidebar(setup());
