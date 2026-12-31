@@ -17,7 +17,6 @@ DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 USERS_FILE = DATA_DIR / "users.json"
 CHATS_FILE = DATA_DIR / "user_chat_history.json"
 PROVIDERS_FILE = DATA_DIR / "custom_providers.json"
-SQLITE_URL = f"sqlite+aiosqlite:///{DATA_DIR.as_posix()}/sastra_ai.db"
 
 
 def _normalize_db_url(raw_url: str):
@@ -54,54 +53,31 @@ def _normalize_db_url(raw_url: str):
 
 
 def _get_engine():
-    """The configured engine, or SQLite if the URL itself is unusable.
+    """The PostgreSQL engine for DATABASE_URL.
 
     Creating an engine does not connect, so an unreachable server is detected
-    later by init_db; this only catches a malformed URL.
+    later by init_db; this only rejects a missing or non-Postgres URL.
     """
     db_url, connect_args = _normalize_db_url(settings.database_url)
-    try:
-        engine_kwargs = {
-            "echo": False,
-            "pool_size": 10,
-            "max_overflow": 20,
-            "pool_pre_ping": True,
-        }
-        if connect_args:
-            engine_kwargs["connect_args"] = connect_args
-        return create_async_engine(db_url, **engine_kwargs), "postgresql"
-    except Exception as e:
-        logger.warning("Could not initialize PostgreSQL engine (%s). Falling back to SQLite.", e)
-        return create_async_engine(SQLITE_URL, echo=False), "sqlite"
+    if not db_url or not db_url.startswith("postgresql+asyncpg://"):
+        raise RuntimeError(
+            "DATABASE_URL must be a PostgreSQL connection string "
+            "(postgres://, postgresql:// or postgresql+asyncpg://)."
+        )
+    engine_kwargs = {
+        "echo": False,
+        "pool_size": 10,
+        "max_overflow": 20,
+        "pool_pre_ping": True,
+    }
+    if connect_args:
+        engine_kwargs["connect_args"] = connect_args
+    return create_async_engine(db_url, **engine_kwargs)
 
 
-_engine, db_backend_type = _get_engine()
-_session_maker = async_sessionmaker(_engine, class_=AsyncSession, expire_on_commit=False)
-
-
-class _EngineProxy:
-    """Always delegate to the current engine, even after init_db swaps it.
-
-    Modules that import ``engine`` by value at load time keep working when the
-    configured backend is unreachable and we fall back to SQLite at runtime.
-    """
-
-    def __getattr__(self, name):
-        return getattr(_engine, name)
-
-
-class _SessionMakerProxy:
-    """Always delegate to the current session factory, even after init_db swaps it."""
-
-    def __call__(self, *args, **kwargs):
-        return _session_maker(*args, **kwargs)
-
-    def __getattr__(self, name):
-        return getattr(_session_maker, name)
-
-
-engine = _EngineProxy()
-async_session_maker = _SessionMakerProxy()
+engine = _get_engine()
+db_backend_type = "postgresql"
+async_session_maker = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
 
 async def get_db_session() -> AsyncSession:
@@ -179,27 +155,10 @@ async def sync_column_types(conn):
 async def init_db(session_maker=None, bind=None):
     """Create tables, then import the legacy JSON stores once.
 
-    Postgres is preferred, but when it is unreachable (e.g. running with `uv`
-    and no Docker/Postgres available) fall back to a local SQLite database so
-    the app can still start.
+    PostgreSQL is required: if it cannot be reached, startup fails.
     """
-    global _engine, _session_maker, db_backend_type
     bind = bind or engine
     session_maker = session_maker or async_session_maker
-    # Probe the configured backend; fall back to SQLite if it cannot be reached.
-    try:
-        async with bind.connect() as conn:
-            await conn.execute(text("SELECT 1"))
-    except Exception as e:
-        logger.warning(
-            "Configured database unavailable (%s). Falling back to SQLite at %s.",
-            e, SQLITE_URL,
-        )
-        _engine = create_async_engine(SQLITE_URL, echo=False)
-        _session_maker = async_sessionmaker(_engine, class_=AsyncSession, expire_on_commit=False)
-        db_backend_type = "sqlite"
-        bind = _engine
-        session_maker = _session_maker
     async with bind.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
         await sync_column_types(conn)

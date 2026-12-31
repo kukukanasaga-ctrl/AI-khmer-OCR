@@ -1,8 +1,8 @@
 """Shared fixtures.
 
 `db` gives each test a fresh, empty database and points the user, chat and
-workspace repositories at it. By default that's a throwaway SQLite file; set
-TEST_DATABASE_URL to run the same tests against a real Postgres, e.g.
+workspace repositories at it. Tests that need it run against the Postgres in
+TEST_DATABASE_URL and are skipped when it is unset, e.g.
 
     TEST_DATABASE_URL=postgresql+asyncpg://postgres:pw@localhost:5434/sastra_test pytest
 
@@ -21,7 +21,9 @@ from database.models import Base
 
 @pytest.fixture
 def db(tmp_path, monkeypatch):
-    url = os.environ.get("TEST_DATABASE_URL") or f"sqlite+aiosqlite:///{tmp_path / 'test.db'}"
+    url = os.environ.get("TEST_DATABASE_URL")
+    if not url:
+        pytest.skip("TEST_DATABASE_URL is not set; database tests need a PostgreSQL database.")
     # NullPool: TestClient runs each request on its own event loop, and pooled
     # async connections can't move between loops.
     engine = create_async_engine(url, poolclass=NullPool)
