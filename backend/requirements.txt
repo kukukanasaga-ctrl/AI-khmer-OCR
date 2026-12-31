@@ -43,4 +43,3 @@ python-dotenv>=1.0
 # --- Tests (dev group in pyproject.toml) ---
 pytest>=9.1.1
 pytest-asyncio>=1.4.0
-aiosqlite>=0.22.1
