@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Check, Copy } from "lucide-react";
 import { highlightTokens } from "./syntaxHighlight";
 
@@ -7,6 +7,9 @@ import { highlightTokens } from "./syntaxHighlight";
 export function CodeBlock({ code, language, action }: { code: string; language: string; action?: ReactNode }) {
   const [copied, setCopied] = useState(false);
   const [lineNumbers, setLineNumbers] = useState(false);
+  // Tokenizing a long snippet is the expensive part of this block, and the code does not
+  // change between renders of the message around it.
+  const highlighted = useMemo(() => highlightTokens(code, language), [code, language]);
 
   const handleCopy = useCallback(async () => {
     try {
@@ -65,7 +68,7 @@ export function CodeBlock({ code, language, action }: { code: string; language: 
       <pre className="!my-0 !border-0 !rounded-none overflow-x-auto p-4 font-mono text-[13px] leading-6 bg-transparent text-[#E6EDF3] scrollbar-thin">
         {lineNumbers && <span aria-hidden="true" className="float-left mr-4 select-none border-r border-[#343D30] pr-3 text-right text-[#7E887A]">{code.split("\n").map((_, index) => index + 1).join("\n")}</span>}
         <code className="!bg-transparent !p-0 !text-[#E6EDF3] font-mono">
-          {highlightTokens(code, language)}
+          {highlighted}
         </code>
       </pre>
     </div>

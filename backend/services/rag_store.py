@@ -11,6 +11,7 @@ for a chat UI, and we can swap in faiss later behind the same interface.
 """
 from __future__ import annotations
 import json
+import re
 import uuid
 from dataclasses import dataclass, asdict
 from datetime import datetime, timezone
@@ -20,6 +21,10 @@ from typing import List, Optional, Iterable
 import numpy as np
 
 from config import settings
+
+# Document ids reach the store straight from request bodies, so they are confined to a
+# single safe path segment: no separators, no traversal, no absolute paths.
+_DOC_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
 
 # ---- chunking ----
@@ -79,22 +84,23 @@ class RagStore:
 
     # ---- paths ----
     def _doc_dir(self, doc_id: str) -> Path:
-        d = self.root / doc_id
-        d.mkdir(parents=True, exist_ok=True)
-        return d
+        """A document's directory. Pure: it never creates anything on disk."""
+        if not isinstance(doc_id, str) or not _DOC_ID_RE.match(doc_id):
+            raise ValueError(f"Invalid document id: {doc_id!r}")
+        return self.root / doc_id
 
-    def _meta_path(self, doc_id: str) -> Path:
-        return self._doc_dir(doc_id) / "meta.json"
-
-    def _chunks_path(self, doc_id: str) -> Path:
-        return self._doc_dir(doc_id) / "chunks.jsonl"
-
-    def _emb_path(self, doc_id: str) -> Path:
-        return self._doc_dir(doc_id) / "embeddings.npz"
+    def _safe_dir(self, doc_id: str) -> Optional[Path]:
+        """The directory for a read, or None when the id is not a valid one."""
+        try:
+            return self._doc_dir(doc_id)
+        except ValueError:
+            return None
 
     # ---- CRUD ----
     def list(self) -> List[DocumentMeta]:
         out: List[DocumentMeta] = []
+        if not self.root.is_dir():
+            return out
         for d in sorted(self.root.iterdir()):
             if not d.is_dir():
                 continue
@@ -109,14 +115,20 @@ class RagStore:
         return out
 
     def get(self, doc_id: str) -> Optional[DocumentMeta]:
-        meta_p = self._meta_path(doc_id)
+        d = self._safe_dir(doc_id)
+        if d is None:
+            return None
+        meta_p = d / "meta.json"
         if not meta_p.exists():
             return None
-        return DocumentMeta(**json.loads(meta_p.read_text()))
+        try:
+            return DocumentMeta(**json.loads(meta_p.read_text()))
+        except Exception:
+            return None
 
     def delete(self, doc_id: str) -> bool:
-        d = self.root / doc_id
-        if not d.exists() or not d.is_dir():
+        d = self._safe_dir(doc_id)
+        if d is None or not d.is_dir():
             return False
         for p in d.iterdir():
             p.unlink()
@@ -124,7 +136,10 @@ class RagStore:
         return True
 
     def chunks(self, doc_id: str) -> List[dict]:
-        p = self._chunks_path(doc_id)
+        d = self._safe_dir(doc_id)
+        if d is None:
+            return []
+        p = d / "chunks.jsonl"
         if not p.exists():
             return []
         return [json.loads(line) for line in p.read_text().splitlines() if line.strip()]
@@ -156,6 +171,7 @@ class RagStore:
             metadata=metadata or {},
         )
         d = self._doc_dir(doc_id)
+        d.mkdir(parents=True, exist_ok=True)
         # write meta
         (d / "meta.json").write_text(json.dumps(meta.to_dict(), indent=2))
         # write chunks
@@ -180,8 +196,11 @@ class RagStore:
         q_vec = embed_one(query)
         scored: List[dict] = []
         for doc_id in doc_ids:
-            emb_p = self._emb_path(doc_id)
-            chunks_p = self._chunks_path(doc_id)
+            d = self._safe_dir(doc_id)
+            if d is None:
+                continue
+            emb_p = d / "embeddings.npz"
+            chunks_p = d / "chunks.jsonl"
             if not (emb_p.exists() and chunks_p.exists()):
                 continue
             try:

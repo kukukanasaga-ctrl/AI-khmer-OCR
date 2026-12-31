@@ -119,6 +119,15 @@ export default function App() {
   }, []);
 
   const abortRef = useRef<AbortController | null>(null);
+  // Bumped whenever the transcript is replaced (new chat, another conversation). A stream that
+  // started before the switch must not append its remaining chunks to the new transcript.
+  const streamEpochRef = useRef(0);
+  /** End the in-flight answer for good: no further chunk of it may touch the transcript. */
+  const stopStream = useCallback(() => {
+    streamEpochRef.current += 1;
+    abortRef.current?.abort();
+    abortRef.current = null;
+  }, []);
   const lastRequestRef = useRef<{
     images: string[];
     workspaceFileIds: string[];
@@ -129,13 +138,16 @@ export default function App() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const nearBottomRef = useRef(true);
 
+  // The slices key their storage on the address as the auth store holds it — trimmed and
+  // lowercased. Passing any other spelling reads history from one key and writes it to another.
+  const userEmail = currentUser?.email?.trim().toLowerCase() || "guest";
+
   // Isolate and synchronize chat history, saved conversations, and pins per user
   useEffect(() => {
-    const userEmail = currentUser?.email || "guest";
     dispatch(switchUserChat(userEmail));
     dispatch(switchUserConversations(userEmail));
     dispatch(switchUserPins(userEmail));
-  }, [currentUser?.email, dispatch]);
+  }, [userEmail, dispatch]);
 
   // After login (or switching user), restore the transcript from the server so
   // image attachments — stripped from the localStorage cache — reappear. Fetch
@@ -200,10 +212,10 @@ export default function App() {
   const wasStreamingRef = useRef(false);
   useEffect(() => {
     if (wasStreamingRef.current && !isStreaming && sessionId && messages.length > 0) {
-      dispatch(saveConversation({ messages, sessionId, userEmail: currentUser?.email }));
+      dispatch(saveConversation({ messages, sessionId, userEmail }));
     }
     wasStreamingRef.current = isStreaming;
-  }, [isStreaming, messages, sessionId, currentUser?.email, dispatch]);
+  }, [isStreaming, messages, sessionId, userEmail, dispatch]);
 
   // Track scroll position for "scroll to bottom" button
   useEffect(() => {
@@ -256,9 +268,10 @@ export default function App() {
       if (!trimmed && currentAttachments.length === 0) return;
       if (!opts?.retry) lastRequestRef.current = { images: currentAttachments, workspaceFileIds, attachedFileIds, contextRefs, replyLanguage: opts?.replyLanguage };
 
-      abortRef.current?.abort();
+      stopStream();
       const controller = new AbortController();
       abortRef.current = controller;
+      const epoch = streamEpochRef.current;
 
       const now = Date.now();
       if (!opts?.retry) dispatch(
@@ -289,6 +302,21 @@ export default function App() {
       dispatch(setGenerationStopped(false));
       dispatch(setProcessingStage("thinking"));
       dispatch(setStreaming(true));
+
+      // One store update per frame rather than per token: a fast stream was re-rendering the
+      // whole transcript for every few characters. What is held back is flushed on done.
+      let pending = "";
+      let flushHandle = 0;
+      const flushPending = () => {
+        if (flushHandle) {
+          cancelAnimationFrame(flushHandle);
+          flushHandle = 0;
+        }
+        if (!pending) return;
+        const text = pending;
+        pending = "";
+        dispatch(appendToLastAssistant(text));
+      };
 
       try {
         const res = await fetch(`${API_BASE}/api/chat/stream`, {
@@ -356,6 +384,8 @@ export default function App() {
         while (true) {
           const { done, value } = await reader.read();
           if (done) break;
+          // The conversation was switched or cleared while this chunk was in flight.
+          if (streamEpochRef.current !== epoch) return;
 
           buffer += decoder.decode(value, { stream: true });
           const lines = buffer.split("\n");
@@ -381,9 +411,12 @@ export default function App() {
               }
               const incomingText = data.content ?? data.token ?? data.text;
               if (typeof incomingText === "string" && incomingText.length > 0) {
-                receivedText = true;
-                dispatch(setProcessingStage(null));
-                dispatch(appendToLastAssistant(incomingText));
+                if (!receivedText) {
+                  receivedText = true;
+                  dispatch(setProcessingStage(null));
+                }
+                pending += incomingText;
+                if (!flushHandle) flushHandle = requestAnimationFrame(flushPending);
               }
               if (data.tool_calls || data.citations) {
                 dispatch(
@@ -394,6 +427,7 @@ export default function App() {
                 );
               }
               if (data.done) {
+                flushPending();
                 if (typeof data.coarena_request_id === "string" && data.coarena_request_id) {
                   dispatch(setAssistantMeta({ coarena_request_id: data.coarena_request_id }));
                 }
@@ -410,11 +444,16 @@ export default function App() {
           dispatch(setGenerationError("Connection error. Please check backend server."));
         }
       } finally {
-        dispatch(setStreaming(false));
-        dispatch(persistChat());
+        // A transcript that replaced this one owns the state now: no chunk of this answer, and
+        // no "done" for a newer stream, may be written over it.
+        if (streamEpochRef.current === epoch) {
+          flushPending();
+          dispatch(setStreaming(false));
+          dispatch(persistChat());
+        }
       }
     },
-    [dispatch, sessionId, attachments, currentProvider, currentModel, useTools, selectedDocs, workspaceDocs, messages, currentMode, replyLanguage],
+    [dispatch, sessionId, attachments, currentProvider, currentModel, useTools, selectedDocs, workspaceDocs, messages, currentMode, replyLanguage, stopStream],
   );
 
   const handleStop = useCallback(() => {
@@ -437,25 +476,25 @@ export default function App() {
   }, [isStreaming, messages, handleSend]);
 
   const handleNewChat = useCallback(async () => {
-    abortRef.current?.abort();
+    stopStream();
     if (messages.length > 0) {
       dispatch(
         saveConversation({
           messages,
           sessionId,
-          userEmail: currentUser?.email,
+          userEmail,
         }),
       );
       if (sessionId) {
         clearSession(sessionId).catch(() => {});
       }
     }
-    dispatch(resetChat(currentUser?.email));
+    dispatch(resetChat(userEmail));
     dispatch(setMode("chat"));
     dispatch(closeDock());
     navigate({ name: "chat" });
     toast.success("New chat started", { duration: 2000 });
-  }, [dispatch, sessionId, clearSession, messages, currentUser?.email]);
+  }, [dispatch, sessionId, clearSession, messages, userEmail, stopStream]);
 
   const handleNewChatRef = useRef(handleNewChat);
   handleNewChatRef.current = handleNewChat;
@@ -582,6 +621,7 @@ export default function App() {
           onNewChat={handleNewChat}
           onOpenSettings={handleOpenSettings}
           onOpenSearch={() => setPaletteOpen(true)}
+          onStopStream={stopStream}
         />
 
         <div className="relative z-10 flex min-w-0 flex-1 flex-col overflow-hidden">
@@ -716,7 +756,7 @@ export default function App() {
         {/* Tools sit beside the conversation, never over it. */}
         {isChat && <Dock messages={messages} />}
 
-        <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+        <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} onStopStream={stopStream} />
         <LazyAuthModal />
       </div>
     </SidebarControlContext.Provider>

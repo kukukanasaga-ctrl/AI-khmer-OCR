@@ -23,7 +23,7 @@ import {
 import { navigate, useRoute } from "../lib/route";
 
 import { deleteConversation, renameConversation, type SavedConversation } from "../features/conversations/conversationsSlice";
-import { resetChat, setSessionId, addMessage, type ChatState } from "../features/chat/chatSlice";
+import { resetChat, setSessionId, setMessages, type ChatState } from "../features/chat/chatSlice";
 import { toggleTheme } from "../features/theme/themeSlice";
 import { logout, setAuthModalOpen, setAuthMode } from "../features/auth/authSlice";
 import { cn, conversationGroup } from "../lib/utils";
@@ -41,6 +41,8 @@ interface SidebarProps {
   onNewChat?: () => void;
   onOpenSettings?: (tab?: SettingsTab) => void;
   onOpenSearch?: () => void;
+  /** Ends an answer still streaming, so none of it lands in the conversation being opened. */
+  onStopStream?: () => void;
 }
 
 const NAV_ITEM =
@@ -59,6 +61,7 @@ export default memo(function Sidebar({
   onNewChat,
   onOpenSettings,
   onOpenSearch,
+  onStopStream,
 }: SidebarProps) {
   const { t, locale } = useTranslation();
   const dispatch = useDispatch();
@@ -137,9 +140,10 @@ export default memo(function Sidebar({
   };
 
   const handleSelectConversation = (conv: SavedConversation) => {
+    onStopStream?.();
     dispatch(resetChat());
     if (conv.sessionId) dispatch(setSessionId(conv.sessionId));
-    conv.messages.forEach((m) => dispatch(addMessage(m)));
+    dispatch(setMessages(conv.messages));
     navigate({ name: "chat" });
     onClose();
   };

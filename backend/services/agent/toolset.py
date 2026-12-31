@@ -281,7 +281,7 @@ def build_toolset(run: "AgentRun") -> Dict[str, dict]:
             "lint, git status). No shell operators; one command per call. Use this to SEE "
             "a real error before fixing it, and to verify after the user applies patches.",
             {
-                "command": {"type": "string", "description": "e.g. 'pytest -q' or 'npx tsc --noEmit'"},
+                "command": {"type": "string", "description": "e.g. 'pytest -q' or 'npm test'"},
                 "cwd": {"type": "string", "description": "Project-relative working directory."},
             },
             ["command"],

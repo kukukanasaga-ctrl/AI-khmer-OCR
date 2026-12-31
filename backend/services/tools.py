@@ -17,6 +17,10 @@ from services.rag_store import rag_store
 _TOOLS: Dict[str, dict] = {}
 _RESULT_CHAR_CAP = 4000
 
+# A turn waits for web search before it can stream its first token, so every search
+# backend gets a hard deadline instead of its library default (60s+).
+SEARCH_TIMEOUT_SECONDS = 8.0
+
 
 def register_tool(name: str, description: str, parameters: dict, *, agent_only: bool = False):
     def deco(fn: Callable):
@@ -343,7 +347,7 @@ def _search_ddg_lite(query: str, max_results: int = 5) -> List[Dict[str, str]]:
             from ddgs import DDGS  # newer package name
         except ImportError:
             from duckduckgo_search import DDGS  # older name
-        with DDGS() as d:
+        with DDGS(timeout=int(SEARCH_TIMEOUT_SECONDS)) as d:
             hits = list(d.text(query, max_results=max_results))
         results = []
         for h in hits[:max_results]:
@@ -390,7 +394,7 @@ def web_search(query: str, search_depth: str | None = None, max_results: int | N
             from tavily import TavilyClient
             client = TavilyClient(api_key=settings.tavily_api_key)
             depth = search_depth or settings.tavily_search_depth or "basic"
-            result = client.search(query, search_depth=depth, max_results=limit)
+            result = client.search(query, search_depth=depth, max_results=limit, timeout=SEARCH_TIMEOUT_SECONDS)
             hits = result.get("results") or []
             if hits:
                 out = []

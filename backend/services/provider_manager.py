@@ -68,7 +68,8 @@ class ProviderManager:
         use_tools: bool = False,
         response_language: Optional[str] = "en",
         attachment_note: Optional[str] = None,
-    ) -> AsyncGenerator[str, None]:
+    ) -> AsyncGenerator[Any, None]:
+        """Text chunks, plus at most one metadata dict (`tool_calls` / `citations`)."""
         async for chunk in self.chat.execute_stream(
             message=message,
             history=history,

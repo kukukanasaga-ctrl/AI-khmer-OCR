@@ -1,4 +1,5 @@
 """Chat routes: ask, stream, history, suggestions and reply feedback."""
+import asyncio
 import json
 import logging
 import time
@@ -20,7 +21,7 @@ from models.schemas import (
     ToolCallRecord,
 )
 from prompts.builder import resolve_reply_language
-from prompts.khmer_linguistics import sanitize_unwanted_script
+from prompts.khmer_linguistics import StreamingScriptSanitizer, sanitize_unwanted_script
 from providers.coarena_provider import CoarenaProvider
 from routes.auth import require_user
 from services import coarena_feedback
@@ -224,16 +225,21 @@ async def chat_stream(req: ChatRequest, user: dict = Depends(require_user)):
             reply_language = resolve_reply_language(req.message, req.response_language)
             mentioned = await reference_context(req.context_refs, reply_language)
             workspace_text = _join_context(workspace.text, mentioned.text) or ""
-            doc_ids = _visible_doc_ids(req.get_document_ids(), user)
-            if doc_ids:
-                yield f"data: {json.dumps({'stage': 'searching'})}\n\n"
-            rag = _retrieve_rag(req, doc_ids)
+            doc_ids = await asyncio.to_thread(_visible_doc_ids, req.get_document_ids(), user)
             provider = req.provider or settings.default_provider
 
-            yield f"data: {json.dumps({'stage': 'analyzing_document' if workspace_text or doc_ids else 'generating'})}\n\n"
+            # Retrieval and grounding happen inside the stream, so the stage shown before the
+            # first token is the one the user is actually waiting on.
+            if workspace_text:
+                yield f"data: {json.dumps({'stage': 'analyzing_document'})}\n\n"
+            if doc_ids:
+                yield f"data: {json.dumps({'stage': 'searching'})}\n\n"
+            if not workspace_text and not doc_ids:
+                yield f"data: {json.dumps({'stage': 'generating'})}\n\n"
 
             start_t = time.perf_counter()
             full_answer = []
+            sanitizer = StreamingScriptSanitizer(req.message)
             async for chunk in provider_manager.ask_stream(
                 req.message,
                 history=history,
@@ -243,17 +249,27 @@ async def chat_stream(req: ChatRequest, user: dict = Depends(require_user)):
                 image_data=req.get_image_data(),
                 image_urls=[str(u) for u in req.image_urls],
                 document_ids=doc_ids,
-                rag_context=_join_context(workspace_text, rag["context"]),
+                rag_context=workspace_text or None,
                 use_tools=req.use_tools,
                 response_language=reply_language,
                 attachment_note=_attachment_note(workspace.attached_names + mentioned.attached_names),
             ):
-                cleaned_chunk = sanitize_unwanted_script(chunk, user_prompt=req.message)
-                full_answer.append(cleaned_chunk)
-                yield f"data: {json.dumps({'content': cleaned_chunk})}\n\n"
+                if isinstance(chunk, dict):
+                    # Tool calls and citations for a turn that answered without streaming.
+                    yield f"data: {json.dumps(chunk)}\n\n"
+                    continue
+                cleaned_chunk = sanitizer.feed(chunk)
+                if cleaned_chunk:
+                    full_answer.append(cleaned_chunk)
+                    yield f"data: {json.dumps({'content': cleaned_chunk})}\n\n"
+
+            tail = sanitizer.flush()
+            if tail:
+                full_answer.append(tail)
+                yield f"data: {json.dumps({'content': tail})}\n\n"
 
             elapsed_ms = (time.perf_counter() - start_t) * 1000
-            answer = sanitize_unwanted_script("".join(full_answer), user_prompt=req.message)
+            answer = "".join(full_answer)
             if not answer.strip():
                 yield f"data: {json.dumps({'error': 'The AI model returned an empty response. Please try again.'})}\n\n"
                 return
@@ -282,7 +298,7 @@ async def chat_stream(req: ChatRequest, user: dict = Depends(require_user)):
                 latency_ms=elapsed_ms,
             )
 
-            yield f"data: {json.dumps({'done': True, 'citations': rag.get('citations', []), 'coarena_request_id': coarena_request_id})}\n\n"
+            yield f"data: {json.dumps({'done': True, 'coarena_request_id': coarena_request_id})}\n\n"
         except Exception as e:
             logger.error("Stream generation failed: %s", e, exc_info=True)
             exc = _ai_error(e)
@@ -302,7 +318,8 @@ async def chat(req: ChatRequest, user: dict = Depends(require_user)):
         history = await user_chat_store.session_history(session_id, user_email)
 
         # RAG grounding, plus any whole Files documents the message is about
-        rag = _retrieve_rag(req, _visible_doc_ids(req.get_document_ids(), user))
+        doc_ids = await asyncio.to_thread(_visible_doc_ids, req.get_document_ids(), user)
+        rag = await asyncio.to_thread(_retrieve_rag, req, doc_ids)
         workspace = await _workspace_context(req.workspace_file_ids, user, _attached_now(req), req.message)
         mentioned = await reference_context(req.context_refs, resolve_reply_language(req.message, req.response_language))
         workspace_text = _join_context(workspace.text, mentioned.text) or ""

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useCallback, useState, useEffect } from "react";
 import type { Message } from "../types/chat";
 import type { AiProvider } from "../features/provider/providerSlice";
 import type { ChatState } from "../features/chat/chatSlice";
@@ -28,6 +28,10 @@ export default function ChatContainer({
   provider,
 }: ChatContainerProps) {
   const [lightbox, setLightbox] = useState<LightboxState | null>(null);
+  // Stable, so a new token does not re-render every bubble through a fresh callback.
+  const openImageGallery = useCallback((images: string[], index: number) => {
+    setLightbox({ images, index });
+  }, []);
 
   // Keyboard navigation for Lightbox
   useEffect(() => {
@@ -83,9 +87,7 @@ export default function ChatContainer({
             onRetry={onRetry}
             messageIndex={i}
             provider={provider}
-            onOpenImageGallery={(images, index) =>
-              setLightbox({ images, index })
-            }
+            onOpenImageGallery={openImageGallery}
           />
         ))}
 

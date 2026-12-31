@@ -115,10 +115,12 @@ function Sheet({ page, ...props }: PagePaneProps & { page: WorkspacePage }) {
     };
     check();
     if (typeof ResizeObserver === "undefined") return;
+    // The observer, not the effect, follows the text: typing changed `page.blocks` on every
+    // keystroke, which tore the observer down and forced a synchronous measure each time.
     const ro = new ResizeObserver(check);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [width, height, margin, page.blocks, props.rev]);
+  }, [width, height, margin]);
 
   return (
     <>

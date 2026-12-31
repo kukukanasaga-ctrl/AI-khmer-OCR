@@ -81,6 +81,10 @@ import { ZoomControls } from "./ZoomControls";
 import { clampZoom, computeFitZoom, stepZoom, useElementSize, usePinchZoom, type ZoomMode } from "./zoom";
 
 type SaveState = "saved" | "unsaved" | "saving" | "error" | "conflict";
+// Autosave stops after this many failed attempts; the next edit starts the count again.
+const MAX_SAVE_ATTEMPTS = 5;
+// Statuses worth trying again: a timeout, a rate limit, anything the server broke.
+const RETRYABLE_STATUSES = new Set([408, 429]);
 type View = "side" | "original" | "edited";
 
 /* ───────── Undo history: snapshots of the whole document ───────── */
@@ -237,6 +241,8 @@ export default function EditorView({ fileId }: { fileId: string }) {
   const editedSize = useElementSize(editedEl);
   const [panelOpen, setPanelOpen] = useState(() => window.innerWidth >= 1280);
   const [saveState, setSaveState] = useState<SaveState>("saved");
+  const [saveGaveUp, setSaveGaveUp] = useState(false);
+  const saveFailures = useRef(0);
   const [version, setVersion] = useState(0);
   const [busy, setBusy] = useState<"rewrite" | "translate" | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
@@ -301,6 +307,13 @@ export default function EditorView({ fileId }: { fileId: string }) {
 
   /* ───────── Saving ───────── */
 
+  /** A new edit is a new chance to save: the retry budget starts again. */
+  const markUnsaved = useCallback(() => {
+    saveFailures.current = 0;
+    setSaveGaveUp(false);
+    setSaveState((s) => (s === "conflict" ? s : "unsaved"));
+  }, []);
+
   const doSave = useCallback(async () => {
     if (saving.current || !contentRef.current) return false;
     saving.current = true;
@@ -310,22 +323,40 @@ export default function EditorView({ fileId }: { fileId: string }) {
       const r = await saveContent({ id: fileId, content: contentRef.current, base_version: versionRef.current }).unwrap();
       versionRef.current = r.version;
       setVersion(r.version);
+      saveFailures.current = 0;
+      setSaveGaveUp(false);
       setSaveState(editCount.current === startedAt ? "saved" : "unsaved");
       return true;
     } catch (err) {
-      setSaveState((err as { status?: unknown })?.status === 409 ? "conflict" : "error");
+      const status = (err as { status?: unknown })?.status;
+      if (status === 409) {
+        // Someone else saved: retrying cannot help, the user has to reload.
+        setSaveState("conflict");
+        return false;
+      }
+      const failures = saveFailures.current + 1;
+      saveFailures.current = failures;
+      setSaveState("error");
+      const retryable = typeof status !== "number" || RETRYABLE_STATUSES.has(status) || status >= 500;
+      setSaveGaveUp(!retryable || failures >= MAX_SAVE_ATTEMPTS);
       return false;
     } finally {
       saving.current = false;
     }
   }, [fileId, saveContent]);
 
-  // Autosave a moment after the last change; retry a little later after an error.
+  // Autosave a moment after the last change. A failure backs off and then gives up rather than
+  // retrying every few seconds for as long as the document stays open.
   useEffect(() => {
     if (saveState !== "unsaved" && saveState !== "error") return;
-    const id = window.setTimeout(doSave, saveState === "error" ? 5000 : 1000);
+    if (saveState === "error" && saveGaveUp) return;
+    const delay =
+      saveState === "error"
+        ? Math.min(2000 * 2 ** Math.max(saveFailures.current - 1, 0), 30_000)
+        : 1000;
+    const id = window.setTimeout(doSave, delay);
     return () => window.clearTimeout(id);
-  }, [saveState, hist.content, doSave]);
+  }, [saveState, saveGaveUp, hist.content, doSave]);
 
   // Warn before leaving with unsaved changes.
   useEffect(() => {
@@ -347,8 +378,8 @@ export default function EditorView({ fileId }: { fileId: string }) {
     editCount.current += 1;
     dispatch({ type: "edit", content: next, record: opts.record ?? true });
     if (opts.remount) setRev((r) => r + 1);
-    setSaveState((s) => (s === "conflict" ? s : "unsaved"));
-  }, []);
+    markUnsaved();
+  }, [markUnsaved]);
 
   // After blocks remount, put the caret where the edit expects it.
   useEffect(() => {
@@ -989,14 +1020,14 @@ export default function EditorView({ fileId }: { fileId: string }) {
     dispatch({ type: "undo" });
     editCount.current += 1;
     setRev((r) => r + 1);
-    setSaveState((s) => (s === "conflict" ? s : "unsaved"));
-  }, []);
+    markUnsaved();
+  }, [markUnsaved]);
   const redo = useCallback(() => {
     dispatch({ type: "redo" });
     editCount.current += 1;
     setRev((r) => r + 1);
-    setSaveState((s) => (s === "conflict" ? s : "unsaved"));
-  }, []);
+    markUnsaved();
+  }, [markUnsaved]);
 
   const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
   /** Arrow keys move the selected item 1 px on the paper (10 with Shift). */
@@ -1248,9 +1279,10 @@ export default function EditorView({ fileId }: { fileId: string }) {
     saved: t.saved,
     saving: t.saving,
     unsaved: t.unsaved,
-    error: t.saveFailed,
+    error: saveGaveUp ? t.saveGaveUp : t.saveFailed,
     conflict: t.conflict,
   }[saveState];
+  const retrying = saveState === "error" && !saveGaveUp;
 
   const header = (
     <header className="flex h-14 shrink-0 items-center gap-2 border-0 bg-transparent shadow-none px-2.5 sm:px-4">
@@ -1279,7 +1311,7 @@ export default function EditorView({ fileId }: { fileId: string }) {
       {file?.status === "ready" && (
         <span data-tour="document" className={cn("hidden shrink-0 whitespace-nowrap items-center gap-1.5 text-xs md:inline-flex", saveState === "error" || saveState === "conflict" ? "text-rose-600 dark:text-rose-300" : "text-stone-600 dark:text-stone-400")} role="status">
           <span className="rounded bg-raised px-1.5 py-0.5 font-mono text-[11px] text-stone-700 dark:text-stone-300">v{version}</span>
-          {saveState === "saving" && <Loader2 className="h-3 w-3 animate-spin" />}
+          {(saveState === "saving" || retrying) && <Loader2 className="h-3 w-3 animate-spin" />}
           {saveState === "saved" && <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />}
           <span className="max-w-[12rem] truncate">{saveLabel}</span>
           {saveState === "conflict" && (

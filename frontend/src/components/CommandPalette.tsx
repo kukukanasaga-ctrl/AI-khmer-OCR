@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Search, MessageSquare, FolderOpen, GraduationCap, Newspaper, Settings, FileText, Pin, BookOpen, Sun, Moon } from "lucide-react";
 import { navigate } from "../lib/route";
-import { resetChat, setSessionId, addMessage } from "../features/chat/chatSlice";
+import { resetChat, setSessionId, setMessages } from "../features/chat/chatSlice";
 import { toggleDock } from "../features/ui/uiSlice";
 import { toggleTheme } from "../features/theme/themeSlice";
 import type { RootState } from "../store";
@@ -22,7 +22,16 @@ interface Command {
  * ⌘K: one place to reach every destination, tool and conversation. It is the fastest path for
  * people who already know the app, and it never hides anything that is also reachable by clicking.
  */
-export default function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
+export default function CommandPalette({
+  open,
+  onClose,
+  onStopStream,
+}: {
+  open: boolean;
+  onClose: () => void;
+  /** Ends an answer still streaming, so none of it lands in the conversation being opened. */
+  onStopStream?: () => void;
+}) {
   const dispatch = useDispatch();
   const { t } = useTranslation();
   const conversations = useSelector((s: RootState) => s.conversations.list);
@@ -42,9 +51,10 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
   }, [open]);
 
   const openConversation = (conv: SavedConversation) => {
+    onStopStream?.();
     dispatch(resetChat());
     if (conv.sessionId) dispatch(setSessionId(conv.sessionId));
-    conv.messages.forEach((m) => dispatch(addMessage(m)));
+    dispatch(setMessages(conv.messages));
     navigate({ name: "chat" });
   };
 

@@ -195,28 +195,58 @@ def test_shell_operators_are_rejected(command: str):
 
 
 @pytest.mark.parametrize(
-    "command", ["pytest -q", "git status", "git log --oneline -5", "npx tsc --noEmit", "ls -la"]
+    "command", ["pytest -q", "git status", "git log --oneline -5", "npm test", "ls -la"]
 )
 def test_inspection_commands_are_allowed(command: str):
     assert shell.validate(command)[0]
 
 
+@pytest.mark.parametrize(
+    "command",
+    [
+        "npx tsc --noEmit",
+        "env",
+        "env FOO=bar rm -rf /",
+        "find . -exec rm -rf {} +",
+        "python -c 'import urllib.request'",
+        "python3 -m pip install requests",
+        "node -e 'require(\"fs\")'",
+        "grep --pre=/bin/sh pattern .",
+        "git -C /etc log",
+        "git --no-pager push origin main",
+        "npm --prefix . install lodash",
+        "/usr/bin/python3 -V",
+    ],
+)
+def test_launchers_and_interpreters_are_blocked(command: str):
+    with pytest.raises(WorkspaceError):
+        shell.validate(command)
+
+
 def test_command_runs_and_captures_exit_code(ws: Workspace):
-    result = asyncio.run(shell.run_command(ws, f'{PYTHON} -c "import sys; sys.exit(7)"'))
+    (ws.root / "exit7.py").write_text("import sys\nsys.exit(7)\n", encoding="utf-8")
+    result = asyncio.run(shell.run_command(ws, f"{PYTHON} exit7.py"))
     assert result.exit_code == 7
     assert not result.ok
 
 
 def test_command_timeout_kills_the_process(ws: Workspace):
-    result = asyncio.run(
-        shell.run_command(ws, f'{PYTHON} -c "import time; time.sleep(30)"', timeout=1.0)
-    )
+    (ws.root / "sleep.py").write_text("import time\ntime.sleep(30)\n", encoding="utf-8")
+    result = asyncio.run(shell.run_command(ws, f"{PYTHON} sleep.py", timeout=1.0))
     assert result.timed_out
 
 
 def test_command_runs_inside_the_workspace(ws: Workspace):
-    result = asyncio.run(shell.run_command(ws, f'{PYTHON} -c "import os; print(os.getcwd())"'))
+    (ws.root / "cwd.py").write_text("import os\nprint(os.getcwd())\n", encoding="utf-8")
+    result = asyncio.run(shell.run_command(ws, f"{PYTHON} cwd.py"))
     assert str(ws.root) in result.stdout
+
+
+def test_command_has_no_stdin(ws: Workspace):
+    (ws.root / "stdin.py").write_text("import sys\nprint(repr(sys.stdin.read()))\n", encoding="utf-8")
+    result = asyncio.run(shell.run_command(ws, f"{PYTHON} stdin.py"))
+    assert result.exit_code == 0
+    assert "''" in result.stdout
 
 
 # ----------------------------------------------------------------------- plan

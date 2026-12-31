@@ -230,7 +230,7 @@ $$
 import re
 
 
-def sanitize_unwanted_script(text: str, user_prompt: str = "") -> str:
+def _sanitize_prose(text: str, user_prompt: str = "") -> str:
     """Sanitizes accidental Thai, Lao or Arabic script that LLMs may inadvertently
 
     mix into Khmer responses, unless the user explicitly requested those languages.
@@ -270,3 +270,55 @@ def sanitize_unwanted_script(text: str, user_prompt: str = "") -> str:
 
 
 
+
+_KHMER_SCRIPT = re.compile(r"[\u1780-\u17ff]")
+# Fenced blocks and inline spans are quoted verbatim (code, OCR output, foreign text): never rewritten.
+_CODE_SPAN = re.compile(r"(```.*?```|`[^`\n]*`)", re.S)
+
+
+def sanitize_unwanted_script(text: str, user_prompt: str = "", *, khmer_context: bool = False) -> str:
+    """Cleans Thai, Lao or Arabic script that leaked into a Khmer answer.
+
+    Only Khmer answers are cleaned: text with no Khmer in it is a quotation (a Thai document,
+    an Arabic OCR result, a code sample), not a leak. Code spans are left untouched.
+    `khmer_context` says earlier text of the same answer was Khmer, for a chunk that carries
+    no Khmer of its own.
+    """
+    if not text:
+        return text
+    if not (khmer_context or _KHMER_SCRIPT.search(text)):
+        return text
+    parts = _CODE_SPAN.split(text)
+    for i in range(0, len(parts), 2):  # odd indices are code spans
+        parts[i] = _sanitize_prose(parts[i], user_prompt)
+    return "".join(parts)
+
+
+class StreamingScriptSanitizer:
+    """Sanitizes a stream of chunks, holding back a short tail so a phrase that straddles two
+    chunks is still recognised."""
+
+    HOLD = 24  # longer than the longest phrase in the replacement table
+
+    def __init__(self, user_prompt: str = ""):
+        self.user_prompt = user_prompt
+        self._pending = ""
+        self._khmer = False
+
+    def feed(self, chunk: str) -> str:
+        """The text that is safe to send now (possibly empty)."""
+        text = self._pending + chunk
+        if len(text) <= self.HOLD:
+            self._pending = text
+            return ""
+        head, self._pending = text[: -self.HOLD], text[-self.HOLD:]
+        return self._clean(head)
+
+    def flush(self) -> str:
+        text, self._pending = self._pending, ""
+        return self._clean(text)
+
+    def _clean(self, text: str) -> str:
+        if _KHMER_SCRIPT.search(text):
+            self._khmer = True
+        return sanitize_unwanted_script(text, user_prompt=self.user_prompt, khmer_context=self._khmer)

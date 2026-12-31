@@ -351,6 +351,7 @@ export interface TranslationSchema {
     saving: string;
     unsaved: string;
     saveFailed: string;
+    saveGaveUp: string;
     conflict: string;
     reload: string;
     viewOriginal: string;
@@ -1272,6 +1273,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       saving: "កំពុងរក្សាទុក…",
       unsaved: "មិនទាន់រក្សាទុក",
       saveFailed: "មិនអាចរក្សាទុកបាន — កំពុងព្យាយាមម្តងទៀត",
+      saveGaveUp: "មិនអាចរក្សាទុកបាន — ឈប់ព្យាយាមម្តងទៀត សូមចុច «រក្សាទុក»",
       conflict: "ឯកសារនេះត្រូវបានកែប្រែនៅកន្លែងផ្សេង។ សូមផ្ទុកឡើងវិញ ដើម្បីមើលកំណែចុងក្រោយ។",
       reload: "ផ្ទុកឡើងវិញ",
       viewOriginal: "ច្បាប់ដើម",
@@ -2273,6 +2275,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       saving: "Saving…",
       unsaved: "Unsaved changes",
       saveFailed: "Couldn't save — retrying",
+      saveGaveUp: "Couldn't save — press Save to try again",
       conflict: "This file was changed somewhere else. Reload to see the latest version.",
       reload: "Reload",
       viewOriginal: "Original",
@@ -3274,6 +3277,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       saving: "Enregistrement…",
       unsaved: "Modifications non enregistrées",
       saveFailed: "Échec de l'enregistrement — nouvelle tentative",
+      saveGaveUp: "Échec de l'enregistrement — appuyez sur Enregistrer pour réessayer",
       conflict: "Ce fichier a été modifié ailleurs. Rechargez pour voir la dernière version.",
       reload: "Recharger",
       viewOriginal: "Original",
@@ -4275,6 +4279,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       saving: "正在保存…",
       unsaved: "有未保存的更改",
       saveFailed: "保存失败 —— 正在重试",
+      saveGaveUp: "保存失败 —— 请点击“保存”重试",
       conflict: "此文件已在其他地方被修改。请重新加载以查看最新版本。",
       reload: "重新加载",
       viewOriginal: "原件",

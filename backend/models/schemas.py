@@ -57,12 +57,14 @@ class ChatRequest(BaseModel):
         default=None,
         description="Alias for image_data from frontend payloads.",
     )
-    document_ids: List[str] = Field(
+    document_ids: List[Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_-]{1,64}$")]] = Field(
         default_factory=list,
+        max_length=50,
         description="RAG document IDs to ground the answer in.",
     )
-    selected_document_ids: Optional[List[str]] = Field(
+    selected_document_ids: Optional[List[Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_-]{1,64}$")]]] = Field(
         default=None,
+        max_length=50,
         description="Alias for document_ids from frontend payloads.",
     )
     workspace_file_ids: List[Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_-]{1,64}$")]] = Field(

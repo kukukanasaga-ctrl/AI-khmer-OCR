@@ -7,8 +7,11 @@ provider execution, tool dispatching, and streaming responses.
 import asyncio
 import re
 import logging
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
-from typing import Optional, List, Dict, Any, AsyncGenerator
+from typing import Optional, List, Dict, Any, AsyncGenerator, Tuple
 
 from providers.factory import provider_factory
 from services.rag_store import rag_store
@@ -20,6 +23,19 @@ from services.news_feed import fetch_feed
 import httpx
 
 logger = logging.getLogger("cambo.services.chat")
+
+# Grounding runs before the first token, so each lookup gets a deadline and the three
+# run side by side; results are reused briefly so a rephrased repeat question is instant.
+GROUNDING_TIMEOUT_SECONDS = 6.0
+GROUNDING_CACHE_TTL_SECONDS = 120.0
+_GROUNDING_POOL = ThreadPoolExecutor(max_workers=6, thread_name_prefix="grounding")
+_grounding_cache: Dict[str, Tuple[float, str]] = {}
+_grounding_lock = threading.Lock()
+
+
+async def _empty() -> str:
+    """A completed awaitable for the branches of a gather() that have nothing to do."""
+    return ""
 
 
 # Asking to read the text in an image or document (OCR): never a request to make an image.
@@ -61,6 +77,12 @@ DRAW_PICTURE = (
 # With a picture attached: changing it.
 EDIT_PICTURE = re.compile(
     r"\b(?:edit|change|modify|transform|turn (?:it|this|him|her)|make (?:it|this|him|her))\b|កែ|ប្តូរ|ប្ដូរ|ស្លៀក|ដាក់|បន្ថែម"
+)
+
+# An explicit ask for a visual, which is what earns a searched reference image in the answer.
+VISUAL_REQUEST = re.compile(
+    r"\b(?:diagram|illustration|image|picture|photo|figure|chart|map|visual|show me|sketch)\b"
+    r"|(?:គំនូរ|រូបភាព|ផ្ទាំងគំនូរ)"
 )
 
 # A follow-up about the conversation's previous answer ("explain your previous answer in more
@@ -197,15 +219,16 @@ class ChatService:
         )
         if re.search(text_words, m) or any(w in m for w in ("អក្សរ", "អត្ថបទ", "សរសេរ", "ឯកសារ", "អាន", "ស្រង់", "ចម្លង", "សំណេរ")):
             return True
-        if len(re.findall(r"\w+", m)) <= 3:
-            return True  # "", "?", "this", "ជួយផង"
-        # ...unless the question is about the picture itself ("What temple is this?").
+        # ...unless the question is about the picture itself ("What temple is this?"). Checked before
+        # the short-message rule below, which would otherwise claim "what is this?" as a read.
         visual_question = (
             r"\b(what('s| is) (this|that|in)|who is|where is|where was|which (temple|place|building|animal|plant|food)|"
             r"identify|describe|how many|what colou?r|is this an?|what (temple|place|animal|plant|food|building|kind))\b"
         )
         if re.search(visual_question, m) or any(w in m for w in ("នេះជាអ្វី", "តើនេះជា", "ប្រាសាទអ្វី", "កន្លែងណា", "ពិពណ៌នា", "រៀបរាប់អំពីរូប")):
             return False
+        if len(re.findall(r"\w+", m)) <= 3:
+            return True  # "", "?", "this", "ជួយផង"
         return True
 
     @staticmethod
@@ -236,8 +259,14 @@ class ChatService:
     @staticmethod
     def build_grounding_context(query: str) -> str:
         """Retrieves and packages verified local knowledge and live web search results."""
+        key = " ".join(query.casefold().split())[:200]
+        with _grounding_lock:
+            cached = _grounding_cache.get(key)
+            if cached and cached[0] > time.monotonic():
+                return cached[1]
+
         from services.tools import cambodia_directory_search, cambodia_knowledge_lookup, web_search
-        parts = []
+        parts: List[str] = []
 
         # 0. Real-time Khmer Calendar Grounding
         if ChatService.is_calendar_query(query):
@@ -249,44 +278,59 @@ class ChatService:
             except Exception as e:
                 logger.debug("Khmer calendar grounding skip: %s", e)
 
-        # 1. Local Directory Search
-        try:
-            dir_res = cambodia_directory_search(query)
-            if dir_res and "No matching entries" not in dir_res and "[error]" not in dir_res:
-                parts.append(f"=== VERIFIED CAMBODIA DIRECTORY DATA ===\n{dir_res}")
-        except Exception as e:
-            logger.debug("Directory search skip: %s", e)
+        def directory() -> Optional[str]:
+            res = cambodia_directory_search(query)
+            if res and "No matching entries" not in res and "[error]" not in res:
+                return f"=== VERIFIED CAMBODIA DIRECTORY DATA ===\n{res}"
+            return None
 
-        # 2. Local Encyclopedia Facts
-        try:
-            enc_res = cambodia_knowledge_lookup(query)
-            if enc_res and "No specific encyclopedia" not in enc_res and "[error]" not in enc_res:
-                parts.append(f"=== VERIFIED CAMBODIA ENCYCLOPEDIA FACTS ===\n{enc_res}")
-        except Exception as e:
-            logger.debug("Encyclopedia lookup skip: %s", e)
+        def encyclopedia() -> Optional[str]:
+            res = cambodia_knowledge_lookup(query)
+            if res and "No specific encyclopedia" not in res and "[error]" not in res:
+                return f"=== VERIFIED CAMBODIA ENCYCLOPEDIA FACTS ===\n{res}"
+            return None
 
-        # 3. Live Web Search & Social Media Research
-        try:
-            web_res = web_search(query, max_results=4)
-            if web_res and "No web search" not in web_res and "[error]" not in web_res:
-                parts.append(f"=== LIVE WEB & SOCIAL MEDIA RESEARCH ===\n{web_res}")
-        except Exception as e:
-            logger.debug("Web search skip: %s", e)
+        def web() -> Optional[str]:
+            res = web_search(query, max_results=4)
+            if res and "No web search" not in res and "[error]" not in res:
+                return f"=== LIVE WEB & SOCIAL MEDIA RESEARCH ===\n{res}"
+            return None
+
+        lookups = (
+            ("Directory search", directory),
+            ("Encyclopedia lookup", encyclopedia),
+            ("Web search", web),
+        )
+        futures = [(label, _GROUNDING_POOL.submit(fn)) for label, fn in lookups]
+        for label, future in futures:
+            try:
+                block = future.result(timeout=GROUNDING_TIMEOUT_SECONDS)
+            except Exception as e:
+                logger.debug("%s skip: %s", label, e)
+                continue
+            if block:
+                parts.append(block)
 
         if not parts:
-            return ""
+            result = ""
+        else:
+            result = (
+                "\n\n--- LIVE SEARCH & VERIFIED KNOWLEDGE GROUNDING ---\n"
+                + "\n\n".join(parts)
+                + "\n\nGROUNDING RULES:\n"
+                "- These results were found by searching for the user's latest message. Use them only where they "
+                "help answer it in the context of this conversation; ignore results that are off-topic.\n"
+                "- When you use them, prefer the verified directory data, official websites and social media URLs above.\n"
+                "- Format official websites and social links as clean markdown links e.g. [Domain](https://...).\n"
+                "- Never guess or hallucinate details if factual information is provided above.\n"
+                "--- END GROUNDING ---\n"
+            )
 
-        return (
-            "\n\n--- LIVE SEARCH & VERIFIED KNOWLEDGE GROUNDING ---\n"
-            + "\n\n".join(parts)
-            + "\n\nGROUNDING RULES:\n"
-            "- These results were found by searching for the user's latest message. Use them only where they "
-            "help answer it in the context of this conversation; ignore results that are off-topic.\n"
-            "- When you use them, prefer the verified directory data, official websites and social media URLs above.\n"
-            "- Format official websites and social links as clean markdown links e.g. [Domain](https://...).\n"
-            "- Never guess or hallucinate details if factual information is provided above.\n"
-            "--- END GROUNDING ---\n"
-        )
+        with _grounding_lock:
+            if len(_grounding_cache) >= 200:
+                _grounding_cache.clear()
+            _grounding_cache[key] = (time.monotonic() + GROUNDING_CACHE_TTL_SECONDS, result)
+        return result
 
     @staticmethod
     def refers_to_previous_answer(message: str) -> bool:
@@ -369,13 +413,16 @@ class ChatService:
         """
         has_documents = bool(context.strip())
         about_previous_answer = self.refers_to_previous_answer(message)
-        if (not has_documents and not about_previous_answer) or self.wants_web_search(message, mode):
-            grounding = await asyncio.to_thread(self.build_grounding_context, message)
-            if grounding:
-                context = (context + "\n" + grounding).strip()
-        news_context = await self.build_news_context(message, has_documents=has_documents)
-        if news_context:
-            context = (context + "\n" + news_context).strip()
+        wants_grounding = (not has_documents and not about_previous_answer) or self.wants_web_search(message, mode)
+
+        # Both are network round-trips the user waits through before the first token: run them together.
+        grounding, news_context = await asyncio.gather(
+            asyncio.to_thread(self.build_grounding_context, message) if wants_grounding else _empty(),
+            self.build_news_context(message, has_documents=has_documents),
+        )
+        for extra in (grounding, news_context):
+            if extra:
+                context = (context + "\n" + extra).strip()
         return context
 
     def retrieve_rag_context(self, document_ids: List[str], query: str) -> Dict[str, Any]:
@@ -388,6 +435,12 @@ class ChatService:
         except Exception as e:
             logger.warning("RAG retrieval error: %s", e)
             return {"context": "", "citations": []}
+
+    async def _rag_data(self, document_ids: Optional[List[str]], query: str) -> Dict[str, Any]:
+        """RAG retrieval off the event loop: it embeds the query and reads every document from disk."""
+        if not document_ids:
+            return {"context": "", "citations": []}
+        return await asyncio.to_thread(self.retrieve_rag_context, document_ids, query)
 
     async def execute_turn(
         self,
@@ -434,7 +487,7 @@ class ChatService:
             }
 
         # 2. RAG Context Retrieval & Live Knowledge Grounding
-        rag_data = self.retrieve_rag_context(document_ids or [], message)
+        rag_data = await self._rag_data(document_ids, message)
         rag_context = "\n\n".join(p for p in (attached, rag_data.get("context") or "") if p)
         is_ocr = self.is_ocr_query(message, image_data=image_data, image_urls=image_urls) or mode == "ocr"
         if is_ocr and image_data:
@@ -485,8 +538,11 @@ class ChatService:
         use_tools: bool = False,
         response_language: Optional[str] = "en",
         attachment_note: Optional[str] = None,
-    ) -> AsyncGenerator[str, None]:
+    ) -> AsyncGenerator[Any, None]:
         """Streams turn chunks incrementally with live grounding.
+
+        Yields text chunks, plus at most one metadata dict (`tool_calls` / `citations`) for the
+        turns that answer without streaming.
 
         `attachment_note` (e.g. "[Attached to this message: «report.pdf»]") goes on the model's
         copy of the message only. Intent checks below read the user's own words: a file name
@@ -523,19 +579,8 @@ class ChatService:
             yield res.get("markdown", "")
             return
 
-        # 2. RAG Context Retrieval & Live Knowledge Grounding
-        effective_rag = rag_context or ""
-        if not effective_rag and document_ids:
-            rag_data = self.retrieve_rag_context(document_ids, message)
-            effective_rag = rag_data.get("context") or ""
-
-        is_ocr = self.is_ocr_query(message, image_data=image_data, image_urls=image_urls) or mode == "ocr"
-        if is_ocr and image_data:
-            image_data = await asyncio.to_thread(self.prepare_ocr_images, image_data)
-        if not is_ocr:
-            effective_rag = await self._add_live_context(message, effective_rag, mode)
-
-        # 3. Document or Search Intent
+        # 2. Search intent: answered by the tool-calling path, which does its own retrieval and
+        # grounding — so it runs before this turn's, instead of after it and twice.
         if mode == "search":  # (a file request returned above)
             turn_res = await self.execute_turn(
                 message=message,
@@ -552,7 +597,24 @@ class ChatService:
                 attachment_note=attachment_note,
             )
             yield turn_res.get("answer", "")
+            meta = {k: turn_res[k] for k in ("tool_calls", "citations") if turn_res.get(k)}
+            if meta:
+                yield meta
             return
+
+        # 3. RAG Context Retrieval & Live Knowledge Grounding
+        effective_rag = rag_context or ""
+        if document_ids:
+            rag_data = await self._rag_data(document_ids, message)
+            effective_rag = "\n\n".join(p for p in (effective_rag, rag_data.get("context") or "") if p)
+            if rag_data.get("citations"):
+                yield {"citations": rag_data["citations"]}
+
+        is_ocr = self.is_ocr_query(message, image_data=image_data, image_urls=image_urls) or mode == "ocr"
+        if is_ocr and image_data:
+            image_data = await asyncio.to_thread(self.prepare_ocr_images, image_data)
+        if not is_ocr:
+            effective_rag = await self._add_live_context(message, effective_rag, mode)
 
         # 4. Standard Provider Streaming
         prov = self.providers.get(provider, model=model)
@@ -585,22 +647,19 @@ class ChatService:
         return f"{message}\n\n{attachment_note}" if attachment_note else message
 
     def _wants_image(self, query: str) -> bool:
-        """True when the question is educational/explanatory and would benefit
-        from a real reference image (not chit-chat or a pure text task)."""
+        """True when the user asked for a visual, so a real reference image can be attached.
+
+        Only an explicit request qualifies: attaching a searched image to every explanatory
+        answer kept the stream open after the text was finished and often attached something
+        unrelated to what was asked.
+        """
         q = query.lower()
         # Exclude trivial / conversational asks (word-boundary match).
         if re.search(r"\b(hi|hello|thanks|thank you|hey|yo)\b", q):
             return False
         if any(w in q for w in ("សួស្តី", "អរគុណ")):
             return False
-        visual_topics = (
-            "diagram", "illustration", "image", "picture", "photo", "figure",
-            "chart", "map", "what is", "how does", "how do", "explain",
-            "describe", "show me", "visual", "example of", "concept",
-            "machine learning", "neural", "algorithm", "architecture",
-            "cycle", "anatomy", "history", "process", "overview",
-        )
-        return any(w in q for w in visual_topics)
+        return bool(VISUAL_REQUEST.search(q))
 
     async def _fetch_topic_image(self, query: str, response_language: Optional[str]) -> str:
         """Fetch one real image for the topic and return a markdown embed, or ''."""
