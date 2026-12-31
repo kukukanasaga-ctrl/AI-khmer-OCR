@@ -36,6 +36,8 @@ interface ChatInputProps {
   onStop: () => void;
   disabled: boolean;
   isStreaming: boolean;
+  /** "home" is the clean white pill composer on the empty home screen. */
+  variant?: "home" | "chat";
 }
 
 function fileToDataUrl(file: File): Promise<string> {
@@ -52,7 +54,9 @@ export default function ChatInput({
   onStop,
   disabled,
   isStreaming,
+  variant = "chat",
 }: ChatInputProps) {
+  const isHome = variant === "home";
   const dispatch = useDispatch();
   const { t } = useTranslation();
   const [value, setValue] = useState("");
@@ -139,8 +143,23 @@ export default function ChatInput({
       dispatch(setWorkspaceDocs([{ id: detail.id, name: detail.name }]));
       ref.current?.focus();
     };
+    const onDraft = (e: Event) => {
+      const detail = (e as CustomEvent<{ text?: string }>).detail;
+      if (typeof detail?.text !== "string") return;
+      setValue(detail.text.slice(0, MAX_LENGTH));
+      setSlashDismissed(false);
+      setCaret(Math.min(detail.text.length, MAX_LENGTH));
+      userTypedRef.current = false;
+      ref.current?.focus();
+      const end = Math.min(detail.text.length, MAX_LENGTH);
+      requestAnimationFrame(() => ref.current?.setSelectionRange(end, end));
+    };
     window.addEventListener("cambo-attach-doc", onAttachDoc);
-    return () => window.removeEventListener("cambo-attach-doc", onAttachDoc);
+    window.addEventListener("cambo-draft", onDraft);
+    return () => {
+      window.removeEventListener("cambo-attach-doc", onAttachDoc);
+      window.removeEventListener("cambo-draft", onDraft);
+    };
   }, [dispatch]);
 
   useEffect(() => {
@@ -302,16 +321,23 @@ export default function ChatInput({
   };
 
   return (
-    <div className="relative z-20 max-w-full shrink-0 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-1 sm:px-6 sm:pb-4">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 -top-10 h-10 bg-basalt"
-        style={{
-          maskImage: "linear-gradient(to bottom, transparent 0%, black 100%)",
-          WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, black 100%)",
-        }}
-      />
-      <div className="relative mx-auto max-w-[820px]">
+    <div
+      className={cn(
+        "relative z-20 max-w-full shrink-0",
+        isHome ? "w-full" : "px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-1 sm:px-6 sm:pb-4",
+      )}
+    >
+      {!isHome && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 -top-10 h-10 bg-basalt"
+          style={{
+            maskImage: "linear-gradient(to bottom, transparent 0%, black 100%)",
+            WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, black 100%)",
+          }}
+        />
+      )}
+      <div className={cn("relative mx-auto", isHome ? "w-full" : "max-w-[820px]")}>
         {pickerOpen && !plusMenuOpen && (
           <DocPicker
             ref={pickerRef}
@@ -349,13 +375,20 @@ export default function ChatInput({
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
           className={cn(
-            "group relative flex flex-col rounded-[28px] border border-amber-500/50 bg-[rgb(var(--sa-glass)/0.76)] px-2 py-2 shadow-[0_12px_36px_rgba(0,0,0,0.14)] backdrop-blur-xl transition-[border-color,box-shadow,background-color]",
-            "focus-within:border-amber-500/90 focus-within:shadow-[0_12px_36px_rgba(245,158,11,0.18)] dark:border-amber-500/50 dark:bg-[#202020]/95 dark:shadow-[0_12px_36px_rgba(0,0,0,0.4)]",
+            "group relative flex flex-col transition-[border-color,box-shadow,background-color]",
+            isHome
+              ? "rounded-[9999px] border border-stone-200/90 bg-white px-2 py-1.5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_10px_28px_-10px_rgba(16,24,40,0.14)] focus-within:border-stone-300 focus-within:shadow-[0_1px_2px_rgba(16,24,40,0.05),0_14px_32px_-12px_rgba(16,24,40,0.2)] dark:border-white/10 dark:bg-[#18181B] dark:focus-within:border-white/20"
+              : "rounded-[28px] border border-amber-500/50 bg-[rgb(var(--sa-glass)/0.76)] px-2 py-2 shadow-[0_12px_36px_rgba(0,0,0,0.14)] backdrop-blur-xl focus-within:border-amber-500/90 focus-within:shadow-[0_12px_36px_rgba(245,158,11,0.18)] dark:border-amber-500/50 dark:bg-[#202020]/95 dark:shadow-[0_12px_36px_rgba(0,0,0,0.4)]",
             dragOver && "border-amber-500 ring-2 ring-amber-500/40 bg-amber-500/10",
           )}
         >
           {dragOver && (
-            <div className="absolute inset-2 z-30 flex items-center justify-center rounded-[12px] border border-dashed border-gold/70 bg-surface/95 text-sm font-semibold text-amber-800 dark:text-gold backdrop-blur-md pointer-events-none">
+            <div
+              className={cn(
+                "absolute inset-2 z-30 flex items-center justify-center border border-dashed border-gold/70 bg-surface/95 text-sm font-semibold text-amber-800 dark:text-gold backdrop-blur-md pointer-events-none",
+                isHome ? "rounded-full" : "rounded-[12px]",
+              )}
+            >
               <Paperclip className="mr-2 h-4 w-4" />
               Drop image to attach
             </div>
@@ -512,11 +545,14 @@ export default function ChatInput({
                 <Paperclip className="h-[18px] w-[18px]" />
               </button>
 
-              {speech.supported && (
+              {(speech.supported || isHome) && (
                 <button
                   type="button"
                   onClick={speech.toggleLang}
-                  className="hidden h-9 shrink-0 items-center justify-center rounded-full px-2 font-khmer text-[11px] font-semibold text-stone-500 transition-colors hover:bg-black/[0.06] hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 dark:text-zinc-300 dark:hover:bg-white/[0.08] dark:hover:text-white sm:inline-flex cursor-pointer"
+                  className={cn(
+                    "h-9 shrink-0 items-center justify-center rounded-full px-2 font-khmer text-[11px] font-semibold text-stone-500 transition-colors hover:bg-black/[0.06] hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 dark:text-zinc-300 dark:hover:bg-white/[0.08] dark:hover:text-white cursor-pointer",
+                    isHome ? "inline-flex" : "hidden sm:inline-flex",
+                  )}
                   title={`${t.input.voiceLanguage}: ${getLangLabel(speech.lang)}`}
                   aria-label={`${t.input.voiceLanguage}: ${getLangLabel(speech.lang)}`}
                 >
@@ -524,7 +560,7 @@ export default function ChatInput({
                 </button>
               )}
 
-              {speech.supported && (
+              {(speech.supported || isHome) && (
                 <button
                   type="button"
                   onClick={speech.listening ? speech.stop : speech.start}
@@ -557,9 +593,12 @@ export default function ChatInput({
                   onClick={handleSubmit}
                   disabled={!value.trim() && attachments.length === 0}
                   className={cn(
-                    "flex h-9 w-9 items-center justify-center rounded-full transition-[filter,transform,background-color,color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface cursor-pointer",
+                    "flex h-9 items-center justify-center rounded-full transition-[filter,transform,background-color,color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface cursor-pointer",
+                    isHome ? "w-auto px-4" : "w-9",
                     value.trim() || attachments.length > 0
-                      ? "amber-cta active:scale-95"
+                      ? isHome
+                        ? "bg-amber-500/15 text-amber-700 hover:bg-amber-500/25 active:scale-95 dark:bg-amber-400/15 dark:text-amber-300"
+                        : "amber-cta active:scale-95"
                       : "cursor-not-allowed bg-black/[0.05] text-stone-400 dark:bg-white/[0.08] dark:text-zinc-500",
                   )}
                   title={t.input.sendMessage}

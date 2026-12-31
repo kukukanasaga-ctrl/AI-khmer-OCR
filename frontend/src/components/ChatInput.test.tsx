@@ -48,4 +48,43 @@ describe("ChatInput", () => {
     fireEvent.click(webSearch);
     expect(store.getState().chat.useTools).toBe(!initiallyEnabled);
   });
+
+  it("renders the clean home pill with paperclip, language toggle, mic and send arrow", () => {
+    const store = makeStore();
+    store.dispatch(setResponseLanguage("en"));
+    render(
+      <Provider store={store}>
+        <ChatInput onSend={vi.fn()} onStop={vi.fn()} disabled={false} isStreaming={false} variant="home" />
+      </Provider>,
+    );
+
+    const box = screen.getByRole("textbox").closest(".group");
+    expect(box?.className).toContain("rounded-[9999px]");
+    expect(box?.className).toContain("bg-white");
+    expect(box?.className).not.toContain("border-amber-500/50");
+    expect(screen.getByRole("button", { name: "Attach images" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Voice language:/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Voice input" })).toBeTruthy();
+    const send = screen.getByRole("button", { name: "Send message (Enter)" });
+    expect(send.className).toContain("rounded-full");
+    expect(send.className).toContain("px-4");
+  });
+
+  it("accepts a drafted prompt from the home quick actions", () => {
+    const store = makeStore();
+    store.dispatch(setResponseLanguage("en"));
+    render(
+      <Provider store={store}>
+        <ChatInput onSend={vi.fn()} onStop={vi.fn()} disabled={false} isStreaming={false} variant="home" />
+      </Provider>,
+    );
+
+    fireEvent(
+      window,
+      new CustomEvent("cambo-draft", { detail: { text: "Help me brainstorm ideas about " } }),
+    );
+    expect((screen.getByRole("textbox") as HTMLTextAreaElement).value).toBe(
+      "Help me brainstorm ideas about ",
+    );
+  });
 });

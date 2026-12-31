@@ -37,7 +37,6 @@ import {
 import { API_BASE, authHeaders } from "./config/api";
 import { navigate, useRoute } from "./lib/route";
 import { useTranslation } from "./i18n/useTranslation";
-import AppLauncher from "./components/AppLauncher";
 import ChatContainer from "./components/ChatContainer";
 import ChatInput from "./components/ChatInput";
 import ChatTopBar from "./components/ChatTopBar";
@@ -46,7 +45,7 @@ import Dock from "./components/dock/Dock";
 import CommandPalette from "./components/CommandPalette";
 import { LazyAuthModal } from "./components/LazyPanels";
 import { logout } from "./features/auth/authSlice";
-import KhmerSanctuaryBackdrop from "./components/KhmerSanctuaryBackdrop";
+
 import { getFontById } from "./data/fonts";
 import type { AppDispatch, RootState } from "./store";
 
@@ -547,7 +546,6 @@ export default function App() {
 
   // Signing in from #/signup or #/signin lands on the chat, not a blank auth route.
   const isChat = route.name === "chat" || route.name === "signin" || route.name === "signup";
-  const isEmptyChat = isChat && messages.length === 0;
   const hasDocumentAccess =
     currentUser?.role === "admin" || currentUser?.role === "guest" || currentUser?.subscription_status === "active";
   const composer = (
@@ -556,6 +554,15 @@ export default function App() {
       onStop={handleStop}
       disabled={isStreaming}
       isStreaming={isStreaming}
+    />
+  );
+  const homeComposer = (
+    <ChatInput
+      onSend={handleSend}
+      onStop={handleStop}
+      disabled={isStreaming}
+      isStreaming={isStreaming}
+      variant="home"
     />
   );
   const conversationTitle = (() => {
@@ -584,10 +591,6 @@ export default function App() {
             error: { iconTheme: { primary: "#ef4444", secondary: "#fff" } },
           }}
         />
-
-        {/* The sanctuary backdrop belongs to the empty state. Once a conversation starts it is
-            gone, so nothing decorative sits behind the text you are reading. */}
-        {isEmptyChat && <KhmerSanctuaryBackdrop />}
 
         <div className="relative z-10 flex min-w-0 flex-1 flex-col overflow-hidden">
           {route.name === "edit" && !hasDocumentAccess && (
@@ -675,11 +678,6 @@ export default function App() {
 
           {isChat && (
             <div className="relative flex min-h-0 flex-1 flex-col">
-              {messages.length === 0 && (
-                <div className="pointer-events-none absolute left-3 top-3 z-30 [&>*]:pointer-events-auto">
-                  <AppLauncher />
-                </div>
-              )}
               {messages.length > 0 && (
                 <ChatTopBar
                   title={conversationTitle}
@@ -687,9 +685,16 @@ export default function App() {
                   onNewChat={handleNewChat}
                 />
               )}
-              <div ref={scrollRef} className="relative min-h-0 flex-1 overflow-y-auto scrollbar-thin px-3 pb-4 sm:px-6">
+              <div
+                ref={scrollRef}
+                className={
+                  messages.length === 0
+                    ? "relative min-h-0 flex-1 overflow-y-auto scrollbar-thin bg-white dark:bg-[#0B0D0A]"
+                    : "relative min-h-0 flex-1 overflow-y-auto scrollbar-thin px-3 pb-4 sm:px-6"
+                }
+              >
                 {messages.length === 0 ? (
-                  <WelcomeScreen composer={composer} />
+                  <WelcomeScreen composer={homeComposer} />
                 ) : (
                   <ChatContainer
                     messages={messages}

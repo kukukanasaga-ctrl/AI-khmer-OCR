@@ -752,6 +752,14 @@ export interface TranslationSchema {
     headlineHighlight: string;
     subtitle: string;
     quickPromptsLabel: string;
+    quickActions: {
+      createImages: string;
+      askAboutFiles: string;
+      brainstorm: string;
+      imagePrompt: string;
+      brainstormPrompt: string;
+    };
+    addShortcut: string;
     cards: {
       angkor: { badge: string; title: string; subtitle: string; desc: string; prompt: string };
       language: { badge: string; title: string; subtitle: string; desc: string; prompt: string };
@@ -1825,6 +1833,14 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       headlineHighlight: "អ្វីដែរ?",
       subtitle: "សួរជាភាសាខ្មែរ ឬអង់គ្លេស ធ្វើការជាមួយឯកសារ ឬស្វែងយល់អំពីកម្ពុជា",
       quickPromptsLabel: "សាកសួរ",
+      quickActions: {
+        createImages: "បង្កើតរូបភាព",
+        askAboutFiles: "សួរអំពីឯកសារ",
+        brainstorm: "ប្រមូលគំនិត",
+        imagePrompt: "បង្កើតរូបភាពនៃ ",
+        brainstormPrompt: "ជួយខ្ញុំប្រមូលគំនិតអំពី ",
+      },
+      addShortcut: "បន្ថែមផ្លូវកាត់",
       cards: {
         angkor: {
           badge: "សួរ",
@@ -2939,6 +2955,14 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       headlineHighlight: "explore?",
       subtitle: "Ask in Khmer or English, work with a document, or explore Cambodia.",
       quickPromptsLabel: "Try asking",
+      quickActions: {
+        createImages: "Create images",
+        askAboutFiles: "Ask about files",
+        brainstorm: "Brainstorm",
+        imagePrompt: "Create an image of ",
+        brainstormPrompt: "Help me brainstorm ideas about ",
+      },
+      addShortcut: "Add shortcut",
       cards: {
         angkor: {
           badge: "Ask",
@@ -4053,6 +4077,14 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       headlineHighlight: "explorer ?",
       subtitle: "Posez vos questions en khmer ou en anglais, échangez avec un document ou explorez le Cambodge.",
       quickPromptsLabel: "Essayez",
+      quickActions: {
+        createImages: "Créer des images",
+        askAboutFiles: "Poser une question sur des fichiers",
+        brainstorm: "Remue-méninges",
+        imagePrompt: "Créer une image de ",
+        brainstormPrompt: "Aidez-moi à trouver des idées sur ",
+      },
+      addShortcut: "Ajouter un raccourci",
       cards: {
         angkor: {
           badge: "Demander",
@@ -5167,6 +5199,14 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       headlineHighlight: "什么？",
       subtitle: "用高棉语或英语提问、处理文档，或了解柬埔寨。",
       quickPromptsLabel: "试着问问",
+      quickActions: {
+        createImages: "创建图片",
+        askAboutFiles: "询问文件",
+        brainstorm: "头脑风暴",
+        imagePrompt: "创建一张图片：",
+        brainstormPrompt: "帮我头脑风暴一下：",
+      },
+      addShortcut: "添加快捷方式",
       cards: {
         angkor: {
           badge: "提问",

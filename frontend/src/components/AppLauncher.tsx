@@ -38,7 +38,17 @@ function GridDotsIcon() {
  * dropdown with the apps (Chat, Documents, Learning, News, Settings) and recent
  * conversations. Every app is a single page route.
  */
-export default memo(function AppLauncher({ className }: { className?: string }) {
+export default memo(function AppLauncher({
+  className,
+  menuAlign = "left",
+  plain = false,
+}: {
+  className?: string;
+  /** Which edge of the button the dropdown aligns to. Use "right" in a top-right bar. */
+  menuAlign?: "left" | "right";
+  /** Bare icon button, for the clean top-right home navigation. */
+  plain?: boolean;
+}) {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const route = useRoute();
@@ -127,7 +137,12 @@ export default memo(function AppLauncher({ className }: { className?: string }) 
         title={t.nav.apps}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface/70 text-stone-600 shadow-xs transition-colors hover:border-amber-500/40 hover:bg-raised hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-200 dark:hover:bg-white/[0.1] dark:hover:text-zinc-50 cursor-pointer"
+        className={cn(
+          "flex h-9 w-9 items-center justify-center rounded-full text-stone-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 dark:text-zinc-200 cursor-pointer",
+          plain
+            ? "border border-transparent bg-transparent hover:bg-stone-100 hover:text-stone-900 dark:hover:bg-white/[0.08] dark:hover:text-zinc-50"
+            : "border border-line bg-surface/70 shadow-xs hover:border-amber-500/40 hover:bg-raised hover:text-stone-900 dark:border-white/10 dark:bg-white/[0.06] dark:hover:bg-white/[0.1]",
+        )}
       >
         <GridDotsIcon />
       </button>
@@ -136,7 +151,10 @@ export default memo(function AppLauncher({ className }: { className?: string }) 
         <div
           role="menu"
           aria-label={t.nav.apps}
-          className="absolute left-0 top-full z-50 mt-2 max-h-[min(70vh,32rem)] w-64 overflow-y-auto scrollbar-thin rounded-2xl border border-line-strong bg-surface/95 p-1.5 shadow-[0_18px_48px_rgba(0,0,0,0.35)] backdrop-blur-md dark:border-white/10"
+          className={cn(
+            "absolute top-full z-50 mt-2 max-h-[min(70vh,32rem)] w-64 overflow-y-auto scrollbar-thin rounded-2xl border border-line-strong bg-surface/95 p-1.5 shadow-[0_18px_48px_rgba(0,0,0,0.35)] backdrop-blur-md dark:border-white/10",
+            menuAlign === "right" ? "right-0" : "left-0",
+          )}
         >
           <p className="px-2.5 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-400 dark:text-zinc-500">
             {t.nav.apps}
