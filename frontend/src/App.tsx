@@ -566,13 +566,14 @@ export default function App() {
           }}
         />
         <Suspense fallback={<PageFallback />}>
-          <LoginPage />
+          <LoginPage mode={route.name === "signup" ? "signup" : "signin"} />
         </Suspense>
       </div>
     );
   }
 
-  const isChat = route.name === "chat";
+  // Signing in from #/signup or #/signin lands on the chat, not a blank auth route.
+  const isChat = route.name === "chat" || route.name === "signin" || route.name === "signup";
   const isEmptyChat = isChat && messages.length === 0;
   const hasDocumentAccess =
     currentUser?.role === "admin" || currentUser?.role === "guest" || currentUser?.subscription_status === "active";

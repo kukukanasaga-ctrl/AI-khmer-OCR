@@ -1,6 +1,6 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import {
   User,
   Mail,
@@ -9,7 +9,9 @@ import {
   EyeOff,
   Moon,
 } from "lucide-react";
-import { setAuthCredentials, setAuthMode } from "./authSlice";
+import { setAuthCredentials } from "./authSlice";
+import { authErrorMessage } from "./authErrors";
+import { navigate } from "../../lib/route";
 import { toggleTheme } from "../theme/themeSlice";
 import {
   useLoginMutation,
@@ -17,7 +19,6 @@ import {
   useGoogleLoginMutation,
 } from "./authApi";
 import { toast } from "react-hot-toast";
-import type { RootState } from "../../store";
 
 const GOOGLE_CLIENT_ID = (
   (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_GOOGLE_CLIENT_ID ?? ""
@@ -59,8 +60,15 @@ const I18N = {
     heroBody: "Conversations, documents, learning and Cambodia-focused information — in Khmer and English, grounded in sources you can trust.",
     wisdomQuote: "«ចំណេះដឹងគឺជាអំណាច»",
     wisdomSub: "KNOWLEDGE IS POWER",
+    welcomeBack: "Welcome back",
+    signInSubtitle: "Sign in to continue",
     createAccount: "Create your account",
     signUpSubtitle: "Sign up to get started",
+    signInBtn: "Sign in",
+    noAccount: "Don't have an account?",
+    signUp: "Sign up",
+    errSignIn: "Invalid email or password",
+    errSignUp: "Registration failed. Please try again.",
     fullName: "Full Name",
     fullNamePlaceholder: "Enter your full name",
     email: "Email",
@@ -87,8 +95,15 @@ const I18N = {
     heroBody: "Conversations, documents, learning and Cambodia-focused information — in Khmer and English, grounded in sources you can trust.",
     wisdomQuote: "«ចំណេះដឹងគឺជាអំណាច»",
     wisdomSub: "KNOWLEDGE IS POWER",
+    welcomeBack: "សូមស្វាគមន៍ត្រឡប់មកវិញ",
+    signInSubtitle: "ចូលគណនីដើម្បីបន្ត",
     createAccount: "បង្កើតគណនីរបស់អ្នក",
     signUpSubtitle: "ចុះឈ្មោះដើម្បីចាប់ផ្តើម",
+    signInBtn: "ចូលគណនី",
+    noAccount: "មិនទាន់មានគណនី?",
+    signUp: "ចុះឈ្មោះ",
+    errSignIn: "អ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ",
+    errSignUp: "ការចុះឈ្មោះបរាជ័យ។ សូមព្យាយាមម្តងទៀត។",
     fullName: "ឈ្មោះពេញ",
     fullNamePlaceholder: "បញ្ចូលឈ្មោះពេញរបស់អ្នក",
     email: "អ៊ីមែល",
@@ -110,9 +125,8 @@ const I18N = {
   },
 };
 
-export default function LoginPage() {
+export default function LoginPage({ mode }: { mode: "signin" | "signup" }) {
   const dispatch = useDispatch();
-  const { authMode } = useSelector((s: RootState) => s.auth);
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -145,6 +159,7 @@ export default function LoginPage() {
     try {
       const res = await googleApi({ credential: response.credential }).unwrap();
       dispatch(setAuthCredentials({ user: res.user, token: res.access_token }));
+      navigate({ name: "chat" });
     } catch (err: any) {
       toast.error("Google sign-in failed. Please try again.");
     }
@@ -199,23 +214,25 @@ export default function LoginPage() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (authMode === "signup") {
+    if (mode === "signup") {
       if (!name.trim()) { toast.error(t.errName); return; }
       if (password.length < 6) { toast.error(t.errPassLen); return; }
       if (password !== confirmPassword) { toast.error(t.errPassMatch); return; }
       try {
         const res = await registerApi({ name: name.trim(), email: email.trim().toLowerCase(), password }).unwrap();
         dispatch(setAuthCredentials({ user: res.user, token: res.access_token }));
+        navigate({ name: "chat" });
       } catch (err: any) {
-        toast.error("Registration failed. Please try again.");
+        toast.error(authErrorMessage(err, language, t.errSignUp));
       }
     } else {
       if (!email.trim() || !password) { toast.error(t.errEmailPass); return; }
       try {
         const res = await loginApi({ email: email.trim().toLowerCase(), password }).unwrap();
         dispatch(setAuthCredentials({ user: res.user, token: res.access_token }));
+        navigate({ name: "chat" });
       } catch (err: any) {
-        toast.error("Invalid email or password");
+        toast.error(authErrorMessage(err, language, t.errSignIn));
       }
     }
   };
@@ -287,8 +304,12 @@ export default function LoginPage() {
           </div>
 
           <div className="max-w-sm mx-auto w-full">
-            <h2 className="text-2xl font-bold text-stone-900 dark:text-stone-100 mb-1">{t.createAccount}</h2>
-            <p className="text-sm text-stone-500 dark:text-stone-400 mb-6">{t.signUpSubtitle}</p>
+            <h2 className="text-2xl font-bold text-stone-900 dark:text-stone-100 mb-1">
+              {mode === "signup" ? t.createAccount : t.welcomeBack}
+            </h2>
+            <p className="text-sm text-stone-500 dark:text-stone-400 mb-6">
+              {mode === "signup" ? t.signUpSubtitle : t.signInSubtitle}
+            </p>
 
             {/* Google Sign-In Button */}
             {GOOGLE_CLIENT_ID ? (
@@ -308,7 +329,7 @@ export default function LoginPage() {
 
             {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-4">
-              {authMode === "signup" && (
+              {mode === "signup" && (
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-stone-700 dark:text-stone-300">{t.fullName}</label>
                   <div className="relative">
@@ -348,7 +369,7 @@ export default function LoginPage() {
                   <input
                     type={showPassword ? "text" : "password"}
                     required
-                    autoComplete={authMode === "signup" ? "new-password" : "current-password"}
+                    autoComplete={mode === "signup" ? "new-password" : "current-password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={t.passwordPlaceholder}
@@ -364,7 +385,7 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              {authMode === "signup" && (
+              {mode === "signup" && (
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-stone-700 dark:text-stone-300">{t.confirmPassword}</label>
                   <div className="relative">
@@ -387,19 +408,19 @@ export default function LoginPage() {
                 disabled={isLoading}
                 className="w-full rounded-lg bg-amber-700 hover:bg-amber-800 text-white py-2.5 text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50"
               >
-                {isLoading ? "Processing..." : authMode === "signin" ? "Sign in" : t.createAccountBtn}
+                {isLoading ? "Processing..." : mode === "signin" ? t.signInBtn : t.createAccountBtn}
               </button>
             </form>
 
             {/* Footer link */}
             <p className="text-center text-sm text-stone-500 dark:text-stone-400 mt-6">
-              {t.alreadyHaveAccount}{" "}
+              {mode === "signup" ? t.alreadyHaveAccount : t.noAccount}{" "}
               <button
                 type="button"
-                onClick={() => dispatch(setAuthMode(authMode === "signin" ? "signup" : "signin"))}
+                onClick={() => navigate({ name: mode === "signup" ? "signin" : "signup" })}
                 className="text-amber-700 dark:text-gold font-semibold hover:underline cursor-pointer"
               >
-                {authMode === "signin" ? t.createAccountBtn : t.logIn}
+                {mode === "signup" ? t.logIn : t.signUp}
               </button>
             </p>
           </div>
