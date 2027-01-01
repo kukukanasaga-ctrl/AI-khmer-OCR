@@ -119,7 +119,7 @@ def _check_rate(user_email: str, turn_key: tuple, refresh: bool) -> None:
 # ---------------------------------------------------------------- asking the model
 
 def web_search_available() -> bool:
-    """The chat searches the web (Tavily when configured, else DuckDuckGo), so sources can be found."""
+    """The chat searches the web (Tavily when configured, else DDGS), so sources can be found."""
     return True
 
 

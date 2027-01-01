@@ -8,11 +8,13 @@ strings; we cap length before sending back to the model.
 from __future__ import annotations
 import math
 import json
+import logging
 import re
 from typing import Callable, Dict, Any, List
 
 from services.rag_store import rag_store
 
+logger = logging.getLogger(__name__)
 
 _TOOLS: Dict[str, dict] = {}
 _RESULT_CHAR_CAP = 4000
@@ -338,19 +340,20 @@ def rag_query(query: str, document_ids: list | None = None) -> str:
     return "\n\n".join(out)
 
 
-def _search_ddg_lite(query: str, max_results: int = 5) -> List[Dict[str, str]]:
-    """Resilient keyless web search via DuckDuckGo (ddgs / duckduckgo_search).
+def _search_ddgs(query: str, max_results: int = 5) -> List[Dict[str, str]]:
+    """Keyless multi-engine web search via the maintained `ddgs` package.
 
-    Tries the maintained `ddgs` package first, then the older `duckduckgo_search`
-    import name. Returns [] on any failure so callers can fall through.
+    The old `duckduckgo-search` package is retained as a temporary import fallback for
+    deployments that have not yet refreshed dependencies.
     """
     try:
         try:
-            from ddgs import DDGS  # newer package name
+            from ddgs import DDGS
         except ImportError:
-            from duckduckgo_search import DDGS  # older name
+            logger.warning("The ddgs package is missing; using the legacy DuckDuckGo fallback")
+            from duckduckgo_search import DDGS
         with DDGS(timeout=int(SEARCH_TIMEOUT_SECONDS)) as d:
-            hits = list(d.text(query, max_results=max_results))
+            hits = list(d.text(query, max_results=max_results, backend="auto"))
         results = []
         for h in hits[:max_results]:
             results.append({
@@ -359,7 +362,8 @@ def _search_ddg_lite(query: str, max_results: int = 5) -> List[Dict[str, str]]:
                 "snippet": h.get("body") or h.get("snippet", ""),
             })
         return results
-    except Exception:
+    except Exception as error:
+        logger.warning("Keyless web search failed (%s)", type(error).__name__)
         return []
 
 
@@ -407,11 +411,11 @@ def web_search(query: str, search_depth: str | None = None, max_results: int | N
                     link = f"[{title}]({url})" if url else title
                     out.append(f"{i}. {link}\n   {snippet}")
                 return "\n\n".join(out)
-        except Exception:
-            pass
+        except Exception as error:
+            logger.warning("Tavily web search failed (%s); trying keyless fallback", type(error).__name__)
 
     # 2. Fallback to resilient web search
-    ddg_hits = _search_ddg_lite(query, max_results=limit)
+    ddg_hits = _search_ddgs(query, max_results=limit)
     if ddg_hits:
         out = []
         for i, hit in enumerate(ddg_hits, start=1):

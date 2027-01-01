@@ -262,7 +262,7 @@ OLLAMA_MODEL=gemma4:latest
 OLLAMA_CLOUD_BASE_URL=http://localhost:11434
 OLLAMA_CLOUD_MODEL=minimax-m3:cloud
 
-# Web Grounding (Tavily)
+# Web Grounding (Tavily is optional; DDGS provides keyless multi-engine fallback)
 TAVILY_API_KEY=your_tavily_api_key_here
 TAVILY_SEARCH_DEPTH=basic
 TAVILY_MAX_RESULTS=5

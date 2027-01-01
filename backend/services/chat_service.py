@@ -329,8 +329,8 @@ class ChatService:
                 "\n\n--- LIVE SEARCH & VERIFIED KNOWLEDGE GROUNDING ---\n"
                 + "\n\n".join(parts)
                 + "\n\nGROUNDING RULES:\n"
-                "- These results were found by searching for the user's latest message. Use them only where they "
-                "help answer it in the context of this conversation; ignore results that are off-topic.\n"
+                "- These results were found by searching for the user's latest request and, when needed, its "
+                "previous question. Use them only where they help answer it; ignore results that are off-topic.\n"
                 "- When you use them, prefer the verified directory data, official websites and social media URLs above.\n"
                 "- Format official websites and social links as clean markdown links e.g. [Domain](https://...).\n"
                 "- Never guess or hallucinate details if factual information is provided above.\n"
@@ -357,12 +357,43 @@ class ChatService:
         return mode == "search" or bool(
             re.search(
                 r"\b(search (the )?(web|internet|online)|google it|look (it |this )?up online|on the web|online sources?"
+                r"|(?:check|look|search|find|verify|confirm)\b.{0,60}\b(?:linkedin|facebook|instagram|twitter|official website|company site)\b"
                 r"|sur (le )?web|sur internet)\b",
                 m,
             )
         ) or any(term in m for term in (
             "ស្វែងរកលើបណ្ដាញ", "ស្វែងរកលើអ៊ីនធឺណិត", "ស្វែងរកតាមអ៊ីនធឺណិត", "在网上搜索", "网上搜索", "上网搜索",
         ))
+
+    @staticmethod
+    def contextual_search_query(
+        message: str,
+        history: Optional[List[Dict[str, Any]]],
+        mode: str = "chat",
+    ) -> str:
+        """Restore the subject when a short web/source lookup refers to it as "it" or "that"."""
+        if not history or not ChatService.wants_web_search(message, mode):
+            return message
+
+        refers_to_context = bool(re.search(r"\b(it|this|that|them|him|her|they|their|his)\b", message, re.I))
+        short_platform_lookup = (
+            len(re.findall(r"\w+", message)) <= 7
+            and bool(re.search(r"\b(linkedin|facebook|instagram|twitter|official website|company site)\b", message, re.I))
+        )
+        if not (refers_to_context or short_platform_lookup):
+            return message
+
+        previous_user_message = next(
+            (
+                turn.get("content", "").strip()
+                for turn in reversed(history)
+                if turn.get("role") == "user" and isinstance(turn.get("content"), str) and turn["content"].strip()
+            ),
+            "",
+        )
+        if not previous_user_message:
+            return message
+        return f"{previous_user_message[:180]} {message[:120]}".strip()
 
     @staticmethod
     async def build_news_context(query: str, has_documents: bool = False) -> str:
@@ -415,7 +446,13 @@ class ChatService:
         lines.append("=== END CURRENT NEWS EVIDENCE ===")
         return "\n".join(lines)
 
-    async def _add_live_context(self, message: str, context: str, mode: str) -> str:
+    async def _add_live_context(
+        self,
+        message: str,
+        context: str,
+        mode: str,
+        history: Optional[List[Dict[str, Any]]] = None,
+    ) -> str:
         """Add web/knowledge grounding and news evidence to the model's context.
 
         With documents attached the answer should come from them, so the web and news are only
@@ -425,10 +462,11 @@ class ChatService:
         has_documents = bool(context.strip())
         about_previous_answer = self.refers_to_previous_answer(message)
         wants_grounding = (not has_documents and not about_previous_answer) or self.wants_web_search(message, mode)
+        search_query = self.contextual_search_query(message, history, mode)
 
         # Both are network round-trips the user waits through before the first token: run them together.
         grounding, news_context = await asyncio.gather(
-            asyncio.to_thread(self.build_grounding_context, message) if wants_grounding else _empty(),
+            asyncio.to_thread(self.build_grounding_context, search_query) if wants_grounding else _empty(),
             self.build_news_context(message, has_documents=has_documents),
         )
         for extra in (grounding, news_context):
@@ -504,7 +542,7 @@ class ChatService:
         if is_ocr and image_data:
             image_data = await asyncio.to_thread(self.prepare_ocr_images, image_data)
         if not is_ocr:
-            rag_context = await self._add_live_context(message, rag_context, mode)
+            rag_context = await self._add_live_context(message, rag_context, mode, history)
 
         # 3. Tool Calling & Document Intent (not when the user is asking about attached documents)
         is_doc = self.is_doc_query(message) and not attached
@@ -625,7 +663,7 @@ class ChatService:
         if is_ocr and image_data:
             image_data = await asyncio.to_thread(self.prepare_ocr_images, image_data)
         if not is_ocr:
-            effective_rag = await self._add_live_context(message, effective_rag, mode)
+            effective_rag = await self._add_live_context(message, effective_rag, mode, history)
 
         # 4. Standard Provider Streaming
         prov = self.providers.get(provider, model=model)

@@ -79,7 +79,7 @@ def _similar(a: str, b: str) -> bool:
 
 
 def _search_hits(title: str, domain: str) -> list[dict]:
-    """Web search for the headline on the publisher's site (Tavily if configured, else DuckDuckGo)."""
+    """Web search for the headline on the publisher's site (Tavily if configured, else DDGS)."""
     from config import settings
     if settings.tavily_api_key:
         try:
@@ -92,8 +92,8 @@ def _search_hits(title: str, domain: str) -> list[dict]:
                 return hits
         except Exception as e:
             logger.info("Tavily article lookup failed: %s", e)
-    from services.tools import _search_ddg_lite
-    return _search_ddg_lite(f"{title} site:{domain}", max_results=5)
+    from services.tools import _search_ddgs
+    return _search_ddgs(f"{title} site:{domain}", max_results=5)
 
 
 def find_article_url(url: str, title: str, source_url: str) -> str:

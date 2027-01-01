@@ -30,7 +30,7 @@ dependencies = [
     "dotenv>=0.9.9",
     "boto3>=1.44.13",
     "tavily-python>=0.3.0",
-    "duckduckgo-search>=8.0.0",
+    "ddgs>=9.0.0",
     "pypdfium2>=4.30",
     "pytesseract>=0.3.13",
 ]

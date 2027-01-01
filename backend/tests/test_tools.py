@@ -1,6 +1,8 @@
 """Tests for the tool registry: listing, execution, and arg safety."""
 import asyncio
 import inspect
+import sys
+from types import ModuleType
 
 from services import tools as tool_registry
 
@@ -48,8 +50,68 @@ def test_web_fetch_result_has_clickable_source_link():
 
 def test_web_search_formats_results_as_markdown_links():
     src = inspect.getsource(tool_registry.web_search)
-    # Both the Tavily and DuckDuckGo paths build [title](url) links.
+    # Both Tavily and DDGS results are formatted as clickable markdown links.
     assert "]({" in src
+
+
+def test_keyless_search_uses_ddgs_metasearch(monkeypatch):
+    calls = {}
+
+    class FakeDDGS:
+        def __init__(self, *, timeout):
+            calls["timeout"] = timeout
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return None
+
+        def text(self, query, *, max_results, backend):
+            calls.update(query=query, max_results=max_results, backend=backend)
+            return [{
+                "title": "SKAI Technology",
+                "href": "https://www.linkedin.com/company/skai-technology/",
+                "body": "Company profile",
+            }]
+
+    module = ModuleType("ddgs")
+    module.DDGS = FakeDDGS
+    monkeypatch.setitem(sys.modules, "ddgs", module)
+
+    results = tool_registry._search_ddgs("SKAI Technology LinkedIn", max_results=4)
+
+    assert calls == {
+        "timeout": int(tool_registry.SEARCH_TIMEOUT_SECONDS),
+        "query": "SKAI Technology LinkedIn",
+        "max_results": 4,
+        "backend": "auto",
+    }
+    assert results == [{
+        "title": "SKAI Technology",
+        "url": "https://www.linkedin.com/company/skai-technology/",
+        "snippet": "Company profile",
+    }]
+
+
+def test_web_search_uses_keyless_metasearch_without_tavily(monkeypatch):
+    from config import settings
+
+    monkeypatch.setattr(settings, "tavily_api_key", "")
+    monkeypatch.setattr(
+        tool_registry,
+        "_search_ddgs",
+        lambda query, max_results: [{
+            "title": "SKAI Technology",
+            "url": "https://www.linkedin.com/company/skai-technology/",
+            "snippet": "Company profile",
+        }],
+    )
+
+    results = tool_registry.web_search("SKAI Technology LinkedIn")
+
+    assert "[SKAI Technology](https://www.linkedin.com/company/skai-technology/)" in results
+    assert "Company profile" in results
 
 
 # ---------------------------------------------------------------- agent workspace retrieval

@@ -47,6 +47,30 @@ def test_other_questions_and_find_sources_still_search(monkeypatch):
     assert len(searched) == 3
 
 
+def test_linkedin_followup_searches_for_the_previous_user_topic_with_documents(monkeypatch):
+    searched = []
+    monkeypatch.setattr(chat_service, "build_grounding_context", lambda query: searched.append(query) or "WEB RESULTS")
+
+    async def no_news(*_a, **_k):
+        return ""
+
+    monkeypatch.setattr(chat_service, "build_news_context", no_news)
+    history = [
+        {"role": "user", "content": "Who is the CEO of SKAI Technology?"},
+        {"role": "assistant", "content": "I could not find an executive profile."},
+    ]
+
+    context = asyncio.run(chat_service._add_live_context(
+        "Check it in LinkedIn",
+        "An unrelated attached document",
+        "chat",
+        history,
+    ))
+
+    assert searched == ["Who is the CEO of SKAI Technology? Check it in LinkedIn"]
+    assert "WEB RESULTS" in context
+
+
 def test_search_results_are_only_used_when_relevant(monkeypatch):
     import services.tools as tools
 
