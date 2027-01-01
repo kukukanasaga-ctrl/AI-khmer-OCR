@@ -44,7 +44,6 @@ import WelcomeScreen from "./components/WelcomeScreen";
 import Dock from "./components/dock/Dock";
 import CommandPalette from "./components/CommandPalette";
 import { LazyAuthModal } from "./components/LazyPanels";
-import NotificationCenter from "./features/notifications/NotificationCenter";
 import { logout } from "./features/auth/authSlice";
 import { loadCustomInstructions } from "./features/personalization/personalization";
 
@@ -641,8 +640,6 @@ export default function App() {
             error: { iconTheme: { primary: "#ef4444", secondary: "#fff" } },
           }}
         />
-        {route.name !== "edit" && <NotificationCenter userId={currentUser?.id ?? null} />}
-
         <div className="relative z-10 flex min-w-0 flex-1 flex-col overflow-hidden">
           {route.name === "edit" && !hasDocumentAccess && (
             <>
