@@ -17,7 +17,6 @@ import { cn } from "../lib/utils";
 import { setMode } from "../features/modes/modesSlice";
 import ProfileAvatarButton from "./ProfileAvatarButton";
 import SastraLogo from "./SastraLogo";
-import WelcomeShowcase from "./WelcomeShowcase";
 
 interface WelcomeScreenProps {
   /** The composer, rendered here so the empty state is the place you start typing. */
@@ -276,7 +275,6 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
         </div>
       </div>
 
-      <WelcomeShowcase />
     </div>
   );
 });
