@@ -743,9 +743,18 @@
 
 .welcome-sastra-logo .sastra-letter,
 .welcome-sastra-logo .sastra-emblem {
-  animation: none;
   opacity: 1;
   transform: none;
+}
+
+.welcome-sastra-logo .sastra-emblem {
+  animation: none;
+}
+
+.welcome-sastra-logo .sastra-letter {
+  animation: sastra-wordmark-shimmer 4s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * 140ms);
+  background-size: 240% 100%;
 }
 
 .sastra-wordmark {
@@ -795,6 +804,11 @@
   14% { opacity: 1; transform: translateY(0) scale(1); }
   80% { opacity: 1; transform: translateY(0) scale(1); }
   100% { opacity: 0; transform: translateY(-2px) scale(1); }
+}
+
+@keyframes sastra-wordmark-shimmer {
+  0%, 100% { background-position: 100% 50%; }
+  50% { background-position: 0% 50%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -851,44 +865,39 @@
   }
 }
 
-/* ═══════════════ RGB RING AROUND THE CHAT INPUT ═══════════════ */
-.rgb-border::before {
+/* ═══════════════ ANIMATED GOLD RING AROUND THE CHAT INPUT ═══════════════ */
+@property --sastra-border-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.sastra-input-border::before {
   content: "";
   position: absolute;
   inset: -1.5px;
   border-radius: inherit;
   padding: 1.5px;
   background: conic-gradient(
-    from 0deg,
-    #ff3b30,
-    #ff9500,
-    #ffcc00,
-    #34c759,
-    #00c7be,
-    #007aff,
-    #5856d6,
-    #af52de,
-    #ff2d95,
-    #ff3b30
+    from var(--sastra-border-angle),
+    transparent 0 72%,
+    #9c712a 80%,
+    #e3bb62 86%,
+    #fff2c2 90%,
+    #d4af37 94%,
+    transparent 100%
   );
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
-  animation: rgb-border-cycle 4s linear infinite;
+  animation: sastra-border-orbit 5s linear infinite;
   pointer-events: none;
   z-index: 0;
 }
 
-@keyframes rgb-border-cycle {
-  from { filter: hue-rotate(0deg); }
-  to { filter: hue-rotate(360deg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rgb-border::before {
-    animation: none !important;
-  }
+@keyframes sastra-border-orbit {
+  to { --sastra-border-angle: 360deg; }
 }
 
 /* Words the OCR wasn't sure it read correctly (see features/workspace/editor/uncertain.ts). */
@@ -897,66 +906,26 @@
   text-decoration: underline wavy rgba(217, 119, 6, 0.9);
 }
 
-/* ═══════════════ WELCOME TEMPLE CORRIDOR ART ═══════════════ */
-.temple-corridor-art .temple-stone {
-  fill: url("#temple-stone-fill");
-  stroke: #d3b276;
-  stroke-width: 1.5;
-  stroke-linejoin: round;
-  filter: drop-shadow(0 0 6px rgba(212, 175, 55, 0.16));
-}
-
-.temple-corridor-art .temple-wall {
-  fill: url("#temple-wall-fill");
-  stroke: #a98a5b;
-  stroke-width: 1.2;
-}
-
-.temple-corridor-art .temple-architecture,
-.temple-corridor-art .temple-stone-detail,
-.temple-corridor-art .temple-floor-line {
-  fill: none;
-  stroke: #d3b276;
-  stroke-width: 1.2;
-  opacity: 0.58;
-}
-
-.temple-corridor-art .temple-stone-detail {
-  stroke-width: 1;
-  opacity: 0.5;
-}
-
-.temple-corridor-art .temple-window path:nth-child(odd) {
-  fill: #100f0d;
-  stroke: #a98a5b;
-  stroke-width: 1.2;
-}
-
-.temple-corridor-art .temple-window path:nth-child(even) {
-  fill: none;
-  stroke: #a98a5b;
-  stroke-width: 0.8;
-  opacity: 0.6;
-}
-
-.temple-corridor-art .temple-floor-line {
-  stroke-width: 1.4;
-  opacity: 0.2;
-}
-
-.dark .temple-corridor-art .temple-stone,
-.dark .temple-corridor-art .temple-architecture,
-.dark .temple-corridor-art .temple-stone-detail,
-.dark .temple-corridor-art .temple-floor-line {
-  stroke: #d3b276;
-}
-
 .welcome-sastra-logo .sastra-letter {
-  background-image: linear-gradient(180deg, #b88732 0%, #d4a647 52%, #8f6221 100%);
+  background-image: linear-gradient(
+    100deg,
+    #9b6b1e 0%,
+    #c5963d 28%,
+    #fff0b8 50%,
+    #d4a647 72%,
+    #8f6221 100%
+  );
 }
 
 .dark .welcome-sastra-logo .sastra-letter {
-  background-image: linear-gradient(180deg, #fff1bb 0%, #eac25f 52%, #c69847 100%);
+  background-image: linear-gradient(
+    100deg,
+    #c69847 0%,
+    #eac25f 28%,
+    #fff6d5 50%,
+    #eac25f 72%,
+    #c69847 100%
+  );
 }
 
 .dark .sastra-letter {

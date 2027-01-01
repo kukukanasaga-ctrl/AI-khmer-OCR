@@ -37,7 +37,7 @@ interface ChatInputProps {
   onStop: () => void;
   disabled: boolean;
   isStreaming: boolean;
-  /** "home" is the clean white pill composer on the empty home screen. */
+  /** "home" is the compact composer on the empty home screen. */
   variant?: "home" | "chat";
 }
 
@@ -588,12 +588,12 @@ export default function ChatInput({
           onDrop={handleDrop}
           className={cn(
             "group relative flex flex-col transition-[border-color,box-shadow,background-color]",
+            !dragOver && "sastra-input-border",
             isHome
               ? cn(
-                  "border border-[#C9A45C]/55 bg-white/90 px-3 py-1.5 shadow-[0_8px_30px_rgba(180,140,80,0.14)] backdrop-blur-md focus-within:border-[#D4A75A] focus-within:shadow-[0_10px_34px_rgba(180,140,80,0.22)] dark:border-[#D4AF37]/40 dark:bg-[#161513]/85 dark:shadow-[0_8px_30px_rgba(0,0,0,0.3)] dark:focus-within:border-[#D4AF37]/70 dark:focus-within:shadow-[0_0_0_1px_rgba(212,175,55,0.14),0_10px_34px_rgba(212,175,55,0.16)]",
-                  attachments.length > 0 ? "rounded-[28px]" : "rounded-[9999px]",
+                  "rounded-[24px] border border-[#C9A45C]/55 bg-white/90 p-2 shadow-[0_8px_30px_rgba(180,140,80,0.14)] backdrop-blur-md focus-within:border-[#D4A75A] focus-within:shadow-[0_10px_34px_rgba(180,140,80,0.22)] dark:border-[#D4AF37]/40 dark:bg-[#161513]/85 dark:shadow-[0_8px_30px_rgba(0,0,0,0.3)] dark:focus-within:border-[#D4AF37]/70 dark:focus-within:shadow-[0_0_0_1px_rgba(212,175,55,0.14),0_10px_34px_rgba(212,175,55,0.16)] sm:p-2.5",
                 )
-              : "rgb-border rounded-[24px] border border-stone-200/90 bg-white px-1 py-1 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_10px_30px_-12px_rgba(16,24,40,0.16)] focus-within:border-stone-300 focus-within:shadow-[0_1px_2px_rgba(16,24,40,0.05),0_16px_38px_-16px_rgba(16,24,40,0.22)] dark:border-white/10 dark:bg-[#18181B] dark:focus-within:border-white/20",
+              : "rounded-[24px] border border-stone-200/90 bg-white px-1 py-1 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_10px_30px_-12px_rgba(16,24,40,0.16)] focus-within:border-stone-300 focus-within:shadow-[0_1px_2px_rgba(16,24,40,0.05),0_16px_38px_-16px_rgba(16,24,40,0.22)] dark:border-white/10 dark:bg-[#18181B] dark:focus-within:border-white/20",
             dragOver && "border-amber-500 ring-2 ring-amber-500/40 bg-amber-500/10",
           )}
         >
@@ -664,17 +664,23 @@ export default function ChatInput({
           )}
 
           {isHome ? (
-            /* Clean home pill: one row */
-            <div className="relative z-10 flex w-full min-w-0 items-center gap-2 sm:gap-3">
-              {plusButton}
-              {composerTextarea}
-              {charCount}
-              {clearButton}
-              <div className="flex shrink-0 items-center gap-1">
-                {fileInput}
-                {attachButton}
-                {micButton}
-                {sendButton}
+            /* Home composer: textarea above the existing action controls. */
+            <div className="relative z-10 flex w-full min-w-0 flex-col">
+              <div className="flex min-w-0 items-start gap-1 px-1 pb-1 pt-1 sm:gap-2 sm:px-2 sm:pt-2">
+                {composerTextarea}
+                {charCount}
+                {clearButton}
+              </div>
+              <div className="flex w-full flex-wrap items-center justify-between gap-2 px-1 pb-1 sm:px-2 sm:pb-2">
+                <div className="flex shrink-0 items-center gap-1">
+                  {fileInput}
+                  {plusButton}
+                  {attachButton}
+                </div>
+                <div className="ml-auto flex shrink-0 items-center gap-1">
+                  {micButton}
+                  {sendButton}
+                </div>
               </div>
             </div>
           ) : (

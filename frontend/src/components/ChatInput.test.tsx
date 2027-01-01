@@ -37,6 +37,7 @@ describe("ChatInput", () => {
     expect(screen.getByRole("button", { name: "Send message (Enter)" })).toBeTruthy();
     expect(screen.queryByText("SASTRA AI can make mistakes. Verify important information.")).toBeNull();
     const box = screen.getByRole("textbox").closest(".group");
+    expect(box?.className).toContain("sastra-input-border");
     expect(box?.className).toContain("rounded-[24px]");
     expect(box?.className).toContain("bg-white");
     expect(box?.className).not.toContain("border-amber-500/50");
@@ -52,7 +53,7 @@ describe("ChatInput", () => {
     expect(store.getState().chat.useTools).toBe(!initiallyEnabled);
   });
 
-  it("renders the clean home pill with paperclip, mic and send arrow", () => {
+  it("renders the home composer card with paperclip, mic and send arrow", () => {
     const store = makeStore();
     store.dispatch(setResponseLanguage("en"));
     render(
@@ -62,7 +63,8 @@ describe("ChatInput", () => {
     );
 
     const box = screen.getByRole("textbox").closest(".group");
-    expect(box?.className).toContain("rounded-[9999px]");
+    expect(box?.className).toContain("sastra-input-border");
+    expect(box?.className).toContain("rounded-[24px]");
     expect(box?.className).toContain("bg-white");
     expect(box?.className).not.toContain("border-amber-500/50");
     expect(screen.getByRole("button", { name: "Attach images" })).toBeTruthy();

@@ -4,8 +4,7 @@ const LETTERS = ["S", "A", "S", "T", "R", "A"] as const;
 
 /**
  * The Sastra wordmark, drawn in code (no image file). A gold gradient serif
- * "SASTRA" sits under a lotus rising from an open book. The letters load up
- * once every 3 seconds, in a loop (see `.sastra-*` in index.css).
+ * "SASTRA" sits under a lotus rising from an open book, with a continuous gold shimmer.
  */
 export default function SastraLogo({ className = "" }: { className?: string }) {
   return (

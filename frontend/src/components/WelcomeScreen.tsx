@@ -18,7 +18,7 @@ import { cn } from "../lib/utils";
 import { setMode } from "../features/modes/modesSlice";
 import ProfileAvatarButton from "./ProfileAvatarButton";
 import SastraLogo from "./SastraLogo";
-import TempleCorridorBackground from "./TempleCorridorBackground";
+import SastraWaveBackground from "./SastraWaveBackground";
 
 const SubscriptionPage = lazy(() => import("../features/subscription/SubscriptionPage"));
 
@@ -50,7 +50,7 @@ function emitDraft(text: string) {
 }
 
 /**
- * The empty home state: a Khmer temple corridor, a centered Sastra wordmark,
+ * The empty home state: a gold Khmer wave motif, a centered Sastra wordmark,
  * and a compact glass composer with quick-action shortcuts.
  */
 export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
@@ -159,7 +159,7 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
   ];
 
   return (
-    <div className="relative flex min-h-full w-full flex-col overflow-x-hidden bg-[#F3EDE2] dark:bg-[#0B0D0A]">
+    <div className="relative flex min-h-full w-full flex-col overflow-x-hidden bg-[#F3EDE2] dark:bg-[#08090D]">
       {/* Warm golden aura behind the hero */}
       <div
         aria-hidden="true"
@@ -174,10 +174,10 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
         className="pointer-events-none absolute inset-0 z-0 hidden dark:block"
         style={{
           background:
-            "radial-gradient(circle at 50% 44%, rgba(212, 167, 90, 0.16) 0%, rgba(11, 13, 10, 0) 62%)",
+            "radial-gradient(circle at 50% 44%, rgba(212, 167, 90, 0.16) 0%, rgba(8, 9, 13, 0) 62%)",
         }}
       />
-      <TempleCorridorBackground />
+      <SastraWaveBackground />
 
       {/* Floating top-right account button, no topbar */}
       <nav className="absolute right-3 top-3 z-20 flex items-center text-sm font-medium text-stone-600 dark:text-zinc-300 sm:right-4 sm:top-4">
