@@ -641,7 +641,7 @@ export default function App() {
             error: { iconTheme: { primary: "#ef4444", secondary: "#fff" } },
           }}
         />
-        <NotificationCenter userId={currentUser?.id ?? null} />
+        {route.name !== "edit" && <NotificationCenter userId={currentUser?.id ?? null} />}
 
         <div className="relative z-10 flex min-w-0 flex-1 flex-col overflow-hidden">
           {route.name === "edit" && !hasDocumentAccess && (
