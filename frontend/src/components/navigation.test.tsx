@@ -41,6 +41,24 @@ describe("WelcomeScreen", () => {
     expect(within(nav).getByRole("button", { name: "User Account" })).toBeTruthy();
   });
 
+  it("opens the subscription popup on the home page for free users without changing the route", async () => {
+    renderWelcome();
+    window.location.hash = "#/";
+    fireEvent.click(screen.getByRole("button", { name: "Documents" }));
+    expect(window.location.hash).toBe("#/");
+    const dialog = await screen.findByRole("dialog", { name: "Subscription" });
+    expect(dialog).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog", { name: "Subscription" })).toBeNull();
+  });
+
+  it("goes to the files route for users with document access", () => {
+    const subscriber: UserProfile = { ...member, subscription_status: "active" };
+    renderWelcome(setup(subscriber));
+    fireEvent.click(screen.getByRole("button", { name: "Documents" }));
+    expect(window.location.hash).toBe("#/files");
+  });
+
   it("opens the account page from the avatar, and sign-in for guests", () => {
     const store = setup();
     const { unmount } = renderWelcome(store);

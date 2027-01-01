@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, memo, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   Check,
@@ -9,6 +9,7 @@ import {
   Lightbulb,
   Newspaper,
   Plus,
+  X,
 } from "lucide-react";
 import type { RootState } from "../store";
 import { useTranslation } from "../i18n/useTranslation";
@@ -18,6 +19,8 @@ import { setMode } from "../features/modes/modesSlice";
 import ProfileAvatarButton from "./ProfileAvatarButton";
 import SastraLogo from "./SastraLogo";
 import HeritageBackground from "./HeritageBackground";
+
+const SubscriptionPage = lazy(() => import("../features/subscription/SubscriptionPage"));
 
 interface WelcomeScreenProps {
   /** The composer, rendered here so the empty state is the place you start typing. */
@@ -53,11 +56,14 @@ function emitDraft(text: string) {
 export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
   const dispatch = useDispatch();
   const { t } = useTranslation();
-  const { isAuthenticated, isGuest } = useSelector((s: RootState) => s.auth);
+  const { isAuthenticated, isGuest, user } = useSelector((s: RootState) => s.auth);
   const canSeeNews = isAuthenticated && !isGuest;
+  const hasDocumentAccess =
+    user?.role === "admin" || user?.role === "guest" || user?.subscription_status === "active";
 
   const [shortcuts, setShortcuts] = useState<ShortcutId[]>(loadShortcuts);
   const [shortcutPickerOpen, setShortcutPickerOpen] = useState(false);
+  const [subscriptionOpen, setSubscriptionOpen] = useState(false);
   const shortcutRootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -86,8 +92,21 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
     };
   }, [shortcutPickerOpen]);
 
+  useEffect(() => {
+    if (!subscriptionOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSubscriptionOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [subscriptionOpen]);
+
   const runShortcut = (id: ShortcutId) => {
-    if (id === "files") return navigate({ name: "files" });
+    if (id === "files") {
+      if (hasDocumentAccess) return navigate({ name: "files" });
+      setSubscriptionOpen(true);
+      return;
+    }
     if (id === "learn") return navigate({ name: "learn" });
     if (id === "news") return navigate({ name: "news" });
     if (id === "images") {
@@ -282,6 +301,34 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
           )}
         </div>
       </div>
+
+      {subscriptionOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-md"
+          onClick={() => setSubscriptionOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={t.nav.subscription}
+            className="relative max-h-[85vh] w-full max-w-5xl overflow-y-auto rounded-3xl border border-black/10 bg-[rgb(var(--sa-glass)/0.92)] shadow-2xl backdrop-blur-xl dark:border-white/10"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setSubscriptionOpen(false)}
+              aria-label={t.common.close}
+              title={t.common.close}
+              className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-black/10 bg-white/70 text-stone-600 transition hover:bg-white hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-300 dark:hover:text-white cursor-pointer"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <Suspense fallback={null}>
+              <SubscriptionPage />
+            </Suspense>
+          </div>
+        </div>
+      )}
 
     </div>
   );
