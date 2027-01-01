@@ -12,7 +12,7 @@ from typing import Annotated, List, Literal, Optional, Union
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, UploadFile
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, field_validator, model_validator
 
 from config import settings
@@ -29,9 +29,12 @@ from services.workspace_content import (
 )
 from services.workspace_files import (
     UploadRejected,
+    ObjectStorageConfigurationError,
     clean_display_name,
     delete_stored,
     inspect_upload,
+    is_object_storage_path,
+    read_original,
     resolve_storage_path,
     storage_path_for,
     write_original,
@@ -473,7 +476,10 @@ async def upload_file(
 
     file_id = new_id()
     storage_path = storage_path_for(owner, file_id, info.mime_type)
-    await run_in_threadpool(write_original, storage_path, data)
+    try:
+        await run_in_threadpool(write_original, storage_path, data)
+    except ObjectStorageConfigurationError as error:
+        raise HTTPException(status_code=503, detail="Original file storage is not configured.") from error
     try:
         record = await workspace_repo.create_file(
             file_id=file_id,
@@ -527,6 +533,22 @@ async def get_original(file_id: str, user: dict = Depends(require_user)):
     rec = await _owned_file(user, file_id)
     if not rec["storage_path"]:
         raise _not_found("Original file")  # written in the editor
+    if is_object_storage_path(rec["storage_path"]):
+        try:
+            data = await run_in_threadpool(read_original, rec["storage_path"])
+        except (FileNotFoundError, ValueError):
+            raise _not_found("Original file")
+        except ObjectStorageConfigurationError as error:
+            raise HTTPException(status_code=503, detail="Original file storage is not configured.") from error
+        return Response(
+            content=data,
+            media_type=rec["file"]["mime_type"],
+            headers={
+                "Cache-Control": "private, no-store",
+                "X-Content-Type-Options": "nosniff",
+                "Content-Security-Policy": "sandbox",
+            },
+        )
     try:
         path = resolve_storage_path(rec["storage_path"])
     except ValueError:
@@ -557,6 +579,8 @@ async def get_thumbnail(file_id: str, user: dict = Depends(require_user)):
         raise _not_found("Thumbnail")
     try:
         path = await run_in_threadpool(thumbnail_for, rec["storage_path"], rec["file"]["mime_type"])
+    except ObjectStorageConfigurationError as error:
+        raise HTTPException(status_code=503, detail="Original file storage is not configured.") from error
     except (ValueError, OSError):
         path = None
     if not path:

@@ -67,6 +67,7 @@ class FakeTranscriber:
 def client(monkeypatch, tmp_path, db, quiet_telemetry):
     monkeypatch.setattr(auth_service, "JWT_SECRET", "test-secret")
     monkeypatch.setattr(settings, "workspace_dir", str(tmp_path / "ws"))
+    monkeypatch.setattr(settings, "workspace_storage_backend", "local")
     monkeypatch.setattr(settings, "gemini_api_key", "test-key")
     monkeypatch.setattr(settings, "gemini_api_keys", "")  # never the real backup keys from .env
     monkeypatch.setattr(app_module.limiter, "enabled", False)
@@ -835,6 +836,79 @@ def test_storage_paths_stay_inside_the_workspace(client):
     workspace_files.delete_stored("../victim/keep.txt")
     workspace_files.delete_stored("usr-x")  # an owner dir, not a file dir
     assert (victim / "keep.txt").exists()
+
+
+def test_s3_storage_upload_read_thumbnail_and_delete(client, monkeypatch):
+    class FakeS3Client:
+        def __init__(self):
+            self.objects = {}
+
+        def put_object(self, *, Bucket, Key, Body, ContentType):
+            self.objects[(Bucket, Key)] = {"body": Body, "content_type": ContentType}
+
+        def get_object(self, *, Bucket, Key):
+            from botocore.exceptions import ClientError
+
+            try:
+                stored = self.objects[(Bucket, Key)]
+            except KeyError as error:
+                raise ClientError(
+                    {"Error": {"Code": "NoSuchKey"}, "ResponseMetadata": {"HTTPStatusCode": 404}},
+                    "GetObject",
+                ) from error
+            return {"Body": io.BytesIO(stored["body"])}
+
+        def delete_object(self, *, Bucket, Key):
+            self.objects.pop((Bucket, Key), None)
+
+    storage = FakeS3Client()
+    monkeypatch.setattr(settings, "workspace_storage_backend", "s3")
+    monkeypatch.setattr(settings, "workspace_object_storage_bucket", "private-test-bucket")
+    monkeypatch.setattr(workspace_files, "_s3_client", lambda: storage)
+
+    _, headers = _user("storage@example.com")
+    folder = _folder(client, headers)
+    original = _png()
+    uploaded = client.post(
+        f"{API}/folders/{folder['id']}/files",
+        files={"file": ("scan.png", original, "image/png")},
+        headers=headers,
+    )
+    assert uploaded.status_code == 200, uploaded.text
+    file = uploaded.json()
+    assert file["has_original"] is True
+    assert len(storage.objects) == 1
+
+    shown = client.get(f"{API}/files/{file['id']}/original", headers=headers)
+    assert shown.status_code == 200
+    assert shown.content == original
+    assert shown.headers["content-type"] == "image/png"
+    assert client.get(f"{API}/files/{file['id']}/thumbnail", headers=headers).status_code == 200
+
+    storage.objects.clear()
+    assert client.get(f"{API}/files/{file['id']}/original", headers=headers).status_code == 404
+    assert client.delete(f"{API}/files/{file['id']}", headers=headers).json() == {"status": "ok"}
+    assert not storage.objects
+
+
+def test_s3_storage_fails_explicitly_when_credentials_are_missing(client, monkeypatch):
+    monkeypatch.setattr(settings, "workspace_storage_backend", "s3")
+    monkeypatch.setattr(settings, "workspace_object_storage_bucket", "private-test-bucket")
+    monkeypatch.setattr(settings, "workspace_storage_endpoint_url", "")
+    monkeypatch.setattr(settings, "workspace_storage_region", "")
+    monkeypatch.setattr(settings, "workspace_storage_access_key_id", "")
+    monkeypatch.setattr(settings, "workspace_storage_secret_access_key", "")
+
+    _, headers = _user("storage@example.com")
+    folder = _folder(client, headers)
+    response = client.post(
+        f"{API}/folders/{folder['id']}/files",
+        files={"file": ("scan.png", _png(), "image/png")},
+        headers=headers,
+    )
+    assert response.status_code == 503
+    assert response.json()["detail"] == "Original file storage is not configured."
+    assert not client.ws_root.exists()
 
 
 # ---------------------------------------------------------------- conversion helpers

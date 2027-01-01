@@ -2,6 +2,7 @@
 import logging
 import re
 from pathlib import Path
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -156,6 +157,13 @@ class Settings(BaseSettings):
     # Where uploaded originals are stored (<dir>/<owner>/<file>/original.<ext>).
     # Empty = backend/data/workspace.
     workspace_dir: str = ""
+    # Keep local storage as the development default; production can use S3-compatible storage.
+    workspace_storage_backend: Literal["local", "s3"] = "local"
+    workspace_object_storage_bucket: str = ""
+    workspace_storage_endpoint_url: str = ""
+    workspace_storage_region: str = ""
+    workspace_storage_access_key_id: str = ""
+    workspace_storage_secret_access_key: str = ""
     # Gemini model that transcribes pages. Empty = GEMINI_MODEL. A model tuned on Google Cloud is
     # set by its endpoint (projects/<project>/locations/<region>/endpoints/<id>) and is called with
     # Google Cloud credentials (GOOGLE_APPLICATION_CREDENTIALS) instead of GEMINI_API_KEY; pages it

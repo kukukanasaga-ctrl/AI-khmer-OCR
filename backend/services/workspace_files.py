@@ -7,6 +7,7 @@ inside the workspace directory.
 import hashlib
 import io
 import logging
+import mimetypes
 import re
 import shutil
 import unicodedata
@@ -44,6 +45,10 @@ class UploadRejected(Exception):
         super().__init__(detail)
         self.status_code = status_code
         self.detail = detail
+
+
+class ObjectStorageConfigurationError(RuntimeError):
+    pass
 
 
 @dataclass
@@ -168,14 +173,88 @@ def _inside_root(path: Path) -> Path:
 def storage_path_for(owner_id: str, file_id: str, mime_type: str) -> str:
     if not _SAFE_SEGMENT.match(file_id or ""):
         raise ValueError("Invalid file id")
-    return f"{_owner_segment(owner_id)}/{file_id}/original.{EXTENSIONS[mime_type]}"
+    key = f"{_owner_segment(owner_id)}/{file_id}/original.{EXTENSIONS[mime_type]}"
+    if settings.workspace_storage_backend == "s3":
+        return f"s3://{key}"
+    return key
+
+
+def is_object_storage_path(storage_path: str) -> bool:
+    return storage_path.startswith("s3://")
+
+
+def _object_key(storage_path: str) -> Optional[str]:
+    if not is_object_storage_path(storage_path):
+        return None
+    key = storage_path[len("s3://"):]
+    parts = key.split("/")
+    if (
+        len(parts) != 3
+        or not _SAFE_SEGMENT.fullmatch(parts[0])
+        or not _SAFE_SEGMENT.fullmatch(parts[1])
+        or parts[2] not in {f"original.{extension}" for extension in EXTENSIONS.values()}
+    ):
+        raise ValueError(f"Unexpected object storage path: {storage_path}")
+    return key
+
+
+def _object_storage_bucket() -> str:
+    bucket = settings.workspace_object_storage_bucket.strip()
+    if not bucket:
+        raise ObjectStorageConfigurationError(
+            "WORKSPACE_OBJECT_STORAGE_BUCKET is required when WORKSPACE_STORAGE_BACKEND=s3."
+        )
+    return bucket
+
+
+def _s3_client():
+    missing = [
+        name
+        for name, value in (
+            ("WORKSPACE_STORAGE_ENDPOINT_URL", settings.workspace_storage_endpoint_url),
+            ("WORKSPACE_STORAGE_REGION", settings.workspace_storage_region),
+            ("WORKSPACE_STORAGE_ACCESS_KEY_ID", settings.workspace_storage_access_key_id),
+            ("WORKSPACE_STORAGE_SECRET_ACCESS_KEY", settings.workspace_storage_secret_access_key),
+        )
+        if not value.strip()
+    ]
+    if missing:
+        raise ObjectStorageConfigurationError(
+            "Object storage is missing required configuration: " + ", ".join(missing)
+        )
+
+    import boto3
+    from botocore.config import Config
+
+    return boto3.client(
+        "s3",
+        endpoint_url=settings.workspace_storage_endpoint_url.strip(),
+        region_name=settings.workspace_storage_region.strip(),
+        aws_access_key_id=settings.workspace_storage_access_key_id.strip(),
+        aws_secret_access_key=settings.workspace_storage_secret_access_key,
+        config=Config(s3={"addressing_style": "path"}),
+    )
 
 
 def resolve_storage_path(storage_path: str) -> Path:
+    if is_object_storage_path(storage_path):
+        raise ValueError("Object storage paths do not resolve to local files.")
     return _inside_root(workspace_root() / storage_path)
 
 
-def write_original(storage_path: str, data: bytes) -> Path:
+def write_original(storage_path: str, data: bytes) -> Optional[Path]:
+    key = _object_key(storage_path)
+    if key is not None:
+        content_type = mimetypes.guess_type(key)[0] or "application/octet-stream"
+        bucket = _object_storage_bucket()
+        _s3_client().put_object(
+            Bucket=bucket,
+            Key=key,
+            Body=data,
+            ContentType=content_type,
+        )
+        return None
+
     path = resolve_storage_path(storage_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".part")
@@ -185,12 +264,37 @@ def write_original(storage_path: str, data: bytes) -> Path:
 
 
 def read_original(storage_path: str) -> bytes:
+    key = _object_key(storage_path)
+    if key is not None:
+        from botocore.exceptions import ClientError
+
+        try:
+            bucket = _object_storage_bucket()
+            response = _s3_client().get_object(Bucket=bucket, Key=key)
+        except ClientError as error:
+            code = error.response.get("Error", {}).get("Code")
+            status = error.response.get("ResponseMetadata", {}).get("HTTPStatusCode")
+            if code in {"NoSuchKey", "NotFound", "404"} or status == 404:
+                raise FileNotFoundError(storage_path) from error
+            raise
+        body = response["Body"]
+        try:
+            return body.read()
+        finally:
+            body.close()
     return resolve_storage_path(storage_path).read_bytes()
 
 
 def delete_stored(storage_path: Optional[str]) -> None:
     """Remove a file's directory (<owner>/<file id>/) and the owner dir if now empty."""
     if not storage_path:
+        return
+    key = _object_key(storage_path)
+    if key is not None:
+        bucket = _object_storage_bucket()
+        _s3_client().delete_object(Bucket=bucket, Key=key)
+        thumb = _inside_root(workspace_root() / key).with_name("thumb.webp")
+        thumb.unlink(missing_ok=True)
         return
     try:
         file_dir = resolve_storage_path(storage_path).parent
@@ -220,15 +324,18 @@ def thumbnail_for(storage_path: str, mime_type: str) -> Optional[Path]:
         return None
     from PIL import Image, ImageOps
 
-    original = resolve_storage_path(storage_path)
+    key = _object_key(storage_path)
+    original = _inside_root(workspace_root() / key) if key is not None else resolve_storage_path(storage_path)
     thumb = _inside_root(original.with_name("thumb.webp"))
-    if thumb.is_file() and thumb.stat().st_mtime >= original.stat().st_mtime:
+    if thumb.is_file() and (key is not None or thumb.stat().st_mtime >= original.stat().st_mtime):
         return thumb
-    with Image.open(original) as img:
+    source = io.BytesIO(read_original(storage_path)) if key is not None else original
+    with Image.open(source) as img:
         img = ImageOps.exif_transpose(img)  # match what the browser shows
         img.thumbnail(THUMB_SIZE)
         if img.mode not in ("RGB", "RGBA"):
             img = img.convert("RGB")
+        thumb.parent.mkdir(parents=True, exist_ok=True)
         tmp = thumb.with_name("thumb.webp.part")
         img.save(tmp, "WEBP", quality=75)
         tmp.replace(thumb)

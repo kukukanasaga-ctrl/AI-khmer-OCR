@@ -29,6 +29,19 @@ services:
         sync: false
       - key: GENERATED_IMAGES_DIR
         value: /app/data/generated_images
+      # Workspace originals are stored in the private Neon Object Storage bucket.
+      - key: WORKSPACE_STORAGE_BACKEND
+        value: s3
+      - key: WORKSPACE_OBJECT_STORAGE_BUCKET
+        value: sastra-originals
+      - key: WORKSPACE_STORAGE_ENDPOINT_URL
+        value: https://br-frosty-lake-bsmmppwz.storage.c-7.ap-southeast-1.aws.neon.tech
+      - key: WORKSPACE_STORAGE_REGION
+        value: ap-southeast-1
+      - key: WORKSPACE_STORAGE_ACCESS_KEY_ID
+        sync: false
+      - key: WORKSPACE_STORAGE_SECRET_ACCESS_KEY
+        sync: false
       # One free service only: run the news collector inside the API process.
       - key: NEWS_COLLECTOR_ENABLED
         value: "true"

@@ -202,6 +202,7 @@ async def copy_generated_to_folder(doc_id: str, payload: CopyToFolderRequest, us
     from services.doc_generator import doc_generator
     from services.workspace_store import workspace_repo, new_id
     from services.workspace_files import (
+        ObjectStorageConfigurationError,
         storage_path_for,
         write_original,
         delete_stored,
@@ -227,7 +228,10 @@ async def copy_generated_to_folder(doc_id: str, payload: CopyToFolderRequest, us
 
     file_id = new_id()
     storage_path = storage_path_for(owner, file_id, mime)
-    await run_in_threadpool(write_original, storage_path, data)
+    try:
+        await run_in_threadpool(write_original, storage_path, data)
+    except ObjectStorageConfigurationError as error:
+        raise HTTPException(status_code=503, detail="Original file storage is not configured.") from error
     try:
         record = await workspace_repo.create_file(
             file_id=file_id,
@@ -249,7 +253,14 @@ async def copy_generated_to_folder(doc_id: str, payload: CopyToFolderRequest, us
 async def edit_generated_document(doc_id: str, background_tasks: BackgroundTasks, user: dict = Depends(require_user)):
     from services.doc_generator import doc_generator
     from services.generated_editor import editable_pdf_bytes
-    from services.workspace_files import UploadRejected, inspect_upload, storage_path_for, write_original, delete_stored
+    from services.workspace_files import (
+        ObjectStorageConfigurationError,
+        UploadRejected,
+        delete_stored,
+        inspect_upload,
+        storage_path_for,
+        write_original,
+    )
     from services.workspace_store import new_id, workspace_repo
     from services import workspace_ai
 
@@ -276,7 +287,10 @@ async def edit_generated_document(doc_id: str, background_tasks: BackgroundTasks
         folder = await workspace_repo.create_folder(user["id"], "Generated drafts")
     file_id = new_id()
     storage_path = storage_path_for(user["id"], file_id, "application/pdf")
-    await run_in_threadpool(write_original, storage_path, data)
+    try:
+        await run_in_threadpool(write_original, storage_path, data)
+    except ObjectStorageConfigurationError as error:
+        raise HTTPException(status_code=503, detail="Original file storage is not configured.") from error
     try:
         await workspace_repo.create_file(
             file_id=file_id, owner_id=user["id"], folder_id=folder["id"],
