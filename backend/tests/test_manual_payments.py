@@ -1,6 +1,7 @@
 import asyncio
 import csv
 import io
+import json
 
 import pytest
 from fastapi.testclient import TestClient
@@ -9,7 +10,7 @@ from PIL import Image
 import app as app_module
 from config import settings
 from services import auth_service
-from services.manual_payments import payment_repo
+from services.manual_payments import notify_admin, payment_repo
 
 
 def _image_bytes() -> bytes:
@@ -33,7 +34,10 @@ def manual_client(db, monkeypatch, quiet_telemetry):
     monkeypatch.setattr(auth_service, "JWT_SECRET", "test-secret")
     monkeypatch.setattr(payment_repo, "_session_maker", session_maker)
     monkeypatch.setattr(settings, "telegram_bot_token", "test-bot-token")
-    monkeypatch.setattr(settings, "telegram_admin_chat_id", "test-chat-id")
+    monkeypatch.setattr(settings, "telegram_admin_chat_id", "12345")
+    monkeypatch.setattr(settings, "telegram_admin_user_ids", "")
+    monkeypatch.setattr(settings, "telegram_webhook_secret", "test-webhook-secret")
+    monkeypatch.setattr(settings, "backend_public_url", "https://api.example.com")
     client = TestClient(app_module.app)
     return client, session_maker, monkeypatch
 
@@ -122,3 +126,177 @@ def test_payment_screenshot_rejects_invalid_upload(manual_client):
         files={"screenshot": ("receipt.png", b"not an image", "image/png")},
     )
     assert response.status_code == 400
+
+
+def test_payment_notification_includes_telegram_approval_buttons(manual_client, monkeypatch):
+    _client, _session_maker, _monkeypatch = manual_client
+    captured = {}
+
+    async def send(method, *, data, files=None):
+        captured["method"] = method
+        captured["data"] = data
+        captured["files"] = files
+        return {"ok": True}
+
+    async def webhook_ready():
+        return True
+
+    monkeypatch.setattr("services.manual_payments.call_telegram_api", send)
+    monkeypatch.setattr("services.manual_payments.register_telegram_webhook", webhook_ready)
+    notified = asyncio.run(notify_admin(
+        submission_id="a7485e23-0345-421a-807e-e6052a894f4d",
+        user_email="buyer@example.com",
+        user_name="Test Buyer",
+        plan_name="Pro",
+        amount=9,
+        reference="ABA-123",
+        created_at=0,
+        filename="receipt.png",
+        mime_type="image/png",
+        image_data=_image_bytes(),
+    ))
+
+    assert notified is True
+    assert captured["method"] == "sendPhoto"
+    buttons = json.loads(captured["data"]["reply_markup"])["inline_keyboard"][0]
+    assert [button["text"] for button in buttons] == ["Approve", "Reject"]
+    assert buttons[0]["callback_data"] == "manual-payment:approve:a7485e23-0345-421a-807e-e6052a894f4d"
+    assert buttons[1]["callback_data"] == "manual-payment:reject:a7485e23-0345-421a-807e-e6052a894f4d"
+
+
+@pytest.mark.parametrize(
+    ("action", "expected_payment_status", "expected_plan", "expected_subscription_status"),
+    [
+        ("approve", "approved", "pro", "active"),
+        ("reject", "rejected", "free", "inactive"),
+    ],
+)
+def test_telegram_payment_decision_controls_pro_access(
+    manual_client,
+    monkeypatch,
+    action,
+    expected_payment_status,
+    expected_plan,
+    expected_subscription_status,
+):
+    client, _session_maker, _monkeypatch = manual_client
+    buyer = _register(client, f"{action}@example.com")
+    png = _image_bytes()
+    admin = _register(client, "admin@example.com")
+    admin_user = client.get("/api/auth/me", headers=admin).json()
+    asyncio.run(auth_service.user_repo.update_user(admin_user["id"], {"role": "admin"}))
+    qr = client.put(
+        "/api/admin/payments/qr/pro",
+        headers=admin,
+        files={"file": ("pro.png", png, "image/png")},
+    )
+    assert qr.status_code == 200, qr.text
+    monkeypatch.setattr("services.manual_payments.notify_admin", _async_true)
+    submitted = client.post(
+        "/api/subscription/manual/submissions",
+        headers=buyer,
+        data={"plan_id": "pro"},
+        files={"screenshot": ("receipt.png", png, "image/png")},
+    )
+    assert submitted.status_code == 200, submitted.text
+    submission_id = submitted.json()["id"]
+
+    telegram_calls = []
+
+    async def telegram_api(method, *, data, files=None):
+        telegram_calls.append((method, data))
+        return {"ok": True}
+
+    monkeypatch.setattr("services.manual_payments.call_telegram_api", telegram_api)
+    response = client.post(
+        "/api/subscription/telegram/webhook",
+        headers={"X-Telegram-Bot-Api-Secret-Token": "test-webhook-secret"},
+        json={
+            "callback_query": {
+                "id": "callback-1",
+                "from": {"id": 12345},
+                "message": {
+                    "message_id": 7,
+                    "caption": "New Sastra AI payment proof",
+                    "chat": {"id": 12345, "type": "private"},
+                },
+                "data": f"manual-payment:{action}:{submission_id}",
+            }
+        },
+    )
+    assert response.status_code == 200, response.text
+    assert [method for method, _data in telegram_calls] == ["answerCallbackQuery", "editMessageCaption"]
+    payment = (await_payment_rows())
+    matching = next(item for item in payment if item["id"] == submission_id)
+    assert matching["status"] == expected_payment_status
+
+    profile = client.get("/api/auth/me", headers=buyer).json()
+    assert profile["plan"] == expected_plan
+    assert profile["subscription_status"] == expected_subscription_status
+
+
+def test_telegram_webhook_requires_secret_and_approved_admin(manual_client, monkeypatch):
+    client, _session_maker, _monkeypatch = manual_client
+    buyer = _register(client, "buyer@example.com")
+    admin = _register(client, "admin@example.com")
+    admin_user = client.get("/api/auth/me", headers=admin).json()
+    asyncio.run(auth_service.user_repo.update_user(admin_user["id"], {"role": "admin"}))
+    png = _image_bytes()
+    uploaded = client.put(
+        "/api/admin/payments/qr/pro",
+        headers=admin,
+        files={"file": ("pro.png", png, "image/png")},
+    )
+    assert uploaded.status_code == 200, uploaded.text
+    monkeypatch.setattr("services.manual_payments.notify_admin", _async_true)
+    submitted = client.post(
+        "/api/subscription/manual/submissions",
+        headers=buyer,
+        data={"plan_id": "pro"},
+        files={"screenshot": ("receipt.png", png, "image/png")},
+    )
+    assert submitted.status_code == 200, submitted.text
+    submission_id = submitted.json()["id"]
+
+    invalid_secret = client.post(
+        "/api/subscription/telegram/webhook",
+        headers={"X-Telegram-Bot-Api-Secret-Token": "wrong"},
+        json={},
+    )
+    assert invalid_secret.status_code == 401
+
+    async def answer_only(method, *, data, files=None):
+        assert method == "answerCallbackQuery"
+        return {"ok": True}
+
+    monkeypatch.setattr("services.manual_payments.call_telegram_api", answer_only)
+    unauthorized_actor = client.post(
+        "/api/subscription/telegram/webhook",
+        headers={"X-Telegram-Bot-Api-Secret-Token": "test-webhook-secret"},
+        json={
+            "callback_query": {
+                "id": "callback-unauthorized",
+                "from": {"id": 99999},
+                "message": {
+                    "message_id": 7,
+                    "caption": "New Sastra AI payment proof",
+                    "chat": {"id": 12345, "type": "private"},
+                },
+                "data": f"manual-payment:approve:{submission_id}",
+            }
+        },
+    )
+    assert unauthorized_actor.status_code == 200
+    record = next(item for item in await_payment_rows() if item["id"] == submission_id)
+    assert record["status"] == "pending"
+    profile = client.get("/api/auth/me", headers=buyer).json()
+    assert profile["plan"] == "free"
+    assert profile["subscription_status"] == "inactive"
+
+
+async def _async_true(**_kwargs):
+    return True
+
+
+def await_payment_rows():
+    return asyncio.run(payment_repo.list_submissions(limit=None))

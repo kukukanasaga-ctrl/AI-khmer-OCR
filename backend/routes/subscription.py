@@ -6,6 +6,8 @@ features such as the Documents workspace.
 """
 import json
 import logging
+import hmac
+import re
 import secrets
 import time
 import uuid
@@ -72,14 +74,13 @@ def _subscription_of(user: dict) -> dict:
 
 @router.get("/plans")
 async def list_plans():
-    from services.manual_payments import payment_repo
+    from services.manual_payments import payment_repo, telegram_webhook_setup_available
 
     return {
         "plans": PLANS,
         "payments_enabled": settings.payway_enabled,
         "manual_payments_enabled": bool(
-            settings.telegram_bot_token.strip()
-            and settings.telegram_admin_chat_id.strip()
+            telegram_webhook_setup_available()
             and await payment_repo.get_qr("pro")
         ),
     }
@@ -246,7 +247,13 @@ async def submit_manual_payment(
     screenshot: UploadFile = File(...),
     user: dict = Depends(require_user),
 ):
-    from services.manual_payments import MAX_IMAGE_BYTES, inspect_image, payment_repo, notify_admin
+    from services.manual_payments import (
+        MAX_IMAGE_BYTES,
+        inspect_image,
+        notify_admin,
+        payment_repo,
+        telegram_webhook_setup_available,
+    )
 
     if plan_id != "pro":
         raise HTTPException(status_code=400, detail="This plan cannot be purchased here.")
@@ -255,8 +262,8 @@ async def submit_manual_payment(
         raise HTTPException(status_code=400, detail="Choose a paid plan to submit payment.")
     if user.get("role") == "guest" or str(user.get("id", "")).startswith("guest-"):
         raise HTTPException(status_code=400, detail="Create a free account before submitting payment.")
-    if not settings.telegram_bot_token.strip() or not settings.telegram_admin_chat_id.strip():
-        raise HTTPException(status_code=503, detail="Payment review notifications are not configured yet.")
+    if not telegram_webhook_setup_available():
+        raise HTTPException(status_code=503, detail="Telegram approval is not configured yet.")
     if await payment_repo.get_qr(plan_id) is None:
         raise HTTPException(status_code=503, detail="Payment QR is not configured yet.")
 
@@ -299,3 +306,118 @@ async def submit_manual_payment(
         "status": "pending",
         "telegram_notified": notified,
     }
+
+
+@router.post("/telegram/webhook")
+async def telegram_webhook(
+    request: Request,
+    secret_token: str = Header("", alias="X-Telegram-Bot-Api-Secret-Token"),
+):
+    """Apply an authorized Telegram inline-button decision to a pending payment."""
+    from services.manual_payments import call_telegram_api, payment_repo
+
+    expected_secret = settings.telegram_webhook_secret.strip()
+    if (
+        not expected_secret
+        or not secret_token
+        or not hmac.compare_digest(secret_token, expected_secret)
+    ):
+        raise HTTPException(status_code=401, detail="Invalid webhook secret.")
+
+    try:
+        raw_update = await request.body()
+        if len(raw_update) > 64 * 1024:
+            raise HTTPException(status_code=413, detail="Telegram update is too large.")
+        update = json.loads(raw_update)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="Invalid Telegram update.") from exc
+    callback = update.get("callback_query") if isinstance(update, dict) else None
+    if not isinstance(callback, dict):
+        return {"ok": True}
+
+    callback_id = callback.get("id")
+    message = callback.get("message")
+    actor = callback.get("from")
+    if not isinstance(message, dict) or not isinstance(actor, dict):
+        return {"ok": True}
+    chat = message.get("chat")
+    if not isinstance(chat, dict):
+        return {"ok": True}
+
+    allowed_user_ids = {
+        item.strip()
+        for item in settings.telegram_admin_user_ids.split(",")
+        if item.strip()
+    }
+    actor_id = str(actor.get("id", ""))
+    message_chat_id = str(chat.get("id", ""))
+    configured_chat_id = settings.telegram_admin_chat_id.strip()
+    private_admin = (
+        str(chat.get("type", "")) == "private"
+        and message_chat_id == configured_chat_id
+        and actor_id == configured_chat_id
+    )
+    allowed_group_admin = (
+        message_chat_id == configured_chat_id
+        and message_chat_id.startswith("-")
+        and actor_id in allowed_user_ids
+    )
+    if not (private_admin or allowed_group_admin):
+        if callback_id:
+            await call_telegram_api(
+                "answerCallbackQuery",
+                data={"callback_query_id": str(callback_id), "text": "You are not authorized to review payments.", "show_alert": "true"},
+            )
+        return {"ok": True}
+
+    data = callback.get("data")
+    match = re.fullmatch(r"manual-payment:(approve|reject):([0-9a-fA-F-]{36})", data or "")
+    if not callback_id or not match:
+        return {"ok": True}
+    action, submission_id = match.groups()
+    try:
+        submission_id = str(uuid.UUID(submission_id))
+    except ValueError:
+        return {"ok": True}
+
+    decision = "approved" if action == "approve" else "rejected"
+    try:
+        result = await payment_repo.review(
+            submission_id,
+            decision=decision,
+            reviewer_id=f"telegram:{actor_id}",
+            note=f"{decision.title()} via Telegram",
+        )
+    except ValueError:
+        result = None
+
+    if result is None:
+        answer = "Payment not found."
+        final_status = None
+    elif result.get("conflict"):
+        final_status = result["status"]
+        answer = f"Already {final_status}."
+    else:
+        final_status = decision
+        answer = "Payment approved. Pro access is active." if decision == "approved" else "Payment rejected. Pro access was not granted."
+
+    await call_telegram_api(
+        "answerCallbackQuery",
+        data={"callback_query_id": str(callback_id), "text": answer, "show_alert": "false"},
+    )
+    if final_status in ("approved", "rejected") and isinstance(chat.get("id"), (str, int)) and isinstance(message.get("message_id"), int):
+        caption = str(message.get("caption") or "")
+        caption = re.sub(r"\n\nStatus: (?:APPROVED|REJECTED)$", "", caption)
+        caption = f"{caption}\n\nStatus: {final_status.upper()}"[-1024:]
+        updated_message = await call_telegram_api(
+            "editMessageCaption",
+            data={
+                "chat_id": message_chat_id,
+                "message_id": str(message["message_id"]),
+                "caption": caption,
+                "reply_markup": json.dumps({"inline_keyboard": []}),
+            },
+        )
+        if updated_message is None:
+            logger.warning("Could not update the Telegram message for payment %s.", submission_id)
+    return {"ok": True}

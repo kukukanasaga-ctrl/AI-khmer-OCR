@@ -14,7 +14,13 @@ from services.auth_service import user_repo, hash_password
 from routes.auth import get_current_user
 from services.telemetry_service import telemetry_service, provider_repo
 from services.user_chat_store import user_chat_store
-from services.manual_payments import MAX_IMAGE_BYTES, inspect_image, payment_repo as manual_payment_repo
+from services.manual_payments import (
+    MAX_IMAGE_BYTES,
+    inspect_image,
+    payment_repo as manual_payment_repo,
+    register_telegram_webhook,
+    telegram_webhook_setup_available,
+)
 
 logger = logging.getLogger("cambo.routes.admin")
 router = APIRouter(prefix="/api/admin", tags=["admin"])
@@ -552,7 +558,24 @@ async def get_manual_payment_qr_status(_: dict = Depends(_require_admin)):
         "telegram_configured": bool(
             settings.telegram_bot_token.strip() and settings.telegram_admin_chat_id.strip()
         ),
+        "telegram_setup_available": telegram_webhook_setup_available(),
     }
+
+
+@router.post("/payments/telegram-webhook")
+async def configure_manual_payment_telegram_webhook(_: dict = Depends(_require_admin)):
+    if not telegram_webhook_setup_available():
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                "Configure TELEGRAM_BOT_TOKEN, TELEGRAM_ADMIN_CHAT_ID, "
+                "TELEGRAM_WEBHOOK_SECRET, and an HTTPS BACKEND_PUBLIC_URL first. "
+                "For a group chat, also set TELEGRAM_ADMIN_USER_IDS."
+            ),
+        )
+    if not await register_telegram_webhook():
+        raise HTTPException(status_code=502, detail="Telegram rejected webhook setup. Check the bot token and public backend URL.")
+    return {"configured": True}
 
 
 @router.put("/payments/qr/{plan_id}")

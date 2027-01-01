@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-hot-toast";
-import { Check, Download, Eye, ImagePlus, X } from "lucide-react";
+import { Check, Download, Eye, ImagePlus, Send, X } from "lucide-react";
 
 import { API_BASE, authHeaders, downloadAuthenticated } from "../../config/api";
 import {
   useGetManualPaymentsQuery,
   useGetPaymentQrStatusQuery,
+  useConfigureTelegramWebhookMutation,
   useReviewManualPaymentMutation,
   useUploadPaymentQrMutation,
   type PaymentFilter,
@@ -42,6 +43,8 @@ export default function PaymentReviewTab() {
   const { data: qrStatus } = useGetPaymentQrStatusQuery();
   const [uploadQr, { isLoading: isUploadingQr }] = useUploadPaymentQrMutation();
   const [reviewPayment, { isLoading: isReviewing }] = useReviewManualPaymentMutation();
+  const [configureWebhook, { isLoading: isConfiguringWebhook }] = useConfigureTelegramWebhookMutation();
+  const [webhookEnabled, setWebhookEnabled] = useState(false);
 
   useEffect(() => () => {
     if (preview) URL.revokeObjectURL(preview.url);
@@ -68,6 +71,17 @@ export default function PaymentReviewTab() {
     } catch (error) {
       const detail = (error as { data?: { detail?: string } }).data?.detail;
       toast.error(detail || "Could not save the QR image.");
+    }
+  };
+
+  const handleConfigureWebhook = async () => {
+    try {
+      await configureWebhook().unwrap();
+      setWebhookEnabled(true);
+      toast.success("Telegram approval buttons are enabled.");
+    } catch (error) {
+      const detail = (error as { data?: { detail?: string } }).data?.detail;
+      toast.error(detail || "Could not configure the Telegram webhook.");
     }
   };
 
@@ -120,8 +134,33 @@ export default function PaymentReviewTab() {
         )}
         {qrStatus && !qrStatus.telegram_configured && (
           <p className="mt-2 text-xs text-amber-800 dark:text-amber-300">
-            Telegram bot notifications are not configured. Add the bot token and admin chat ID to backend environment variables.
+            Add TELEGRAM_BOT_TOKEN, TELEGRAM_ADMIN_CHAT_ID, and TELEGRAM_WEBHOOK_SECRET to the backend environment to enable Telegram approval.
           </p>
+        )}
+        {qrStatus?.telegram_configured && !qrStatus.telegram_setup_available && (
+          <p className="mt-2 text-xs text-amber-800 dark:text-amber-300">
+            Telegram approval needs a valid HTTPS BACKEND_PUBLIC_URL and TELEGRAM_WEBHOOK_SECRET. For a group chat, configure TELEGRAM_ADMIN_USER_IDS as a comma-separated allowlist.
+          </p>
+        )}
+        {qrStatus?.telegram_setup_available && (
+          <div className="mt-4">
+            <button
+              type="button"
+              onClick={() => void handleConfigureWebhook()}
+              disabled={isConfiguringWebhook}
+              className="inline-flex items-center gap-2 rounded-full border border-amber-500/40 px-4 py-2 text-sm font-semibold text-amber-800 hover:bg-amber-50 disabled:opacity-50 dark:text-amber-300 dark:hover:bg-amber-500/10"
+            >
+              <Send className="h-4 w-4" aria-hidden="true" />
+              {isConfiguringWebhook
+                ? "Configuring Telegram…"
+                : webhookEnabled
+                  ? "Refresh Telegram approval buttons"
+                  : "Enable Telegram approval buttons"}
+            </button>
+            <p className="mt-2 text-xs text-stone-500 dark:text-zinc-400">
+              Configure this once before the next payment. The bot will add Approve and Reject buttons to new payment proofs.
+            </p>
+          </div>
         )}
       </section>
 

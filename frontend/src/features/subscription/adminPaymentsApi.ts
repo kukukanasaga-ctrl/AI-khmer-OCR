@@ -42,7 +42,11 @@ export const adminPaymentsApi = createApi({
       query: (filter) => ({ url: "", params: filter }),
       providesTags: ["ManualPayments"],
     }),
-    getPaymentQrStatus: builder.query<{ pro: boolean; telegram_configured: boolean }, void>({
+    getPaymentQrStatus: builder.query<{
+      pro: boolean;
+      telegram_configured: boolean;
+      telegram_setup_available: boolean;
+    }, void>({
       query: () => "/qr",
       providesTags: ["PaymentQr"],
     }),
@@ -53,6 +57,9 @@ export const adminPaymentsApi = createApi({
         return { url: "/qr/pro", method: "PUT", body };
       },
       invalidatesTags: ["PaymentQr"],
+    }),
+    configureTelegramWebhook: builder.mutation<{ configured: boolean }, void>({
+      query: () => ({ url: "/telegram-webhook", method: "POST" }),
     }),
     reviewManualPayment: builder.mutation<
       { id: string; status: "approved" | "rejected" },
@@ -68,5 +75,6 @@ export const {
   useGetManualPaymentsQuery,
   useGetPaymentQrStatusQuery,
   useUploadPaymentQrMutation,
+  useConfigureTelegramWebhookMutation,
   useReviewManualPaymentMutation,
 } = adminPaymentsApi;

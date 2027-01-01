@@ -1,8 +1,11 @@
 """Database records and Telegram notifications for manual subscription payments."""
 import logging
 import io
+import json
+import re
 import time
 from typing import Optional
+from urllib.parse import urlparse
 
 import httpx
 from PIL import Image, UnidentifiedImageError
@@ -34,6 +37,79 @@ def inspect_image(raw: bytes, allowed_mime_types: set[str]) -> str:
     if mime_type not in allowed_mime_types:
         raise ValueError("Upload a valid PNG, JPG, or WebP image.")
     return mime_type
+
+
+def telegram_webhook_setup_available() -> bool:
+    backend_url = urlparse(settings.backend_public_url.strip())
+    chat_id = settings.telegram_admin_chat_id.strip()
+    has_admin_actor = not chat_id.startswith("-") or bool(
+        settings.telegram_admin_user_ids.strip()
+    )
+    return bool(
+        settings.telegram_bot_token.strip()
+        and chat_id
+        and settings.telegram_webhook_secret.strip()
+        and len(settings.telegram_webhook_secret.strip()) <= 256
+        and re.fullmatch(r"[A-Za-z0-9_-]+", settings.telegram_webhook_secret.strip())
+        and backend_url.scheme == "https"
+        and backend_url.netloc
+        and has_admin_actor
+    )
+
+
+def payment_reply_markup(submission_id: str) -> dict:
+    return {
+        "inline_keyboard": [[
+            {
+                "text": "Approve",
+                "callback_data": f"manual-payment:approve:{submission_id}",
+            },
+            {
+                "text": "Reject",
+                "callback_data": f"manual-payment:reject:{submission_id}",
+            },
+        ]]
+    }
+
+
+async def call_telegram_api(method: str, *, data: dict, files: Optional[dict] = None) -> Optional[dict]:
+    token = settings.telegram_bot_token.strip()
+    if not token:
+        return None
+    try:
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            response = await client.post(
+                f"https://api.telegram.org/bot{token}/{method}",
+                data=data,
+                files=files,
+            )
+        response.raise_for_status()
+        result = response.json()
+    except (httpx.HTTPError, ValueError) as exc:
+        logger.warning(
+            "Telegram API call %s failed (%s).",
+            method,
+            type(exc).__name__,
+        )
+        return None
+    if not isinstance(result, dict) or result.get("ok") is not True:
+        logger.warning("Telegram API call %s was rejected.", method)
+        return None
+    return result
+
+
+async def register_telegram_webhook() -> bool:
+    if not telegram_webhook_setup_available():
+        return False
+    result = await call_telegram_api(
+        "setWebhook",
+        data={
+            "url": f"{settings.backend_public_url.rstrip('/')}/api/subscription/telegram/webhook",
+            "secret_token": settings.telegram_webhook_secret.strip(),
+            "allowed_updates": json.dumps(["callback_query"]),
+        },
+    )
+    return result is not None
 
 
 class ManualPaymentRepository:
@@ -238,28 +314,24 @@ async def notify_admin(
     )
     telegram_method = "sendDocument" if mime_type == "image/webp" else "sendPhoto"
     upload_field = "document" if mime_type == "image/webp" else "photo"
-    try:
-        async with httpx.AsyncClient(timeout=20.0) as client:
-            response = await client.post(
-                f"https://api.telegram.org/bot{token}/{telegram_method}",
-                data={"chat_id": chat_id, "caption": caption},
-                files={
-                    upload_field: (filename or "payment-proof", image_data, mime_type)
-                },
-            )
-        response.raise_for_status()
-        result = response.json()
-    except (httpx.HTTPError, ValueError) as exc:
+    data = {"chat_id": chat_id, "caption": caption}
+    webhook_ready = (
+        telegram_webhook_setup_available()
+        and await register_telegram_webhook()
+    )
+    if webhook_ready:
+        data["reply_markup"] = json.dumps(payment_reply_markup(submission_id))
+    else:
         logger.warning(
-            "Telegram notification failed for payment %s (%s).",
+            "Payment %s notification will not have approval buttons; Telegram webhook setup failed or is unavailable.",
             submission_id,
-            type(exc).__name__,
         )
-        return False
-    if not isinstance(result, dict) or result.get("ok") is not True:
-        logger.warning("Telegram rejected notification for payment %s.", submission_id)
-        return False
-    return True
+    result = await call_telegram_api(
+        telegram_method,
+        data=data,
+        files={upload_field: (filename or "payment-proof", image_data, mime_type)},
+    )
+    return result is not None
 
 
 payment_repo = ManualPaymentRepository()

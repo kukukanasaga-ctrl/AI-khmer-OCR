@@ -130,6 +130,8 @@ class Settings(BaseSettings):
     # --- Manual subscription payments ---
     telegram_bot_token: str = ""
     telegram_admin_chat_id: str = ""
+    telegram_admin_user_ids: str = ""
+    telegram_webhook_secret: str = ""
 
     # --- JWT Auth ---
     jwt_secret: str = ""
