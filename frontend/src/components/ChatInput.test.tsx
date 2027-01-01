@@ -70,7 +70,8 @@ describe("ChatInput", () => {
     expect(screen.getByRole("button", { name: "Voice input" })).toBeTruthy();
     const send = screen.getByRole("button", { name: "Send message (Enter)" });
     expect(send.className).toContain("rounded-full");
-    expect(send.className).toContain("px-4");
+    expect(send.className).toContain("w-8");
+    expect(send.className).toContain("px-0");
   });
 
   it("accepts a drafted prompt from the home quick actions", () => {

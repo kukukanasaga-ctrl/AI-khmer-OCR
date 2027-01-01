@@ -733,6 +733,21 @@
   align-items: center;
 }
 
+.welcome-sastra-logo .sastra-emblem {
+  height: 1.25rem;
+}
+
+.welcome-sastra-logo .sastra-wordmark {
+  font-size: 1.75rem;
+}
+
+.welcome-sastra-logo .sastra-letter,
+.welcome-sastra-logo .sastra-emblem {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
 .sastra-wordmark {
   display: inline-flex;
   align-items: baseline;
@@ -882,77 +897,67 @@
   text-decoration: underline wavy rgba(217, 119, 6, 0.9);
 }
 
-/* ═══════════════ HOME CIRCUIT LINES: RGB HEARTBEAT (lub-dub) ═══════════════ */
-@keyframes hb-circuit-beat {
-  0% { opacity: 0.45; stroke-width: 1.4; }
-  10% { opacity: 1; stroke-width: 2.6; }
-  20% { opacity: 0.6; stroke-width: 1.5; }
-  30% { opacity: 0.92; stroke-width: 2.3; }
-  100% { opacity: 0.45; stroke-width: 1.4; }
+/* ═══════════════ WELCOME TEMPLE CORRIDOR ART ═══════════════ */
+.temple-corridor-art .temple-stone {
+  fill: url("#temple-stone-fill");
+  stroke: #d3b276;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 6px rgba(212, 175, 55, 0.16));
 }
 
-@keyframes hb-circuit-glow {
-  0%, 100% {
-    filter: drop-shadow(0 0 2px rgba(255, 120, 140, 0.22))
-      drop-shadow(0 0 4px rgba(90, 170, 255, 0.16));
-  }
-  10% {
-    filter: drop-shadow(0 0 3px rgba(255, 90, 110, 0.9))
-      drop-shadow(0 0 7px rgba(80, 170, 255, 0.75))
-      drop-shadow(0 0 11px rgba(160, 120, 255, 0.5));
-  }
-  20% {
-    filter: drop-shadow(0 0 2px rgba(255, 120, 140, 0.35))
-      drop-shadow(0 0 4px rgba(90, 170, 255, 0.22));
-  }
-  30% {
-    filter: drop-shadow(0 0 3px rgba(120, 255, 180, 0.75))
-      drop-shadow(0 0 6px rgba(130, 110, 255, 0.6));
-  }
+.temple-corridor-art .temple-wall {
+  fill: url("#temple-wall-fill");
+  stroke: #a98a5b;
+  stroke-width: 1.2;
 }
 
-@keyframes hb-node-beat {
-  0%, 100% { transform: scale(1); }
-  10% { transform: scale(1.45); }
-  20% { transform: scale(1.05); }
-  30% { transform: scale(1.3); }
+.temple-corridor-art .temple-architecture,
+.temple-corridor-art .temple-stone-detail,
+.temple-corridor-art .temple-floor-line {
+  fill: none;
+  stroke: #d3b276;
+  stroke-width: 1.2;
+  opacity: 0.58;
 }
 
-.hb-circuit {
-  animation:
-    hb-circuit-beat 1.8s ease-in-out infinite,
-    hb-circuit-glow 1.8s ease-in-out infinite;
-  animation-delay: var(--hb-delay, 0s);
-  will-change: opacity, stroke-width, filter;
+.temple-corridor-art .temple-stone-detail {
+  stroke-width: 1;
+  opacity: 0.5;
 }
 
-.hb-node {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: hb-node-beat 1.8s ease-in-out infinite;
-  animation-delay: var(--hb-delay, 0s);
-  will-change: transform;
+.temple-corridor-art .temple-window path:nth-child(odd) {
+  fill: #100f0d;
+  stroke: #a98a5b;
+  stroke-width: 1.2;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .hb-circuit,
-  .hb-node {
-    animation: none !important;
-  }
-  .hb-circuit {
-    opacity: 0.75 !important;
-    stroke-width: 1.6 !important;
-    filter: none !important;
-  }
-  .hb-node {
-    transform: none !important;
-  }
+.temple-corridor-art .temple-window path:nth-child(even) {
+  fill: none;
+  stroke: #a98a5b;
+  stroke-width: 0.8;
+  opacity: 0.6;
 }
 
-/* ═══════════════ HOME CANVAS IN DARK THEME ═══════════════ */
-.dark .hb-art [stroke="#B89258"] { stroke: #D9B877; }
-.dark .hb-art [fill="#B89258"] { fill: #D9B877; }
-.dark .hb-art [fill="#FAF8F5"] { fill: #0B0D0A; }
+.temple-corridor-art .temple-floor-line {
+  stroke-width: 1.4;
+  opacity: 0.2;
+}
+
+.dark .temple-corridor-art .temple-stone,
+.dark .temple-corridor-art .temple-architecture,
+.dark .temple-corridor-art .temple-stone-detail,
+.dark .temple-corridor-art .temple-floor-line {
+  stroke: #d3b276;
+}
+
+.welcome-sastra-logo .sastra-letter {
+  background-image: linear-gradient(180deg, #f7e6a6 0%, #e0b953 52%, #c69847 100%);
+}
+
+.dark .welcome-sastra-logo .sastra-letter {
+  background-image: linear-gradient(180deg, #fff1bb 0%, #eac25f 52%, #c69847 100%);
+}
 
 .dark .sastra-letter {
   background-image: linear-gradient(

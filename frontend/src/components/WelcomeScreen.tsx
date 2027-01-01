@@ -18,7 +18,7 @@ import { cn } from "../lib/utils";
 import { setMode } from "../features/modes/modesSlice";
 import ProfileAvatarButton from "./ProfileAvatarButton";
 import SastraLogo from "./SastraLogo";
-import HeritageBackground from "./HeritageBackground";
+import TempleCorridorBackground from "./TempleCorridorBackground";
 
 const SubscriptionPage = lazy(() => import("../features/subscription/SubscriptionPage"));
 
@@ -30,7 +30,7 @@ interface WelcomeScreenProps {
 type ShortcutId = "files" | "learn" | "news" | "images" | "brainstorm";
 
 const SHORTCUT_STORAGE_KEY = "sastra_home_shortcuts";
-const ALL_SHORTCUTS: readonly ShortcutId[] = ["files", "learn", "news", "images", "brainstorm"];
+const ALL_SHORTCUTS: readonly ShortcutId[] = ["learn", "files", "news", "images", "brainstorm"];
 
 function loadShortcuts(): ShortcutId[] {
   try {
@@ -50,8 +50,8 @@ function emitDraft(text: string) {
 }
 
 /**
- * The empty home state: a bright, quiet canvas with a top-right nav, the Sastra
- * emblem and greeting, a clean pill composer, and quick-action chips.
+ * The empty home state: a Khmer temple corridor, a centered Sastra wordmark,
+ * and a compact glass composer with quick-action shortcuts.
  */
 export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
   const dispatch = useDispatch();
@@ -177,55 +177,55 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
             "radial-gradient(circle at 50% 44%, rgba(212, 167, 90, 0.16) 0%, rgba(11, 13, 10, 0) 62%)",
         }}
       />
-      <HeritageBackground />
+      <TempleCorridorBackground />
 
       {/* Floating top-right account button, no topbar */}
-      <nav className="absolute right-4 top-4 z-20 flex items-center text-sm font-medium text-stone-600 dark:text-zinc-300 sm:right-6 sm:top-5">
-        <ProfileAvatarButton className="h-8 w-8 text-[11px]" />
+      <nav className="absolute right-3 top-3 z-20 flex items-center text-sm font-medium text-stone-600 dark:text-zinc-300 sm:right-4 sm:top-4">
+        <ProfileAvatarButton className="h-7 w-7 text-[10px]" />
       </nav>
 
       {/* Center hero */}
-      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-[52rem] flex-col items-center justify-center px-4 pb-16 pt-24">
+      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-[36rem] flex-col items-center justify-center px-4 pb-16 pt-24 md:w-[min(42vw,36rem)]">
         <div className="relative flex items-center justify-center">
           <span
             aria-hidden="true"
-            className="absolute h-24 w-40 rounded-full bg-amber-400/20 blur-3xl dark:bg-amber-400/10"
+            className="absolute h-16 w-28 rounded-full bg-amber-400/20 blur-3xl dark:bg-amber-400/10"
           />
-          <SastraLogo className="relative" />
+          <SastraLogo className="welcome-sastra-logo relative" />
         </div>
-        {composer && <div className="mt-6 w-full sm:mt-7">{composer}</div>}
+        {composer && <div className="mt-5 w-full">{composer}</div>}
 
         {/* Quick-action pills */}
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+        <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5">
           {quickActions.map(({ id, label, icon: Icon, run }) => (
             <button
               key={id}
               type="button"
               onClick={run}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#E6D8C3] bg-[#FAF6EE] px-3.5 py-1.5 text-xs font-medium text-stone-700 transition hover:bg-[#F3EAD8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 dark:border-white/10 dark:bg-white/[0.05] dark:text-zinc-200 dark:hover:bg-white/[0.09] cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-full border border-[#C9A45C]/30 bg-[#FAF6EE]/80 px-2.5 py-1 text-[10px] font-medium text-stone-700 backdrop-blur-sm transition hover:bg-[#F3EAD8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 dark:border-[#D4AF37]/25 dark:bg-black/25 dark:text-zinc-200 dark:hover:bg-white/[0.08] cursor-pointer"
             >
-              <Icon className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+              <Icon className="h-3 w-3 text-amber-600 dark:text-amber-400" aria-hidden="true" />
               {label}
             </button>
           ))}
         </div>
 
         {/* Pinned shortcuts + Add shortcut */}
-        <div ref={shortcutRootRef} className="relative mt-6 flex flex-col items-center">
-          <div className="flex flex-wrap items-start justify-center gap-x-5 gap-y-6">
+        <div ref={shortcutRootRef} className="relative mt-4 flex flex-col items-center">
+          <div className="flex flex-wrap items-start justify-center gap-x-0 gap-y-4">
             {pinnedShortcuts.map((id) => {
               const { label, icon: Icon, pro } = shortcutMeta[id];
               return (
-                <div key={id} className="flex w-[78px] flex-col items-center">
+                <div key={id} className="flex w-[54px] flex-col items-center">
                   <div className="relative">
                     <button
                       type="button"
                       onClick={() => runShortcut(id)}
                       aria-label={label}
                       title={label}
-                      className="flex h-14 w-14 items-center justify-center rounded-full border border-[#C9A45C]/70 bg-[radial-gradient(circle_at_30%_25%,#FFF9EE,#EFE0C2)] text-[#B48A3C] shadow-[0_0_0_4px_rgba(212,167,90,0.10),0_6px_18px_rgba(184,146,88,0.20)] transition hover:border-[#D4A75A] hover:shadow-[0_0_0_5px_rgba(212,167,90,0.18),0_8px_22px_rgba(184,146,88,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 dark:border-[#C9A45C]/60 dark:bg-[radial-gradient(circle_at_30%_25%,#3B3420,#211D12)] dark:text-[#E7C27A] dark:shadow-[0_0_0_4px_rgba(212,167,90,0.08),0_0_22px_rgba(212,167,90,0.22)] dark:hover:border-[#E7C27A]/80 dark:hover:shadow-[0_0_0_5px_rgba(212,167,90,0.14),0_0_28px_rgba(212,167,90,0.32)] cursor-pointer"
+                      className="flex h-10 w-10 items-center justify-center rounded-full border border-[#C9A45C]/70 bg-[radial-gradient(circle_at_30%_25%,#FFF9EE,#EFE0C2)] text-[#B48A3C] shadow-[0_0_0_3px_rgba(212,167,90,0.10),0_4px_14px_rgba(184,146,88,0.18)] transition hover:border-[#D4A75A] hover:shadow-[0_0_0_4px_rgba(212,167,90,0.18),0_6px_18px_rgba(184,146,88,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 dark:border-[#C9A45C]/60 dark:bg-[radial-gradient(circle_at_30%_25%,#3B3420,#211D12)] dark:text-[#E7C27A] dark:shadow-[0_0_0_3px_rgba(212,167,90,0.08),0_0_18px_rgba(212,167,90,0.2)] dark:hover:border-[#E7C27A]/80 dark:hover:shadow-[0_0_0_4px_rgba(212,167,90,0.14),0_0_22px_rgba(212,167,90,0.32)] cursor-pointer"
                     >
-                      <Icon className="h-5 w-5" aria-hidden="true" />
+                      <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
                     </button>
                     {pro && (
                       <span
@@ -236,18 +236,14 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
                       </span>
                     )}
                   </div>
-                  <span className="relative mt-2 max-w-full truncate text-center text-[11px] font-medium text-stone-600 dark:text-zinc-300">
+                  <span className="mt-1.5 max-w-full whitespace-nowrap text-center text-[8px] font-medium text-stone-600 dark:text-zinc-300">
                     {label}
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -right-2.5 top-0 h-1 w-1 rounded-full bg-amber-300 shadow-[0_0_8px_2px_rgba(245,200,110,0.85)]"
-                    />
                   </span>
                 </div>
               );
             })}
 
-            <div className="flex w-[78px] flex-col items-center">
+            <div className="flex w-[54px] flex-col items-center">
               <button
                 type="button"
                 onClick={() => setShortcutPickerOpen((open) => !open)}
@@ -255,11 +251,11 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
                 title={t.welcome.addShortcut}
                 aria-haspopup="dialog"
                 aria-expanded={shortcutPickerOpen}
-                className="flex h-14 w-14 items-center justify-center rounded-full border border-dashed border-[#C9A45C]/60 bg-transparent text-[#B48A3C] transition hover:border-[#D4A75A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 dark:border-[#C9A45C]/40 dark:text-[#E7C27A] dark:hover:border-[#E7C27A]/70 cursor-pointer"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-dashed border-[#C9A45C]/60 bg-transparent text-[#B48A3C] transition hover:border-[#D4A75A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 dark:border-[#C9A45C]/40 dark:text-[#E7C27A] dark:hover:border-[#E7C27A]/70 cursor-pointer"
               >
-                <Plus className="h-5 w-5" aria-hidden="true" />
+                <Plus className="h-[18px] w-[18px]" aria-hidden="true" />
               </button>
-              <span className="mt-2 text-center text-[11px] font-medium text-stone-600 dark:text-zinc-300">
+              <span className="mt-1.5 whitespace-nowrap text-center text-[8px] font-medium text-stone-600 dark:text-zinc-300">
                 {t.welcome.addShortcut}
               </span>
             </div>
