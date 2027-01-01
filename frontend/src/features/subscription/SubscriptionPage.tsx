@@ -1,10 +1,55 @@
-import { useSelector } from "react-redux";
+import { useEffect, useRef, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-hot-toast";
 import { Check, Info, ShieldCheck } from "lucide-react";
 
 import type { RootState } from "../../store";
-import { useGetPlansQuery, useGetStatusQuery, type Plan } from "./subscriptionApi";
+import { updateUserProfile } from "../auth/authSlice";
+import {
+  useCreateCheckoutMutation,
+  useGetPlansQuery,
+  useGetStatusQuery,
+  useVerifyPaymentMutation,
+  type Plan,
+} from "./subscriptionApi";
 import { cn } from "../../lib/utils";
+
+/** The PayWay order id saved before the buyer leaves for the checkout page. */
+const PENDING_PAYMENT_KEY = "sastra_pending_payment";
+
+function readPendingPayment(): string | null {
+  try {
+    return localStorage.getItem(PENDING_PAYMENT_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function clearPendingPayment() {
+  try {
+    localStorage.removeItem(PENDING_PAYMENT_KEY);
+  } catch {
+    /* storage can be unavailable in private mode */
+  }
+}
+
+/** Post the server-signed fields to PayWay, which opens its hosted checkout page. */
+function submitToPayway(actionUrl: string, fields: Record<string, string>) {
+  const form = document.createElement("form");
+  form.method = "POST";
+  form.action = actionUrl;
+  form.style.display = "none";
+  for (const [name, value] of Object.entries(fields)) {
+    const input = document.createElement("input");
+    input.type = "hidden";
+    input.name = name;
+    input.value = value;
+    form.appendChild(input);
+  }
+  document.body.appendChild(form);
+  form.submit();
+  form.remove();
+}
 
 const FALLBACK_PLANS: Plan[] = [
   {
@@ -34,18 +79,72 @@ const FALLBACK_PLANS: Plan[] = [
 ];
 
 export default function SubscriptionPage({ embedded = false }: { embedded?: boolean }) {
+  const dispatch = useDispatch();
   const user = useSelector((s: RootState) => s.auth.user);
   const { data: plansData } = useGetPlansQuery();
   const { data: status } = useGetStatusQuery();
+  const [createCheckout] = useCreateCheckoutMutation();
+  const [verifyPayment] = useVerifyPaymentMutation();
+  const [busyPlan, setBusyPlan] = useState<string | null>(null);
+  const verifyStarted = useRef(false);
 
+  const paymentsEnabled = plansData?.payments_enabled === true;
   const isPaid = status?.status === "active" || user?.subscription_status === "active";
   const currentPlanId = status?.plan ?? user?.plan ?? "free";
 
   const plans =
     plansData?.plans && plansData.plans.length > 0 ? plansData.plans : FALLBACK_PLANS;
 
-  const handleSubscribe = (_planId: string) => {
-    toast("Payments are not enabled yet.", { icon: "ℹ️" });
+  // Back from the PayWay checkout page: ask the server to confirm the payment.
+  useEffect(() => {
+    if (verifyStarted.current) return;
+    const tranId = readPendingPayment();
+    if (!tranId) return;
+    verifyStarted.current = true;
+    verifyPayment({ tran_id: tranId })
+      .unwrap()
+      .then((res) => {
+        if (res.status === "paid") {
+          dispatch(
+            updateUserProfile({
+              plan: res.subscription.plan,
+              subscription_status: res.subscription.status,
+              subscription_expires_at: res.subscription.expires_at,
+            }),
+          );
+          clearPendingPayment();
+          toast.success("Payment received. Your plan is active.");
+        } else if (res.status === "failed") {
+          clearPendingPayment();
+          toast.error("The payment was not completed.");
+        }
+      })
+      .catch(() => {
+        // Keep the order id so a later visit can check it again.
+        verifyStarted.current = false;
+      });
+  }, [dispatch, verifyPayment]);
+
+  const handleSubscribe = async (planId: string) => {
+    if (!paymentsEnabled) {
+      toast("Payments are not enabled yet.", { icon: "ℹ️" });
+      return;
+    }
+    if (busyPlan) return;
+    setBusyPlan(planId);
+    try {
+      const res = await createCheckout({ plan_id: planId }).unwrap();
+      try {
+        localStorage.setItem(PENDING_PAYMENT_KEY, res.tran_id);
+      } catch {
+        /* storage can be unavailable in private mode */
+      }
+      submitToPayway(res.action_url, res.fields);
+    } catch (err) {
+      setBusyPlan(null);
+      const detail = (err as { data?: { detail?: string } })?.data?.detail;
+      toast.error(detail || "Could not start the payment. Please try again.");
+    }
   };
 
   const content = (
@@ -138,7 +237,7 @@ export default function SubscriptionPage({ embedded = false }: { embedded?: bool
 
               <button
                 type="button"
-                disabled
+                disabled={!(isPro && !isCurrent && paymentsEnabled) || busyPlan !== null}
                 onClick={() => handleSubscribe(plan.id)}
                 className={cn(
                   "mt-6 flex w-full items-center justify-center gap-1.5 rounded-full py-2.5 text-[13px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-100",
@@ -149,7 +248,7 @@ export default function SubscriptionPage({ embedded = false }: { embedded?: bool
                       : "border border-amber-300/80 bg-white text-[#b45309] dark:border-amber-500/40 dark:bg-transparent dark:text-amber-300",
                 )}
               >
-                <span>{ctaLabel}</span>
+                <span>{busyPlan === plan.id ? "Opening ABA PayWay…" : ctaLabel}</span>
               </button>
             </div>
           );
@@ -159,7 +258,9 @@ export default function SubscriptionPage({ embedded = false }: { embedded?: bool
       <div className="mt-6 flex items-start gap-3 rounded-xl border border-amber-200/80 bg-[#FBF6EC] p-4 dark:border-amber-500/30 dark:bg-amber-500/10">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#d97706] dark:text-amber-400" aria-hidden="true" />
         <p className="text-[13px] leading-relaxed text-stone-700 dark:text-zinc-300">
-          Payments are not enabled yet. Subscriptions cannot be purchased at this time.
+          {paymentsEnabled
+            ? "You will pay on ABA PayWay. Use a card, ABA PAY, or KHQR. The plan starts as soon as the payment is confirmed."
+            : "Payments are not enabled yet. Subscriptions cannot be purchased at this time."}
         </p>
       </div>
     </>

@@ -1,18 +1,22 @@
 """Subscription and payment routes for Sastra AI.
 
 A simple plan model: users start on the free plan with an inactive
-subscription. Paying activates a plan for 30 days and unlocks features such
-as the Documents workspace.
+subscription. Paying through ABA PayWay activates a plan for 30 days and
+unlocks features such as the Documents workspace.
 """
-import time
+import json
 import logging
-from typing import Optional
+import secrets
+import time
 
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException, Depends, Header, Request
 from pydantic import BaseModel, Field
 
+from config import settings
 from routes.auth import require_user
 from services.auth_service import user_repo
+from services import payway
+from services.payway import payment_repo
 
 logger = logging.getLogger("cambo.routes.subscription")
 router = APIRouter(prefix="/api/subscription", tags=["subscription"])
@@ -46,19 +50,18 @@ PLANS = [
 ]
 
 PLAN_IDS = {p["id"] for p in PLANS}
+PLAN_DAYS = 30
 
 
 class SubscribeRequest(BaseModel):
     plan_id: str = Field(..., min_length=2, max_length=32)
 
 
-@router.get("/plans")
-async def list_plans():
-    return {"plans": PLANS}
+class VerifyPaymentRequest(BaseModel):
+    tran_id: str = Field(..., min_length=4, max_length=20)
 
 
-@router.get("/status")
-async def subscription_status(user: dict = Depends(require_user)):
+def _subscription_of(user: dict) -> dict:
     return {
         "plan": user.get("plan", "free"),
         "status": user.get("subscription_status", "inactive"),
@@ -66,36 +69,133 @@ async def subscription_status(user: dict = Depends(require_user)):
     }
 
 
+@router.get("/plans")
+async def list_plans():
+    return {"plans": PLANS, "payments_enabled": settings.payway_enabled}
+
+
+@router.get("/status")
+async def subscription_status(user: dict = Depends(require_user)):
+    return _subscription_of(user)
+
+
 @router.post("/subscribe")
 async def subscribe(payload: SubscribeRequest, user: dict = Depends(require_user)):
-    # Payments are not wired to a real provider yet, so we do not grant
-    # access through this endpoint.
-    raise HTTPException(status_code=501, detail="Payment processing is not available yet.")
-    if payload.plan_id not in PLAN_IDS:
-        raise HTTPException(status_code=400, detail="Unknown plan.")
-    if payload.plan_id == "free":
-        updated = await user_repo.update_user(
-            user["id"],
-            {"plan": "free", "subscription_status": "inactive", "subscription_expires_at": None},
-        )
-        return {
-            "plan": updated.get("plan", "free") if updated else "free",
-            "status": updated.get("subscription_status", "inactive") if updated else "inactive",
-            "expires_at": None,
-        }
+    # Plans are paid through ABA PayWay now (see /payway/checkout).
+    raise HTTPException(status_code=501, detail="Use /api/subscription/payway/checkout to pay for a plan.")
 
-    expires_at = time.time() + 30 * 24 * 3600
-    updated = await user_repo.update_user(
-        user["id"],
-        {"plan": payload.plan_id, "subscription_status": "active", "subscription_expires_at": expires_at},
+
+async def _verify_order(order: dict) -> str:
+    """Ask PayWay about an order and unlock the plan when it is paid.
+
+    Returns "paid", "pending", "failed" (declined/cancelled) or "unknown"
+    (PayWay could not be reached).
+    """
+    if order["status"] == "paid":
+        return "paid"
+    data = await payway.check_transaction(order["tran_id"])
+    if data is None:
+        return "unknown"
+    payment_status = str(data.get("payment_status") or "").upper()
+    if payment_status in ("APPROVED", "PRE-AUTH"):
+        paid = float(data.get("payment_amount") or data.get("original_amount") or 0)
+        if paid + 0.005 < float(order["amount"]):
+            logger.warning(
+                "PayWay order %s paid %.2f, expected %.2f",
+                order["tran_id"], paid, float(order["amount"]),
+            )
+            return "failed"
+        updated = await user_repo.update_user(
+            order["user_id"],
+            {
+                "plan": order["plan_id"],
+                "subscription_status": "active",
+                "subscription_expires_at": time.time() + PLAN_DAYS * 24 * 3600,
+            },
+        )
+        if not updated:
+            logger.error("PayWay order %s: user %s not found", order["tran_id"], order["user_id"])
+            return "unknown"
+        await payment_repo.set_status(order["tran_id"], "paid")
+        return "paid"
+    if payment_status in ("DECLINED", "CANCELLED", "REFUNDED"):
+        await payment_repo.set_status(order["tran_id"], "failed")
+        return "failed"
+    return "pending"
+
+
+@router.post("/payway/checkout")
+async def payway_checkout(payload: SubscribeRequest, user: dict = Depends(require_user)):
+    """Create a payment order and return the signed fields for PayWay's checkout page."""
+    if not settings.payway_enabled:
+        raise HTTPException(status_code=503, detail="Online payment is not set up on the server yet.")
+    plan = next((p for p in PLANS if p["id"] == payload.plan_id), None)
+    if plan is None:
+        raise HTTPException(status_code=400, detail="Unknown plan.")
+    if plan["id"] == "free" or plan["price"] <= 0:
+        raise HTTPException(status_code=400, detail="Choose a paid plan to pay online.")
+    if user.get("role") == "guest" or str(user.get("id", "")).startswith("guest-"):
+        raise HTTPException(status_code=400, detail="Create a free account before you pay.")
+
+    # PayWay allows up to 20 characters for tran_id. This keeps it unique per attempt.
+    tran_id = f"sa{int(time.time() * 1000)}{secrets.token_hex(2)}"
+    amount = float(plan["price"])
+    currency = plan.get("currency", "USD")
+    await payment_repo.create_order(tran_id, user["id"], plan["id"], amount, currency)
+
+    backend = settings.backend_public_url.rstrip("/")
+    frontend = settings.frontend_public_url.rstrip("/")
+    fields = payway.build_purchase_fields(
+        tran_id=tran_id,
+        amount=amount,
+        currency=currency,
+        items=[{"name": f"Sastra AI {plan['name']} (1 month)", "quantity": 1, "price": amount}],
+        email=user.get("email", ""),
+        return_url=f"{backend}/api/subscription/payway/callback",
+        cancel_url=f"{frontend}/#/settings/subscription",
+        continue_success_url=f"{frontend}/#/settings/subscription",
     )
-    if not updated:
-        raise HTTPException(status_code=404, detail="User account not found.")
+    return {"tran_id": tran_id, "action_url": payway.purchase_url(), "fields": fields}
+
+
+@router.post("/payway/verify")
+async def payway_verify(payload: VerifyPaymentRequest, user: dict = Depends(require_user)):
+    """Check a payment order with PayWay and unlock the plan when it is paid."""
+    if not settings.payway_enabled:
+        raise HTTPException(status_code=503, detail="Online payment is not set up on the server yet.")
+    order = await payment_repo.get_order(payload.tran_id.strip())
+    if order is None or order["user_id"] != user.get("id"):
+        raise HTTPException(status_code=404, detail="Payment not found.")
+    result = await _verify_order(order)
+    fresh = await user_repo.find_by_id(order["user_id"]) or user
     return {
-        "plan": updated.get("plan", payload.plan_id),
-        "status": updated.get("subscription_status", "active"),
-        "expires_at": updated.get("subscription_expires_at", expires_at),
+        "tran_id": order["tran_id"],
+        "status": result,
+        "plan": order["plan_id"],
+        "subscription": _subscription_of(fresh),
     }
+
+
+@router.post("/payway/callback")
+async def payway_callback(request: Request, x_payway_hmac_sha512: str = Header("")):
+    """PayWay calls this URL (return_url) after a payment. The body is signed."""
+    raw = await request.body()
+    if not settings.payway_enabled or not payway.verify_callback(raw, x_payway_hmac_sha512):
+        raise HTTPException(status_code=401, detail="Invalid signature.")
+    try:
+        payload = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError):
+        raise HTTPException(status_code=400, detail="Invalid payload.")
+    tran_id = str(payload.get("tran_id") or "").strip() if isinstance(payload, dict) else ""
+    order = await payment_repo.get_order(tran_id) if tran_id else None
+    if order is None:
+        logger.warning("PayWay callback for unknown order: %s", tran_id)
+        return {"ok": True}
+    if str(payload.get("status")) == "0":
+        await _verify_order(order)
+    else:
+        await payment_repo.set_status(tran_id, "failed")
+    return {"ok": True}
 
 
 @router.post("/cancel")

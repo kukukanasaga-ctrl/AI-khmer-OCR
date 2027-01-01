@@ -188,6 +188,24 @@ class NewsSummaryDB(Base):
     created_at = Column(Float, nullable=False)
 
 
+class PaymentTransactionDB(Base):
+    """One online payment attempt (ABA PayWay) for a subscription plan.
+
+    `tran_id` is the order id we send to PayWay. The row links it back to the
+    user and plan, so a verified payment can unlock the plan.
+    """
+    __tablename__ = "payment_transactions"
+
+    tran_id = Column(String(20), primary_key=True)
+    user_id = Column(String(64), index=True, nullable=False)
+    plan_id = Column(String(32), nullable=False)
+    amount = Column(Float, nullable=False)
+    currency = Column(String(8), nullable=False, default="USD")
+    status = Column(String(16), nullable=False, default="pending")  # pending, paid, failed
+    created_at = Column(Float, default=time.time, nullable=False)
+    paid_at = Column(Float, nullable=True)
+
+
 class WorkspaceFolderDB(Base):
     """A folder in the Files workspace.
 

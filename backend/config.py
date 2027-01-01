@@ -116,6 +116,18 @@ class Settings(BaseSettings):
     # Require an authenticated admin for every agent endpoint.
     agent_require_admin: bool = True
 
+    # --- Payments (ABA PayWay) ---
+    # Merchant ID and API key from ABA PayWay. Empty = online payment is off.
+    payway_merchant_id: str = ""
+    payway_api_key: str = ""
+    # "sandbox" (checkout-sandbox.payway.com.kh) or "production" (checkout.payway.com.kh).
+    payway_env: str = "sandbox"
+    # Public URLs of this backend and the frontend. PayWay sends payment callbacks
+    # to BACKEND_PUBLIC_URL/api/subscription/payway/callback and redirects the buyer
+    # back to FRONTEND_PUBLIC_URL. Ask ABA PayWay to whitelist both domains.
+    backend_public_url: str = "http://localhost:8001"
+    frontend_public_url: str = "http://localhost:5173"
+
     # --- JWT Auth ---
     jwt_secret: str = ""
     # Google OAuth Web client ID (from Google Cloud Console). The frontend uses
@@ -156,6 +168,16 @@ class Settings(BaseSettings):
     # service (such as Render) cannot run the separate worker, so turn this on
     # there. The dedicated worker (python -m news_collector) stays the default.
     news_collector_enabled: bool = False
+
+    @property
+    def payway_enabled(self) -> bool:
+        return bool(self.payway_merchant_id.strip() and self.payway_api_key.strip())
+
+    @property
+    def payway_base_url(self) -> str:
+        if self.payway_env.strip().lower() == "production":
+            return "https://checkout.payway.com.kh"
+        return "https://checkout-sandbox.payway.com.kh"
 
     @property
     def origins_list(self) -> list[str]:
