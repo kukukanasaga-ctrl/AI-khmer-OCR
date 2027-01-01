@@ -789,6 +789,29 @@
   }
 }
 
+/* ═══════════════ WELCOME SHOWCASE CARDS (scroll reveal) ═══════════════ */
+.welcome-pop {
+  height: 100%;
+  opacity: 0;
+  transform: translateY(22px) scale(0.96);
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.welcome-pop.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-pop {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
 /* ═══════════════ ANIMATED CHAT INPUT PLACEHOLDER ═══════════════ */
 @keyframes chat-placeholder-shimmer {
   0% { background-position: 100% 0; }

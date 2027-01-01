@@ -16,6 +16,7 @@ import { useTranslation } from "../../i18n/useTranslation";
 import { useGetMajorQuery, useListMajorsQuery, useListTopicsQuery, type LessonLanguage, type Major, type RoadmapNode } from "./learningApi";
 import { continueLesson, isLesson, label, lessonsAfter, pathTo } from "./roadmap";
 import { lessonsThisWeek, readDone, readGoal, readRecent, saveGoal } from "./progress";
+import { majorThumbnail } from "./thumbnail";
 
 const ICONS: Record<string, ComponentType<{ className?: string }>> = {
   cpu: Cpu, briefcase: Briefcase, calculator: Calculator, scale: Scale, stethoscope: Stethoscope, building: Building2,
@@ -420,19 +421,8 @@ function MajorCard({ m, km, t, view, done, started }: { m: Major; km: boolean; t
   const pct = percent(done, m.lessons);
   const open = () => m.available && navigate({ name: "learn", major: m.id });
   const list = view === "list";
-  const tile = (
-    <span
-      className={cn(
-        "flex shrink-0 items-center justify-center rounded-xl border",
-        list ? "h-10 w-10" : "h-12 w-12",
-        m.available
-          ? "border-amber-500/30 bg-amber-500/15 text-amber-600 dark:text-amber-400"
-          : "border-line bg-raised text-stone-500 dark:border-white/10 dark:text-zinc-400",
-      )}
-    >
-      <Icon className={list ? "h-5 w-5" : "h-6 w-6"} />
-    </span>
-  );
+  const thumb = majorThumbnail(m);
+  const categoryName = m.category && m.category in t.categories ? t.categories[m.category as Category] : "";
   const status = m.available ? (
     <div className={cn("flex items-center gap-3", list && "w-36 shrink-0 sm:w-56")}>
       <div className="min-w-0 flex-1 space-y-1.5">
@@ -455,41 +445,76 @@ function MajorCard({ m, km, t, view, done, started }: { m: Major; km: boolean; t
   const name = <p className="font-khmer text-[15px] font-semibold leading-snug text-stone-900 dark:text-[#F5F3EA]">{km ? m.km : m.en}</p>;
   const other = <p className="truncate font-khmer text-xs text-stone-500 dark:text-stone-400">{km ? m.en : m.km}</p>;
   const desc = km ? m.desc_km : m.desc_en;
+
+  if (list) {
+    return (
+      <li>
+        <button
+          type="button"
+          onClick={open}
+          disabled={!m.available}
+          className={cn(
+            "group flex w-full items-center gap-4 rounded-xl border px-3 py-2.5 text-left transition-all",
+            m.available
+              ? "cursor-pointer border-black/10 bg-white/60 shadow-sm backdrop-blur-md hover:border-amber-500/45 dark:border-white/10 dark:bg-white/[0.035] dark:hover:bg-white/[0.05]"
+              : "cursor-not-allowed border-black/5 bg-white/40 opacity-70 dark:border-white/[0.06] dark:bg-white/[0.02]",
+            started && "border-amber-500/45 bg-amber-500/[0.05] ring-1 ring-amber-500/20",
+          )}
+        >
+          <span className="relative h-14 w-24 shrink-0 overflow-hidden rounded-lg bg-raised ring-1 ring-line">
+            <img src={thumb} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+            <span className="absolute bottom-1 left-1 flex h-6 w-6 items-center justify-center rounded-md bg-black/55 text-gold-light backdrop-blur-sm">
+              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex min-w-0 items-baseline gap-2">{name}<span className="hidden min-w-0 sm:block">{other}</span></div>
+            <p className="hidden truncate font-khmer text-xs text-stone-600 dark:text-stone-400 md:block">{desc}</p>
+          </div>
+          {status}
+        </button>
+      </li>
+    );
+  }
+
   return (
-    <li className={list ? undefined : "h-full"}>
+    <li className="h-full">
       <button
         type="button"
         onClick={open}
         disabled={!m.available}
         className={cn(
-          "group w-full border text-left transition-all",
-          list ? "flex items-center gap-4 rounded-xl px-4 py-3" : "flex h-full flex-col gap-3 rounded-2xl p-4",
+          "group relative flex h-full w-full flex-col overflow-hidden rounded-2xl border text-left shadow-sm transition-all duration-300",
           m.available
-            ? "cursor-pointer border-black/10 bg-white/60 shadow-sm backdrop-blur-md hover:border-amber-500/45 hover:shadow-[0_16px_36px_-20px_rgba(245,158,11,0.45)] dark:border-white/10 dark:bg-white/[0.035] dark:hover:bg-white/[0.05]"
+            ? "cursor-pointer border-line bg-surface/80 hover:-translate-y-1 hover:border-gold/40 hover:shadow-lg hover:shadow-gold/5 dark:border-white/10 dark:bg-white/[0.035] dark:hover:bg-white/[0.05]"
             : "cursor-not-allowed border-black/5 bg-white/40 opacity-70 dark:border-white/[0.06] dark:bg-white/[0.02]",
-          m.available && !list && "hover:-translate-y-0.5",
-          started && "border-amber-500/45 bg-amber-500/[0.05] ring-1 ring-amber-500/20",
+          started && "border-amber-500/45 ring-1 ring-amber-500/20",
         )}
       >
-        {list ? (
-          <>
-            {tile}
-            <div className="min-w-0 flex-1">
-              <div className="flex min-w-0 items-baseline gap-2">{name}<span className="hidden min-w-0 sm:block">{other}</span></div>
-              <p className="hidden truncate font-khmer text-xs text-stone-600 dark:text-stone-400 md:block">{desc}</p>
-            </div>
-            {status}
-          </>
-        ) : (
-          <>
-            <div className="flex items-center gap-3">
-              {tile}
-              <div className="min-w-0">{name}{other}</div>
-            </div>
-            <div className="flex-1"><p className="line-clamp-2 font-khmer text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">{desc}</p></div>
-            {status}
-          </>
-        )}
+        <div className="relative aspect-[16/9] shrink-0 overflow-hidden bg-raised">
+          <img
+            src={thumb}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-black/25" aria-hidden="true" />
+          <span aria-hidden="true" className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-md bg-black/55 px-2 py-0.5 font-khmer text-[10px] font-semibold text-white backdrop-blur-sm">
+            <Icon className="h-3 w-3 text-gold-light" aria-hidden="true" />
+            {categoryName || fmt(t.lessonsCount, { n: m.lessons })}
+          </span>
+          <span aria-hidden="true" className="pointer-events-none absolute bottom-2.5 left-3 inline-flex items-center gap-1 text-[11px] font-medium text-white/90">
+            <BookOpen className="h-3 w-3 shrink-0" aria-hidden="true" />
+            {fmt(t.lessonsCount, { n: m.lessons })}
+          </span>
+        </div>
+        <div className="flex flex-1 flex-col p-4">
+          {name}
+          <div className="mt-0.5">{other}</div>
+          <p className="mt-2 line-clamp-2 font-khmer text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">{desc}</p>
+          <div className="mt-auto pt-4">{status}</div>
+        </div>
       </button>
     </li>
   );

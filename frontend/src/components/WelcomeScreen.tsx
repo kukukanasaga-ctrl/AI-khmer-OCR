@@ -17,6 +17,7 @@ import { cn } from "../lib/utils";
 import { setMode } from "../features/modes/modesSlice";
 import ProfileAvatarButton from "./ProfileAvatarButton";
 import SastraLogo from "./SastraLogo";
+import WelcomeShowcase from "./WelcomeShowcase";
 
 interface WelcomeScreenProps {
   /** The composer, rendered here so the empty state is the place you start typing. */
@@ -142,7 +143,7 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
   ];
 
   return (
-    <div className="relative flex min-h-full w-full flex-col overflow-hidden bg-white dark:bg-[#0B0D0A]">
+    <div className="relative flex min-h-full w-full flex-col overflow-x-hidden bg-white dark:bg-[#0B0D0A]">
       {/* Very subtle warm ambient light behind the hero */}
       <div
         aria-hidden="true"
@@ -172,7 +173,7 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
       </nav>
 
       {/* Center hero */}
-      <div className="relative z-10 mx-auto flex w-full max-w-[52rem] flex-1 flex-col items-center justify-center px-4 pb-[12vh] pt-24 sm:px-6">
+      <div className="relative z-10 mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-[52rem] flex-col items-center justify-center px-4 pb-16 pt-24 sm:px-6">
         <div className="relative flex items-center justify-center">
           <span
             aria-hidden="true"
@@ -274,6 +275,8 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
           )}
         </div>
       </div>
+
+      <WelcomeShowcase />
     </div>
   );
 });
