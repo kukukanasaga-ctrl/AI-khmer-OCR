@@ -123,9 +123,9 @@ export default memo(function SettingsPage({ tab = "general" }: { tab?: SettingsT
     // h-full, not flex-1: the wrapper App puts this in isn't a flex container, so only an
     // explicit height makes this box (rather than the clipped page behind it) the scroller.
     <div className="relative h-full min-h-0 overflow-y-auto scrollbar-thin bg-basalt" data-scroll-root>
-      <div className="mx-auto flex w-full max-w-6xl items-start gap-6 px-3 pb-16 pt-6 sm:px-5 lg:gap-10 lg:px-8">
-        {/* Frameless sticky left rail */}
-        <aside className="w-56 shrink-0 sticky top-8 self-start">
+      <div className="mx-auto flex w-full max-w-6xl flex-col items-start gap-5 px-4 pb-16 pt-4 sm:px-5 sm:pt-6 lg:flex-row lg:gap-10 lg:px-8">
+        {/* Frameless sticky left rail; a scrollable tab strip on phones */}
+        <aside className="w-full min-w-0 shrink-0 self-start lg:sticky lg:top-8 lg:w-56">
           <button
             type="button"
             onClick={() => navigate({ name: "chat" })}
@@ -139,7 +139,7 @@ export default memo(function SettingsPage({ tab = "general" }: { tab?: SettingsT
             role="tablist"
             aria-label={t.settings.title}
             aria-orientation="vertical"
-            className="mt-5 flex flex-col gap-1.5"
+            className="mt-3 flex flex-row gap-1.5 overflow-x-auto pb-1 scrollbar-thin lg:mt-5 lg:flex-col lg:overflow-visible lg:pb-0"
           >
             {tabs.map(({ id, label, icon: Icon }) => {
               const selected = activeTab === id;
@@ -153,7 +153,7 @@ export default memo(function SettingsPage({ tab = "general" }: { tab?: SettingsT
                   aria-controls="settings-panel"
                   onClick={() => select(id)}
                   className={cn(
-                    "group inline-flex w-full items-center gap-3 rounded-full px-3.5 py-2.5 text-left text-[13.5px] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50",
+                    "group inline-flex w-auto shrink-0 items-center gap-3 whitespace-nowrap rounded-full px-3.5 py-2.5 text-left text-[13.5px] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 lg:w-full",
                     selected
                       ? "bg-[#FBF6EC] font-bold text-stone-900 shadow-[0_1px_2px_rgba(16,24,40,0.05)] dark:bg-amber-500/10 dark:text-amber-100"
                       : "font-medium text-stone-600 hover:bg-stone-900/[0.04] hover:text-stone-900 dark:text-zinc-400 dark:hover:bg-white/[0.05] dark:hover:text-zinc-100",
@@ -181,15 +181,15 @@ export default memo(function SettingsPage({ tab = "general" }: { tab?: SettingsT
           className="min-w-0 w-full max-w-3xl flex-1"
         >
           {/* Dynamic header */}
-          <header className="flex items-center gap-3.5 pb-6">
+          <header className="flex items-center gap-3.5 pb-5 sm:pb-6">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#EFE4CF] bg-[#FBF6EC] text-[#d97706] dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400">
               <HeaderIcon className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <h1 className="truncate font-heading text-xl font-bold text-stone-900 dark:text-zinc-50">
+              <h1 className="font-heading text-xl font-bold text-stone-900 break-words dark:text-zinc-50">
                 {current.label}
               </h1>
-              <p className="mt-0.5 truncate font-khmer text-[12.5px] text-stone-500 dark:text-zinc-400">
+              <p className="mt-0.5 font-khmer text-[12.5px] text-stone-500 break-words dark:text-zinc-400">
                 {current.description}
               </p>
             </div>

@@ -11,7 +11,7 @@ export const SELECT_CARD_OFF =
 
 /** The clean white card surface used by account and privacy panels. */
 export const CARD_SURFACE =
-  "rounded-2xl border border-black/[0.08] bg-white p-6 shadow-[0_1px_2px_rgba(16,24,40,0.03)] dark:border-white/10 dark:bg-surface";
+  "rounded-2xl border border-black/[0.08] bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.03)] sm:p-6 dark:border-white/10 dark:bg-surface";
 
 /** One titled group of settings. Every tab is built from these so they look alike. */
 export function SettingsSection({
