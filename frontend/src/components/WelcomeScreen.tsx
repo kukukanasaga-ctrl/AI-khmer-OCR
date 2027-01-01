@@ -146,20 +146,28 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
   ];
 
   return (
-    <div className="relative flex min-h-full w-full flex-col overflow-x-hidden bg-[#FAF8F5]">
+    <div className="relative flex min-h-full w-full flex-col overflow-x-hidden bg-[#FAF8F5] dark:bg-[#0B0D0A]">
       {/* Warm golden aura behind the hero */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0"
+        className="pointer-events-none absolute inset-0 z-0 dark:hidden"
         style={{
           background:
             "radial-gradient(circle at 50% 44%, rgba(242, 194, 114, 0.25) 0%, rgba(250, 248, 245, 0) 62%)",
         }}
       />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 hidden dark:block"
+        style={{
+          background:
+            "radial-gradient(circle at 50% 44%, rgba(212, 167, 90, 0.16) 0%, rgba(11, 13, 10, 0) 62%)",
+        }}
+      />
       <HeritageBackground />
 
       {/* Floating top-right navigation, no topbar */}
-      <nav className="absolute right-4 top-4 z-20 flex items-center gap-4 text-sm font-medium text-stone-600 sm:right-6 sm:top-5 sm:gap-6">
+      <nav className="absolute right-4 top-4 z-20 flex items-center gap-4 text-sm font-medium text-stone-600 dark:text-zinc-300 sm:right-6 sm:top-5 sm:gap-6">
         {navLinks.map((link) => (
           <a
             key={link.key}
@@ -168,7 +176,7 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
               e.preventDefault();
               navigate(link.to);
             }}
-            className="text-[13px] font-medium text-stone-600 transition-colors hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 sm:text-sm"
+            className="text-[13px] font-medium text-stone-600 transition-colors hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 dark:text-zinc-300 dark:hover:text-white sm:text-sm"
 
           >
             {link.label}
@@ -182,7 +190,7 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
         <div className="relative flex items-center justify-center">
           <span
             aria-hidden="true"
-            className="absolute h-24 w-40 rounded-full bg-amber-400/20 blur-3xl"
+            className="absolute h-24 w-40 rounded-full bg-amber-400/20 blur-3xl dark:bg-amber-400/10"
           />
           <SastraLogo className="relative" />
         </div>
@@ -195,9 +203,9 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
               key={id}
               type="button"
               onClick={run}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#E6D8C3] bg-[#FAF6EE] px-3.5 py-1.5 text-xs font-medium text-stone-700 transition hover:bg-[#F3EAD8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#E6D8C3] bg-[#FAF6EE] px-3.5 py-1.5 text-xs font-medium text-stone-700 transition hover:bg-[#F3EAD8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 dark:border-white/10 dark:bg-white/[0.05] dark:text-zinc-200 dark:hover:bg-white/[0.09] cursor-pointer"
             >
-              <Icon className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
+              <Icon className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
               {label}
             </button>
           ))}
@@ -215,11 +223,11 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
                     onClick={() => runShortcut(id)}
                     aria-label={label}
                     title={label}
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-stone-200/90 bg-white text-stone-700 shadow-xs transition hover:border-[#D4A75A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 cursor-pointer"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-stone-200/90 bg-white text-stone-700 shadow-xs transition hover:border-[#D4A75A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 dark:border-white/10 dark:bg-white/[0.05] dark:text-zinc-300 dark:hover:border-amber-400/60 cursor-pointer"
                   >
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </button>
-                  <span className="mt-1.5 max-w-full truncate text-center text-[11px] text-stone-600">
+                  <span className="mt-1.5 max-w-full truncate text-center text-[11px] text-stone-600 dark:text-zinc-400">
                     {label}
                   </span>
                 </div>
@@ -234,11 +242,11 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
                 title={t.welcome.addShortcut}
                 aria-haspopup="dialog"
                 aria-expanded={shortcutPickerOpen}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-dashed border-stone-300 bg-white text-stone-600 transition hover:border-[#D4A75A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 cursor-pointer"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-dashed border-stone-300 bg-white text-stone-600 transition hover:border-[#D4A75A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 dark:border-white/20 dark:bg-white/[0.03] dark:text-zinc-400 dark:hover:border-amber-400/60 cursor-pointer"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
               </button>
-              <span className="mt-1.5 text-center text-[11px] text-stone-600">
+              <span className="mt-1.5 text-center text-[11px] text-stone-600 dark:text-zinc-400">
                 {t.welcome.addShortcut}
               </span>
             </div>

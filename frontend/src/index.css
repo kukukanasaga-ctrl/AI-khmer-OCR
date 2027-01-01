@@ -942,3 +942,23 @@
     transform: none !important;
   }
 }
+
+/* ═══════════════ HOME CANVAS IN DARK THEME ═══════════════ */
+.dark .hb-art [stroke="#B89258"] { stroke: #D9B877; }
+.dark .hb-art [fill="#B89258"] { fill: #D9B877; }
+.dark .hb-art [fill="#FAF8F5"] { fill: #0B0D0A; }
+
+.dark .sastra-letter {
+  background-image: linear-gradient(
+    180deg,
+    #fbf1c0 0%,
+    #f0cf72 28%,
+    #d9a531 52%,
+    #c69847 76%,
+    #e8c566 100%
+  );
+}
+
+.dark .sastra-emblem {
+  filter: brightness(1.35) saturate(1.05);
+}

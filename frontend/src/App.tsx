@@ -761,7 +761,7 @@ export default function App() {
                   ref={scrollRef}
                   className={
                     messages.length === 0
-                      ? "relative min-h-0 flex-1 overflow-y-auto scrollbar-thin bg-[#FAF8F5]"
+                      ? "relative min-h-0 flex-1 overflow-y-auto scrollbar-thin bg-[#FAF8F5] dark:bg-[#0B0D0A]"
                       : "relative min-h-0 flex-1 overflow-y-auto scrollbar-thin px-3 pb-4 sm:px-6"
                   }
                 >
