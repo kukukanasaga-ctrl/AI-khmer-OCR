@@ -10,6 +10,7 @@ import {
   SlidersHorizontal,
   User as UserIcon,
   UserCog,
+  ClipboardCheck,
 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { setAuthModalOpen, updateUserProfile } from "../features/auth/authSlice";
@@ -28,6 +29,7 @@ import { PrivacyTab } from "./settings/PrivacyTab";
 import { PersonalizationTab } from "./settings/PersonalizationTab";
 import { ConnectedAppsTab } from "./settings/ConnectedAppsTab";
 import SubscriptionPage from "../features/subscription/SubscriptionPage";
+import PaymentReviewTab from "../features/subscription/PaymentReviewTab";
 
 export type { SettingsTab } from "./settings/types";
 
@@ -115,6 +117,14 @@ export default memo(function SettingsPage({ tab = "general" }: { tab?: SettingsT
       icon: CreditCard,
       description: t.settings.prefs.descSubscription,
     },
+    ...(user?.role === "admin"
+      ? [{
+          id: "payment-review" as const,
+          label: "Payment review",
+          icon: ClipboardCheck,
+          description: "Review payment proofs and export subscription records",
+        }]
+      : []),
   ];
   const current = tabs.find((x) => x.id === activeTab) ?? tabs[0];
   const HeaderIcon = current.icon;
@@ -222,6 +232,7 @@ export default memo(function SettingsPage({ tab = "general" }: { tab?: SettingsT
             {activeTab === "personalization" && <PersonalizationTab />}
             {activeTab === "connected-apps" && <ConnectedAppsTab />}
             {activeTab === "subscription" && <SubscriptionPage embedded />}
+            {activeTab === "payment-review" && user?.role === "admin" && <PaymentReviewTab />}
           </div>
         </div>
       </div>

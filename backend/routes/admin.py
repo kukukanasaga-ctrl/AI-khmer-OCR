@@ -1,15 +1,20 @@
 """Admin portal API routes for managing users, full AI chat inspection, provider settings, and telemetry."""
+import csv
+import io
 import time
 import httpx
 import logging
 from typing import Optional, List, Dict, Any
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException, Depends, File, UploadFile, Query
+from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
+from config import settings
 from services.auth_service import user_repo, hash_password
 from routes.auth import get_current_user
 from services.telemetry_service import telemetry_service, provider_repo
 from services.user_chat_store import user_chat_store
+from services.manual_payments import MAX_IMAGE_BYTES, inspect_image, payment_repo as manual_payment_repo
 
 logger = logging.getLogger("cambo.routes.admin")
 router = APIRouter(prefix="/api/admin", tags=["admin"])
@@ -55,6 +60,11 @@ class UpdateProviderKeyRequest(BaseModel):
     api_key: str
     base_url: Optional[str] = None
     model: Optional[str] = None
+
+
+class ManualPaymentDecision(BaseModel):
+    decision: str = Field(..., pattern="^(approved|rejected)$")
+    note: str = Field("", max_length=500)
 
 
 
@@ -436,3 +446,129 @@ async def clear_telemetry_logs(_: dict = Depends(_require_admin)):
     """Clear audit logs."""
     telemetry_service.clear_logs()
     return {"status": "ok", "message": "Audit logs cleared"}
+
+
+# --- Manual subscription payments ---
+@router.get("/payments")
+async def get_manual_payments(
+    status: Optional[str] = None,
+    from_ts: Optional[float] = None,
+    to_ts: Optional[float] = None,
+    limit: int = Query(200, ge=1, le=500),
+    offset: int = Query(0, ge=0),
+    _: dict = Depends(_require_admin),
+):
+    if status not in (None, "pending", "approved", "rejected"):
+        raise HTTPException(status_code=400, detail="Invalid payment status filter.")
+    if from_ts is not None and to_ts is not None and from_ts >= to_ts:
+        raise HTTPException(status_code=400, detail="'from_ts' must be earlier than 'to_ts'.")
+    return await manual_payment_repo.list_submissions(
+        status=status, from_ts=from_ts, to_ts=to_ts, limit=limit, offset=offset
+    )
+
+
+@router.get("/payments/export.csv")
+async def export_manual_payments(
+    from_ts: Optional[float] = None,
+    to_ts: Optional[float] = None,
+    status: Optional[str] = None,
+    _: dict = Depends(_require_admin),
+):
+    if status not in (None, "pending", "approved", "rejected"):
+        raise HTTPException(status_code=400, detail="Invalid payment status filter.")
+    if from_ts is not None and to_ts is not None and from_ts >= to_ts:
+        raise HTTPException(status_code=400, detail="'from_ts' must be earlier than 'to_ts'.")
+    rows = await manual_payment_repo.list_submissions(
+        status=status, from_ts=from_ts, to_ts=to_ts, limit=None
+    )
+    output = io.StringIO(newline="")
+    fields = (
+        "id", "user_id", "user_name", "user_email", "plan_id", "amount", "currency",
+        "status", "reference", "screenshot_filename", "created_at", "reviewed_at",
+        "reviewer_id", "review_note",
+    )
+    writer = csv.DictWriter(output, fieldnames=fields, extrasaction="ignore")
+    writer.writeheader()
+    for row in rows:
+        row["created_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(row["created_at"]))
+        row["reviewed_at"] = (
+            time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(row["reviewed_at"]))
+            if row["reviewed_at"] is not None else ""
+        )
+        safe_row = {
+            key: (
+                "'" + value
+                if isinstance(value, str) and value.lstrip()[:1] in ("=", "+", "-", "@")
+                else value
+            )
+            for key, value in row.items()
+        }
+        writer.writerow(safe_row)
+    return Response(
+        content="\ufeff" + output.getvalue(),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="sastra-payments.csv"'},
+    )
+
+
+@router.get("/payments/{submission_id}/screenshot")
+async def get_manual_payment_screenshot(submission_id: str, _: dict = Depends(_require_admin)):
+    screenshot = await manual_payment_repo.get_screenshot(submission_id)
+    if screenshot is None:
+        raise HTTPException(status_code=404, detail="Payment screenshot not found.")
+    mime_type, image_data, _filename = screenshot
+    return Response(content=image_data, media_type=mime_type, headers={"Cache-Control": "no-store"})
+
+
+@router.post("/payments/{submission_id}/decision")
+async def review_manual_payment(
+    submission_id: str,
+    payload: ManualPaymentDecision,
+    admin: dict = Depends(_require_admin),
+):
+    try:
+        result = await manual_payment_repo.review(
+            submission_id,
+            decision=payload.decision,
+            reviewer_id=admin["id"],
+            note=payload.note.strip(),
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    if result is None:
+        raise HTTPException(status_code=404, detail="Payment submission not found.")
+    if result.get("conflict"):
+        raise HTTPException(
+            status_code=409,
+            detail=f"This payment has already been {result['status']}.",
+        )
+    return result
+
+
+@router.get("/payments/qr")
+async def get_manual_payment_qr_status(_: dict = Depends(_require_admin)):
+    return {
+        "pro": await manual_payment_repo.get_qr("pro") is not None,
+        "telegram_configured": bool(
+            settings.telegram_bot_token.strip() and settings.telegram_admin_chat_id.strip()
+        ),
+    }
+
+
+@router.put("/payments/qr/{plan_id}")
+async def upload_manual_payment_qr(
+    plan_id: str,
+    file: UploadFile = File(...),
+    _: dict = Depends(_require_admin),
+):
+    if plan_id != "pro":
+        raise HTTPException(status_code=400, detail="Only self-serve plan QR codes can be configured.")
+    raw = await file.read(MAX_IMAGE_BYTES + 1)
+    if len(raw) > MAX_IMAGE_BYTES:
+        raise HTTPException(status_code=413, detail="QR image must be 5 MB or smaller.")
+    try:
+        mime_type = inspect_image(raw, {"image/png", "image/jpeg"})
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    await manual_payment_repo.save_qr(plan_id, mime_type, raw)
+    return {"plan_id": plan_id, "configured": True}

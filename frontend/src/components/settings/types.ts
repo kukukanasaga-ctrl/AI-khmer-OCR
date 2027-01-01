@@ -5,5 +5,6 @@ export type SettingsTab =
   | "account"
   | "privacy"
   | "subscription"
+  | "payment-review"
   | "personalization"
   | "connected-apps";

@@ -29,6 +29,7 @@ const SETTINGS_TABS: readonly SettingsTab[] = [
   "account",
   "privacy",
   "subscription",
+  "payment-review",
   "personalization",
   "connected-apps",
 ];

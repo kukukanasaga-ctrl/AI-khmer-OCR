@@ -16,6 +16,7 @@ import { learningApi } from "./features/learning/learningApi";
 import { newsApi } from "./features/news/newsApi";
 import { codeLabApi } from "./features/codelab/codeLabApi";
 import { subscriptionApi } from "./features/subscription/subscriptionApi";
+import { adminPaymentsApi } from "./features/subscription/adminPaymentsApi";
 
 /** A fresh store; tests use this to start from a clean state. */
 export function makeStore() {
@@ -38,6 +39,7 @@ export function makeStore() {
       [newsApi.reducerPath]: newsApi.reducer,
       [codeLabApi.reducerPath]: codeLabApi.reducer,
       [subscriptionApi.reducerPath]: subscriptionApi.reducer,
+      [adminPaymentsApi.reducerPath]: adminPaymentsApi.reducer,
     },
     middleware: (getDefaultMiddleware) =>
       getDefaultMiddleware({
@@ -56,6 +58,7 @@ export function makeStore() {
         newsApi.middleware,
         codeLabApi.middleware,
         subscriptionApi.middleware,
+        adminPaymentsApi.middleware,
       ),
   });
 }

@@ -351,7 +351,7 @@ describe("Subscription settings", () => {
     expect(screen.getByRole("button", { name: /Upgrade to Pro/ }).className).toContain("amber-cta");
     expect(screen.getByRole("button", { name: /Contact Sales/ })).toBeTruthy();
     expect(
-      screen.getByText("Payments are not enabled yet. Subscriptions cannot be purchased at this time."),
+      screen.getByText("Manual payments are not configured yet. Please try again later."),
     ).toBeTruthy();
   });
 });

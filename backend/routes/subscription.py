@@ -1,15 +1,16 @@
-"""Subscription and payment routes for Sastra AI.
+"""Subscription routes for legacy PayWay orders and manual KHQR payments.
 
 A simple plan model: users start on the free plan with an inactive
-subscription. Paying through ABA PayWay activates a plan for 30 days and
-unlocks features such as the Documents workspace.
+subscription. An approved payment activates a plan for 30 days and unlocks
+features such as the Documents workspace.
 """
 import json
 import logging
 import secrets
 import time
+import uuid
 
-from fastapi import APIRouter, HTTPException, Depends, Header, Request
+from fastapi import APIRouter, HTTPException, Depends, Header, Request, File, Form, UploadFile
 from pydantic import BaseModel, Field
 
 from config import settings
@@ -71,7 +72,17 @@ def _subscription_of(user: dict) -> dict:
 
 @router.get("/plans")
 async def list_plans():
-    return {"plans": PLANS, "payments_enabled": settings.payway_enabled}
+    from services.manual_payments import payment_repo
+
+    return {
+        "plans": PLANS,
+        "payments_enabled": settings.payway_enabled,
+        "manual_payments_enabled": bool(
+            settings.telegram_bot_token.strip()
+            and settings.telegram_admin_chat_id.strip()
+            and await payment_repo.get_qr("pro")
+        ),
+    }
 
 
 @router.get("/status")
@@ -210,4 +221,81 @@ async def cancel(user: dict = Depends(require_user)):
         "plan": updated.get("plan", user.get("plan", "free")),
         "status": updated.get("subscription_status", "cancelled"),
         "expires_at": None,
+    }
+
+
+@router.get("/manual/qr/{plan_id}")
+async def get_manual_payment_qr(plan_id: str, user: dict = Depends(require_user)):
+    """Return the configured QR image for a paid plan."""
+    import base64
+    from services.manual_payments import payment_repo
+
+    if plan_id != "pro":
+        raise HTTPException(status_code=404, detail="Payment QR not found.")
+    qr = await payment_repo.get_qr(plan_id)
+    if qr is None:
+        raise HTTPException(status_code=503, detail="Payment QR is not configured yet.")
+    mime_type, image_data = qr
+    return {"data_url": f"data:{mime_type};base64,{base64.b64encode(image_data).decode('ascii')}"}
+
+
+@router.post("/manual/submissions")
+async def submit_manual_payment(
+    plan_id: str = Form(...),
+    reference: str = Form("", max_length=128),
+    screenshot: UploadFile = File(...),
+    user: dict = Depends(require_user),
+):
+    from services.manual_payments import MAX_IMAGE_BYTES, inspect_image, payment_repo, notify_admin
+
+    if plan_id != "pro":
+        raise HTTPException(status_code=400, detail="This plan cannot be purchased here.")
+    plan = next((item for item in PLANS if item["id"] == plan_id), None)
+    if plan is None or plan["price"] <= 0:
+        raise HTTPException(status_code=400, detail="Choose a paid plan to submit payment.")
+    if user.get("role") == "guest" or str(user.get("id", "")).startswith("guest-"):
+        raise HTTPException(status_code=400, detail="Create a free account before submitting payment.")
+    if not settings.telegram_bot_token.strip() or not settings.telegram_admin_chat_id.strip():
+        raise HTTPException(status_code=503, detail="Payment review notifications are not configured yet.")
+    if await payment_repo.get_qr(plan_id) is None:
+        raise HTTPException(status_code=503, detail="Payment QR is not configured yet.")
+
+    raw = await screenshot.read(MAX_IMAGE_BYTES + 1)
+    if len(raw) > MAX_IMAGE_BYTES:
+        raise HTTPException(status_code=413, detail="Payment screenshot must be 5 MB or smaller.")
+    try:
+        mime_type = inspect_image(raw, {"image/png", "image/jpeg", "image/webp"})
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    filename = (screenshot.filename or "payment-proof").replace("\\", "/").split("/")[-1][:255]
+    submission_id = str(uuid.uuid4())
+    created_at = time.time()
+    await payment_repo.create_submission(
+        submission_id=submission_id,
+        user_id=user["id"],
+        plan_id=plan_id,
+        amount=float(plan["price"]),
+        currency=plan["currency"],
+        reference=reference.strip()[:128],
+        mime_type=mime_type,
+        filename=filename,
+        image_data=raw,
+        created_at=created_at,
+    )
+    notified = await notify_admin(
+        submission_id=submission_id,
+        user_email=user.get("email", ""),
+        user_name=user.get("name", ""),
+        plan_name=plan["name"],
+        amount=float(plan["price"]),
+        reference=reference.strip(),
+        created_at=created_at,
+        filename=filename,
+        mime_type=mime_type,
+        image_data=raw,
+    )
+    return {
+        "id": submission_id,
+        "status": "pending",
+        "telegram_notified": notified,
     }

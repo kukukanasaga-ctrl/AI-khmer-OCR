@@ -127,6 +127,9 @@ class Settings(BaseSettings):
     # back to FRONTEND_PUBLIC_URL. Ask ABA PayWay to whitelist both domains.
     backend_public_url: str = "http://localhost:8001"
     frontend_public_url: str = "http://localhost:5173"
+    # --- Manual subscription payments ---
+    telegram_bot_token: str = ""
+    telegram_admin_chat_id: str = ""
 
     # --- JWT Auth ---
     jwt_secret: str = ""

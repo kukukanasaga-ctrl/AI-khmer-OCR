@@ -1,6 +1,6 @@
 """SQLAlchemy Database Models for Sastra AI (PostgreSQL)."""
 import time
-from sqlalchemy import Column, String, Float, Integer, Text, Boolean, ForeignKey, Index, JSON
+from sqlalchemy import Column, String, Float, Integer, Text, Boolean, ForeignKey, Index, JSON, LargeBinary
 from sqlalchemy.orm import declarative_base, relationship
 
 Base = declarative_base()
@@ -204,6 +204,36 @@ class PaymentTransactionDB(Base):
     status = Column(String(16), nullable=False, default="pending")  # pending, paid, failed
     created_at = Column(Float, default=time.time, nullable=False)
     paid_at = Column(Float, nullable=True)
+
+
+class SubscriptionQrDB(Base):
+    """An administrator-managed payment QR image for a self-serve plan."""
+    __tablename__ = "subscription_qr_codes"
+
+    plan_id = Column(String(32), primary_key=True)
+    mime_type = Column(String(32), nullable=False)
+    image_data = Column(LargeBinary, nullable=False)
+    updated_at = Column(Float, default=time.time, nullable=False)
+
+
+class ManualPaymentDB(Base):
+    """A user-submitted payment proof awaiting administrator review."""
+    __tablename__ = "manual_payments"
+
+    id = Column(String(36), primary_key=True)
+    user_id = Column(String(64), index=True, nullable=False)
+    plan_id = Column(String(32), nullable=False)
+    amount = Column(Float, nullable=False)
+    currency = Column(String(8), nullable=False, default="USD")
+    status = Column(String(16), nullable=False, default="pending", index=True)  # pending, approved, rejected
+    reference = Column(String(128), nullable=False, default="")
+    screenshot_mime_type = Column(String(32), nullable=False)
+    screenshot_filename = Column(String(255), nullable=False)
+    screenshot_data = Column(LargeBinary, nullable=False)
+    created_at = Column(Float, default=time.time, index=True, nullable=False)
+    reviewed_at = Column(Float, nullable=True)
+    reviewer_id = Column(String(64), nullable=True)
+    review_note = Column(String(500), nullable=False, default="")
 
 
 class WorkspaceFolderDB(Base):

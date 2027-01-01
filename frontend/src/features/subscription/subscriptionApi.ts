@@ -37,6 +37,16 @@ export interface VerifyPaymentResponse {
   subscription: SubscriptionInfo;
 }
 
+export interface ManualPaymentQrResponse {
+  data_url: string;
+}
+
+export interface ManualPaymentSubmissionResponse {
+  id: string;
+  status: "pending";
+  telegram_notified: boolean;
+}
+
 export const subscriptionApi = createApi({
   reducerPath: "subscriptionApi",
   baseQuery: fetchBaseQuery({
@@ -48,7 +58,7 @@ export const subscriptionApi = createApi({
   }),
   tagTypes: ["Subscription"],
   endpoints: (b) => ({
-    getPlans: b.query<{ plans: Plan[]; payments_enabled?: boolean }, void>({
+    getPlans: b.query<{ plans: Plan[]; payments_enabled?: boolean; manual_payments_enabled?: boolean }, void>({
       query: () => "/plans",
     }),
     getStatus: b.query<SubscriptionStatus, void>({
@@ -70,6 +80,21 @@ export const subscriptionApi = createApi({
       }),
       invalidatesTags: ["Subscription"],
     }),
+      getManualPaymentQr: b.query<ManualPaymentQrResponse, { plan_id: string }>({
+        query: ({ plan_id }) => `/manual/qr/${plan_id}`,
+      }),
+      submitManualPayment: b.mutation<
+        ManualPaymentSubmissionResponse,
+        { plan_id: string; screenshot: File; reference: string }
+      >({
+        query: ({ plan_id, screenshot, reference }) => {
+          const body = new FormData();
+          body.append("plan_id", plan_id);
+          body.append("reference", reference);
+          body.append("screenshot", screenshot);
+          return { url: "/manual/submissions", method: "POST", body };
+        },
+      }),
     subscribe: b.mutation<SubscriptionStatus, { plan_id: string }>({
       query: (body) => ({
         url: "/subscribe",
@@ -86,5 +111,7 @@ export const {
   useGetStatusQuery,
   useCreateCheckoutMutation,
   useVerifyPaymentMutation,
+  useLazyGetManualPaymentQrQuery,
+  useSubmitManualPaymentMutation,
   useSubscribeMutation,
 } = subscriptionApi;
