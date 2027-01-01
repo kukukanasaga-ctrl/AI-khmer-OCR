@@ -26,27 +26,32 @@
     --foreground: 108 15% 11%;
     --card: 0 0% 100%;
     --card-foreground: 108 15% 11%;
-    --primary: 40 84% 39%;
+    --primary: 35 90% 30%;
     --primary-foreground: 0 0% 100%;
     --secondary: 96 14% 94%;
     --secondary-foreground: 108 15% 11%;
     --muted: 96 14% 94%;
     --muted-foreground: 105 8% 40%;
-    --accent: 40 84% 39%;
+    --accent: 35 90% 30%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 74% 48%;
     --destructive-foreground: 0 0% 100%;
     --border: 100 12% 87%;
     --input: 100 12% 85%;
-    --ring: 40 84% 39%;
+    --ring: 35 90% 30%;
     --radius: 0.95rem;
 
     /* Chat-specific colors */
-    --chat-user: 40 84% 39%;
+    --chat-user: 35 90% 30%;
     --chat-user-foreground: 0 0% 100%;
     --chat-assistant: 0 0% 100%;
     --chat-assistant-foreground: 108 15% 11%;
     --chat-ai-accent: 160 60% 35%;
+
+    --sastra-orbit-low: #704607;
+    --sastra-orbit-mid: #865400;
+    --sastra-orbit-highlight: #AB7924;
+    --sastra-orbit-core: #9A6815;
 
     /* Code block */
     --code-bg: 96 18% 97%;
@@ -105,6 +110,11 @@
     --chat-assistant: 220 12% 8%;
     --chat-assistant-foreground: 240 5% 96%;
     --chat-ai-accent: 38 92% 50%;
+
+    --sastra-orbit-low: #9c712a;
+    --sastra-orbit-mid: #e3bb62;
+    --sastra-orbit-highlight: #fff2c2;
+    --sastra-orbit-core: #d4af37;
 
     /* Code block */
     --code-bg: 220 12% 6%;
@@ -735,6 +745,11 @@
 
 .welcome-sastra-logo .sastra-emblem {
   height: 1.5rem;
+  filter: saturate(1.15) contrast(1.15);
+}
+
+.dark .welcome-sastra-logo .sastra-emblem {
+  filter: none;
 }
 
 .welcome-sastra-logo .sastra-wordmark {
@@ -834,11 +849,11 @@
   .chat-placeholder-anim::placeholder {
     background-image: linear-gradient(
       90deg,
-      #a8a29e 0%,
-      #d6d3d1 25%,
-      #f59e0b 50%,
-      #d6d3d1 75%,
-      #a8a29e 100%
+      #6b6257 0%,
+      #865400 25%,
+      #6b6257 50%,
+      #865400 75%,
+      #6b6257 100%
     );
     background-size: 200% 100%;
     -webkit-background-clip: text;
@@ -881,10 +896,10 @@
   background: conic-gradient(
     from var(--sastra-border-angle),
     transparent 0 72%,
-    #9c712a 80%,
-    #e3bb62 86%,
-    #fff2c2 90%,
-    #d4af37 94%,
+    var(--sastra-orbit-low) 80%,
+    var(--sastra-orbit-mid) 86%,
+    var(--sastra-orbit-highlight) 90%,
+    var(--sastra-orbit-core) 94%,
     transparent 100%
   );
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -909,11 +924,11 @@
 .welcome-sastra-logo .sastra-letter {
   background-image: linear-gradient(
     100deg,
-    #9b6b1e 0%,
-    #c5963d 28%,
-    #fff0b8 50%,
-    #d4a647 72%,
-    #8f6221 100%
+    #704607 0%,
+    #865400 28%,
+    #ab7924 50%,
+    #865400 72%,
+    #704607 100%
   );
 }
 

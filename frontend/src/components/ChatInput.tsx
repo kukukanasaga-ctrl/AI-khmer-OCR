@@ -484,7 +484,7 @@ export default function ChatInput({
         isHome ? "w-8 px-0 sm:w-9 md:w-10" : "h-9 w-9",
         value.trim() || attachments.length > 0
           ? isHome
-            ? "bg-[#D4A75A]/90 text-[#231A0B] hover:bg-[#C29345] active:scale-95"
+            ? "bg-[#865400] text-white hover:bg-[#704607] active:scale-95 dark:bg-[#D4A75A]/90 dark:text-[#231A0B] dark:hover:bg-[#C29345]"
             : "bg-amber-500 text-white shadow-sm hover:bg-amber-600 active:scale-95"
           : isHome
             ? "cursor-not-allowed bg-[#D4A75A]/80 text-[#231A0B] dark:bg-[#D4A75A]/80 dark:text-[#231A0B]"
@@ -591,7 +591,7 @@ export default function ChatInput({
             !dragOver && "sastra-input-border",
             isHome
               ? cn(
-                  "rounded-[24px] border border-[#C9A45C]/55 bg-white/90 p-2 shadow-[0_8px_30px_rgba(180,140,80,0.14)] backdrop-blur-md focus-within:border-[#D4A75A] focus-within:shadow-[0_10px_34px_rgba(180,140,80,0.22)] dark:border-[#D4AF37]/40 dark:bg-[#161513]/85 dark:shadow-[0_8px_30px_rgba(0,0,0,0.3)] dark:focus-within:border-[#D4AF37]/70 dark:focus-within:shadow-[0_0_0_1px_rgba(212,175,55,0.14),0_10px_34px_rgba(212,175,55,0.16)] sm:p-2.5",
+                  "rounded-[24px] border border-[#A17A3E] bg-white/90 p-2 shadow-[0_8px_30px_rgba(180,140,80,0.14)] backdrop-blur-md focus-within:border-[#865400] focus-within:shadow-[0_10px_34px_rgba(180,140,80,0.22)] dark:border-[#D4AF37]/40 dark:bg-[#161513]/85 dark:shadow-[0_8px_30px_rgba(0,0,0,0.3)] dark:focus-within:border-[#D4AF37]/70 dark:focus-within:shadow-[0_0_0_1px_rgba(212,175,55,0.14),0_10px_34px_rgba(212,175,55,0.16)] sm:p-2.5",
                 )
               : "rounded-[24px] border border-stone-200/90 bg-white px-1 py-1 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_10px_30px_-12px_rgba(16,24,40,0.16)] focus-within:border-stone-300 focus-within:shadow-[0_1px_2px_rgba(16,24,40,0.05),0_16px_38px_-16px_rgba(16,24,40,0.22)] dark:border-white/10 dark:bg-[#18181B] dark:focus-within:border-white/20",
             dragOver && "border-amber-500 ring-2 ring-amber-500/40 bg-amber-500/10",

@@ -186,9 +186,9 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
           type="button"
           onClick={() => setSubscriptionOpen(true)}
           aria-label={t.nav.upgrade}
-          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-[#C9A45C]/45 bg-[#FFF9ED]/80 px-2.5 text-xs font-semibold text-stone-700 shadow-sm backdrop-blur-md transition hover:border-[#D4AF37]/70 hover:bg-[#F3EAD8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 dark:border-[#D4AF37]/35 dark:bg-[#161513]/85 dark:text-[#F3D789] dark:hover:bg-[#D4AF37]/10 sm:h-9 sm:px-3"
+          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-[#A17A3E] bg-[#FFF9ED]/80 px-2.5 text-xs font-semibold text-stone-700 shadow-sm backdrop-blur-md transition hover:border-[#865400] hover:bg-[#F3EAD8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#865400] dark:border-[#D4AF37]/35 dark:bg-[#161513]/85 dark:text-[#F3D789] dark:hover:bg-[#D4AF37]/10 sm:h-9 sm:px-3"
         >
-          <Sparkles className="h-3.5 w-3.5 text-amber-700 dark:text-amber-300" aria-hidden="true" />
+          <Sparkles className="h-3.5 w-3.5 text-amber-800 dark:text-amber-300" aria-hidden="true" />
           {t.nav.upgrade}
         </button>
         <ProfileAvatarButton className="h-8 w-8 text-[11px]" showNotificationsTrigger />
@@ -212,9 +212,9 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
               key={id}
               type="button"
               onClick={run}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#C9A45C]/40 bg-[#FFFDF8]/80 px-3 py-1.5 text-xs font-medium text-stone-700 shadow-sm backdrop-blur-sm transition hover:bg-[#F3EAD8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 dark:border-[#D4AF37]/30 dark:bg-black/35 dark:text-zinc-100 dark:hover:bg-white/[0.08] cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#A17A3E] bg-[#FFFDF8]/80 px-3 py-1.5 text-xs font-medium text-stone-700 shadow-sm backdrop-blur-sm transition hover:bg-[#F3EAD8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#865400] dark:border-[#D4AF37]/30 dark:bg-black/35 dark:text-zinc-100 dark:hover:bg-white/[0.08] cursor-pointer"
             >
-              <Icon className="h-3.5 w-3.5 text-amber-700 dark:text-amber-300" aria-hidden="true" />
+              <Icon className="h-3.5 w-3.5 text-amber-800 dark:text-amber-300" aria-hidden="true" />
               {label}
             </button>
           ))}
@@ -233,7 +233,7 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
                       onClick={() => runShortcut(id)}
                       aria-label={label}
                       title={label}
-                      className="flex h-10 w-10 items-center justify-center rounded-full border border-[#C9A45C]/70 bg-[radial-gradient(circle_at_30%_25%,#FFF9EE,#EFE0C2)] text-[#B48A3C] shadow-[0_0_0_3px_rgba(212,167,90,0.10),0_4px_14px_rgba(184,146,88,0.18)] transition hover:border-[#D4A75A] hover:shadow-[0_0_0_4px_rgba(212,167,90,0.18),0_6px_18px_rgba(184,146,88,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 dark:border-[#C9A45C]/60 dark:bg-[radial-gradient(circle_at_30%_25%,#3B3420,#211D12)] dark:text-[#E7C27A] dark:shadow-[0_0_0_3px_rgba(212,167,90,0.08),0_0_18px_rgba(212,167,90,0.2)] dark:hover:border-[#E7C27A]/80 dark:hover:shadow-[0_0_0_4px_rgba(212,167,90,0.14),0_0_22px_rgba(212,167,90,0.32)] cursor-pointer sm:h-11 sm:w-11 md:h-12 md:w-12"
+                      className="flex h-10 w-10 items-center justify-center rounded-full border border-[#A17A3E] bg-[radial-gradient(circle_at_30%_25%,#FFF9EE,#EFE0C2)] text-[#865400] shadow-[0_0_0_3px_rgba(212,167,90,0.10),0_4px_14px_rgba(184,146,88,0.18)] transition hover:border-[#865400] hover:shadow-[0_0_0_4px_rgba(212,167,90,0.18),0_6px_18px_rgba(184,146,88,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#865400] dark:border-[#C9A45C]/60 dark:bg-[radial-gradient(circle_at_30%_25%,#3B3420,#211D12)] dark:text-[#E7C27A] dark:shadow-[0_0_0_3px_rgba(212,167,90,0.08),0_0_18px_rgba(212,167,90,0.2)] dark:hover:border-[#E7C27A]/80 dark:hover:shadow-[0_0_0_4px_rgba(212,167,90,0.14),0_0_22px_rgba(212,167,90,0.32)] cursor-pointer sm:h-11 sm:w-11 md:h-12 md:w-12"
                     >
                       <Icon className="h-[18px] w-[18px] sm:h-5 sm:w-5" aria-hidden="true" />
                     </button>
@@ -246,7 +246,7 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
                       </span>
                     )}
                   </div>
-                  <span className="mt-2 max-w-full whitespace-nowrap text-center text-[9px] font-medium text-stone-700 dark:text-zinc-200 sm:text-[10px]">
+                  <span className="mt-2 max-w-full whitespace-nowrap text-center text-[10px] font-semibold text-stone-800 dark:text-zinc-200 sm:text-[11px]">
                     {label}
                   </span>
                 </div>
@@ -261,11 +261,11 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
                 title={t.welcome.addShortcut}
                 aria-haspopup="dialog"
                 aria-expanded={shortcutPickerOpen}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-dashed border-[#C9A45C]/60 bg-transparent text-[#B48A3C] transition hover:border-[#D4A75A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 dark:border-[#C9A45C]/40 dark:text-[#E7C27A] dark:hover:border-[#E7C27A]/70 cursor-pointer sm:h-11 sm:w-11 md:h-12 md:w-12"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-dashed border-[#A17A3E] bg-transparent text-[#865400] transition hover:border-[#865400] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#865400] dark:border-[#C9A45C]/40 dark:text-[#E7C27A] dark:hover:border-[#E7C27A]/70 cursor-pointer sm:h-11 sm:w-11 md:h-12 md:w-12"
               >
                 <Plus className="h-[18px] w-[18px] sm:h-5 sm:w-5" aria-hidden="true" />
               </button>
-              <span className="mt-2 whitespace-nowrap text-center text-[9px] font-medium text-stone-700 dark:text-zinc-200 sm:text-[10px]">
+              <span className="mt-2 whitespace-nowrap text-center text-[10px] font-semibold text-stone-800 dark:text-zinc-200 sm:text-[11px]">
                 {t.welcome.addShortcut}
               </span>
             </div>
@@ -277,7 +277,7 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
               aria-label={t.welcome.addShortcut}
               className="absolute top-full z-40 mt-2 w-60 rounded-2xl border border-line-strong bg-surface p-1.5 shadow-[0_16px_44px_rgba(0,0,0,0.18)] dark:border-white/10"
             >
-              <p className="px-2.5 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-400 dark:text-zinc-500">
+              <p className="px-2.5 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-600 dark:text-zinc-500">
                 {t.welcome.addShortcut}
               </p>
               {availableShortcuts.map((id) => {
