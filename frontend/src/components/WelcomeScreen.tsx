@@ -153,13 +153,13 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
         className="pointer-events-none absolute inset-0 z-0"
         style={{
           background:
-            "radial-gradient(circle at 50% 42%, rgba(245, 198, 120, 0.24) 0%, rgba(250, 248, 245, 0) 60%)",
+            "radial-gradient(circle at 50% 44%, rgba(242, 194, 114, 0.25) 0%, rgba(250, 248, 245, 0) 62%)",
         }}
       />
       <HeritageBackground />
 
       {/* Floating top-right navigation, no topbar */}
-      <nav className="absolute right-4 top-4 z-30 flex items-center gap-4 text-sm text-stone-600 sm:right-6 sm:top-5 sm:gap-6">
+      <nav className="absolute right-4 top-4 z-20 flex items-center gap-4 text-sm font-medium text-stone-600 sm:right-6 sm:top-5 sm:gap-6">
         {navLinks.map((link) => (
           <a
             key={link.key}
@@ -169,6 +169,7 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
               navigate(link.to);
             }}
             className="text-[13px] font-medium text-stone-600 transition-colors hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 sm:text-sm"
+
           >
             {link.label}
           </a>
@@ -177,7 +178,7 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
       </nav>
 
       {/* Center hero */}
-      <div className="relative z-10 mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-[52rem] flex-col items-center justify-center px-4 pb-16 pt-24 sm:px-6">
+      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-[52rem] flex-col items-center justify-center px-4 pb-16 pt-24">
         <div className="relative flex items-center justify-center">
           <span
             aria-hidden="true"
@@ -188,13 +189,13 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
         {composer && <div className="mt-6 w-full sm:mt-7">{composer}</div>}
 
         {/* Quick-action pills */}
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
           {quickActions.map(({ id, label, icon: Icon, run }) => (
             <button
               key={id}
               type="button"
               onClick={run}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#E6D8C3] bg-[#FAF6EE]/90 px-3.5 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:bg-[#F3EAD8] hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#E6D8C3] bg-[#FAF6EE] px-3.5 py-1.5 text-xs font-medium text-stone-700 transition hover:bg-[#F3EAD8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 cursor-pointer"
             >
               <Icon className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
               {label}
@@ -214,11 +215,11 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
                     onClick={() => runShortcut(id)}
                     aria-label={label}
                     title={label}
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-stone-200/80 bg-white/90 text-stone-600 shadow-xs transition-all hover:-translate-y-0.5 hover:border-amber-300 hover:text-amber-700 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 cursor-pointer"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-stone-200/90 bg-white text-stone-700 shadow-xs transition hover:border-[#D4A75A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 cursor-pointer"
                   >
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </button>
-                  <span className="mt-1.5 max-w-full truncate text-center text-[11px] text-stone-500">
+                  <span className="mt-1.5 max-w-full truncate text-center text-[11px] text-stone-600">
                     {label}
                   </span>
                 </div>
@@ -233,11 +234,11 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
                 title={t.welcome.addShortcut}
                 aria-haspopup="dialog"
                 aria-expanded={shortcutPickerOpen}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-dashed border-stone-300 bg-white/90 text-stone-500 transition-colors hover:border-amber-400 hover:bg-white hover:text-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 cursor-pointer"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-dashed border-stone-300 bg-white text-stone-600 transition hover:border-[#D4A75A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 cursor-pointer"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
               </button>
-              <span className="mt-1.5 text-center text-[11px] text-stone-500">
+              <span className="mt-1.5 text-center text-[11px] text-stone-600">
                 {t.welcome.addShortcut}
               </span>
             </div>

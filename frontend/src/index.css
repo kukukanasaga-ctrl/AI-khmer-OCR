@@ -742,11 +742,11 @@
   display: inline-block;
   background-image: linear-gradient(
     180deg,
-    #fbf1c0 0%,
-    #f0cf72 28%,
-    #d9a531 52%,
-    #a97211 72%,
-    #e8c566 100%
+    #c69847 0%,
+    #b5893b 26%,
+    #9e722b 52%,
+    #b5893b 76%,
+    #c69847 100%
   );
   -webkit-background-clip: text;
   background-clip: text;

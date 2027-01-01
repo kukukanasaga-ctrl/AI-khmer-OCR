@@ -463,7 +463,7 @@ export default function ChatInput({
         isHome ? "w-auto px-4" : "w-9",
         value.trim() || attachments.length > 0
           ? isHome
-            ? "bg-amber-500/15 text-amber-700 hover:bg-amber-500/25 active:scale-95 dark:bg-amber-400/15 dark:text-amber-300"
+            ? "bg-[#D4A75A]/90 text-white hover:bg-[#C29345] active:scale-95"
             : "bg-amber-500 text-white shadow-sm hover:bg-amber-600 active:scale-95"
           : "cursor-not-allowed bg-black/[0.05] text-stone-400 dark:bg-white/[0.08] dark:text-zinc-500",
       )}
@@ -564,13 +564,13 @@ export default function ChatInput({
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
           className={cn(
-            "rgb-border group relative flex flex-col transition-[border-color,box-shadow,background-color]",
+            "group relative flex flex-col transition-[border-color,box-shadow,background-color]",
             isHome
               ? cn(
-                  "border border-stone-200/80 bg-white/95 px-4 py-2.5 shadow-[0_4px_24px_rgba(180,140,80,0.08)] focus-within:border-stone-300 focus-within:shadow-[0_6px_28px_rgba(180,140,80,0.14)] dark:border-white/10 dark:bg-[#18181B] dark:focus-within:border-white/20",
+                  "border border-[#E5D7C1] bg-white px-4 py-3 shadow-[0_8px_30px_rgba(180,140,80,0.10)] focus-within:border-[#D4A75A] focus-within:shadow-[0_10px_34px_rgba(180,140,80,0.16)] dark:border-white/10 dark:bg-[#18181B] dark:focus-within:border-white/20",
                   attachments.length > 0 ? "rounded-[28px]" : "rounded-[9999px]",
                 )
-              : "rounded-[24px] border border-stone-200/90 bg-white px-1 py-1 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_10px_30px_-12px_rgba(16,24,40,0.16)] focus-within:border-stone-300 focus-within:shadow-[0_1px_2px_rgba(16,24,40,0.05),0_16px_38px_-16px_rgba(16,24,40,0.22)] dark:border-white/10 dark:bg-[#18181B] dark:focus-within:border-white/20",
+              : "rgb-border rounded-[24px] border border-stone-200/90 bg-white px-1 py-1 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_10px_30px_-12px_rgba(16,24,40,0.16)] focus-within:border-stone-300 focus-within:shadow-[0_1px_2px_rgba(16,24,40,0.05),0_16px_38px_-16px_rgba(16,24,40,0.22)] dark:border-white/10 dark:bg-[#18181B] dark:focus-within:border-white/20",
             dragOver && "border-amber-500 ring-2 ring-amber-500/40 bg-amber-500/10",
           )}
         >
