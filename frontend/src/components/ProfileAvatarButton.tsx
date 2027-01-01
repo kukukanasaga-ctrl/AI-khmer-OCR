@@ -21,8 +21,16 @@ import { SUPPORTED_LANGUAGES } from "./LanguageDropdown";
 import { useTranslation } from "../i18n/useTranslation";
 import { cn } from "../lib/utils";
 
+interface ProfileAvatarButtonProps {
+  className?: string;
+  showNotificationsTrigger?: boolean;
+}
+
 /** The circular profile avatar and its account, language, theme, and notification menu. */
-export default function ProfileAvatarButton({ className }: { className?: string }) {
+export default function ProfileAvatarButton({
+  className,
+  showNotificationsTrigger = false,
+}: ProfileAvatarButtonProps) {
   const dispatch = useDispatch();
   const { t } = useTranslation();
   const { user, isAuthenticated, isGuest } = useSelector((s: RootState) => s.auth);
@@ -44,6 +52,7 @@ export default function ProfileAvatarButton({ className }: { className?: string 
   const [languagePosition, setLanguagePosition] = useState<{ left: number; top: number } | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const notificationTriggerRef = useRef<HTMLButtonElement>(null);
   const languageTriggerRef = useRef<HTMLButtonElement>(null);
   const languageFlyoutRef = useRef<HTMLDivElement>(null);
 
@@ -117,6 +126,13 @@ export default function ProfileAvatarButton({ className }: { className?: string 
     return true;
   };
 
+  const openNotifications = () => {
+    if (!openAccountFeature()) return;
+    setIsMenuOpen(false);
+    setIsLanguageOpen(false);
+    setAreNotificationsOpen(true);
+  };
+
   const toggleMenu = () => {
     setAreNotificationsOpen(false);
     setIsLanguageOpen(false);
@@ -142,7 +158,29 @@ export default function ProfileAvatarButton({ className }: { className?: string 
     "flex w-full items-center gap-2.5 rounded-xl border px-2.5 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/50";
 
   return (
-    <div ref={containerRef} className="relative inline-block">
+    <div ref={containerRef} className="relative inline-flex items-center gap-2">
+      {showNotificationsTrigger && (
+        <button
+          ref={notificationTriggerRef}
+          type="button"
+          onClick={openNotifications}
+          aria-label={t.topbar.notifications}
+          aria-haspopup="dialog"
+          aria-expanded={areNotificationsOpen}
+          title={t.topbar.notifications}
+          className="relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#C9A45C]/30 text-stone-600 transition hover:border-[#D4AF37]/60 hover:bg-[#D4AF37]/10 hover:text-[#8A641F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/60 dark:border-white/10 dark:text-zinc-300 dark:hover:border-[#D4AF37]/40 dark:hover:text-[#F3D789]"
+        >
+          <Bell className="h-4 w-4" aria-hidden="true" />
+          {unreadCount > 0 && (
+            <span
+              aria-hidden="true"
+              className="absolute -right-1 -top-1 min-w-4 rounded-full bg-[#D4AF37] px-1 text-center text-[9px] font-bold leading-4 text-[#211805]"
+            >
+              {unreadCount > 99 ? "99+" : unreadCount}
+            </span>
+          )}
+        </button>
+      )}
       <button
         ref={triggerRef}
         type="button"
@@ -182,12 +220,7 @@ export default function ProfileAvatarButton({ className }: { className?: string 
           <button
             type="button"
             role="menuitem"
-            onClick={() => {
-              if (!openAccountFeature()) return;
-              setIsMenuOpen(false);
-              setIsLanguageOpen(false);
-              setAreNotificationsOpen(true);
-            }}
+              onClick={openNotifications}
             className="group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors hover:bg-[#D4AF37]/10 hover:text-[#F3D789] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/50"
           >
             <Bell className="h-4 w-4 shrink-0 text-zinc-400 transition-colors group-hover:text-[#D4AF37]" aria-hidden="true" />
@@ -372,7 +405,7 @@ export default function ProfileAvatarButton({ className }: { className?: string 
       <NotificationCenter
         userId={userId}
         isOpen={areNotificationsOpen}
-        anchor={triggerRef.current}
+        anchor={notificationTriggerRef.current ?? triggerRef.current}
         onClose={closeNotifications}
       />
     </div>

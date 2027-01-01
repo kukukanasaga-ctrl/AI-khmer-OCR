@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { afterEach, describe, expect, it } from "vitest";
 import { setResponseLanguage } from "../features/chat/chatSlice";
@@ -23,5 +23,12 @@ describe("WelcomeScreen", () => {
     expect(screen.queryByRole("list")).toBeNull();
     expect(screen.queryByText(/Ask in Khmer or English/)).toBeNull();
     expect(screen.queryByText("Type a question, attach a file, or pick a suggestion below.")).toBeNull();
+  });
+
+  it("opens the subscription dialog from the profile utility bar", () => {
+    renderWelcome();
+    fireEvent.click(screen.getByRole("button", { name: "Upgrade" }));
+
+    expect(screen.getByRole("dialog", { name: "Subscription" })).toBeTruthy();
   });
 });

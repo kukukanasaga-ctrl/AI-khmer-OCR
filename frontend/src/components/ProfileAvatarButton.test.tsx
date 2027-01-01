@@ -47,7 +47,7 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-function renderProfileAvatar() {
+function renderProfileAvatar(showNotificationsTrigger = false) {
   const store = makeStore();
   store.dispatch(setResponseLanguage("en"));
   store.dispatch(setReplyLanguage("auto"));
@@ -64,7 +64,7 @@ function renderProfileAvatar() {
   }));
   render(
     <Provider store={store}>
-      <ProfileAvatarButton />
+      <ProfileAvatarButton showNotificationsTrigger={showNotificationsTrigger} />
     </Provider>,
   );
   return store;
@@ -119,6 +119,17 @@ describe("profile avatar menu", () => {
     fireEvent.click(avatar);
     fireEvent.mouseDown(document.body);
     expect(screen.queryByRole("menu", { name: topbar.account })).toBeNull();
+  });
+
+  it("opens notifications from the standalone header bell", () => {
+    renderProfileAvatar(true);
+    const { topbar } = TRANSLATIONS.en;
+    const notificationButton = screen.getByRole("button", { name: topbar.notifications });
+    expect(notificationButton.textContent).toContain("2");
+
+    fireEvent.click(notificationButton);
+
+    expect(screen.getByRole("dialog", { name: topbar.notifications })).toBeTruthy();
   });
 
   it("opens account settings from the Settings menu item", () => {

@@ -69,6 +69,7 @@ export interface TranslationSchema {
     account: string;
     tools: string;
     subscription: string;
+    upgrade: string;
     startNewChat: string;
     collapseSidebar: string;
     expandSidebar: string;
@@ -1170,6 +1171,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       account: "គណនី",
       tools: "ឧបករណ៍",
       subscription: "ការជាវ",
+      upgrade: "ដំឡើងកំណែ",
       startNewChat: "ចាប់ផ្តើមការសន្ទនាថ្មី",
       collapseSidebar: "បង្រួមរបារចំហៀង (Ctrl+B)",
       expandSidebar: "ពង្រីករបារចំហៀង",
@@ -2361,6 +2363,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       account: "Account",
       tools: "Tools",
       subscription: "Subscription",
+      upgrade: "Upgrade",
       startNewChat: "New chat",
       collapseSidebar: "Collapse sidebar (Ctrl+B)",
       expandSidebar: "Expand sidebar",
@@ -3552,6 +3555,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       account: "Compte",
       tools: "Outils",
       subscription: "Abonnement",
+      upgrade: "Mettre à niveau",
       startNewChat: "Nouvelle discussion",
       collapseSidebar: "Réduire la barre latérale (Ctrl+B)",
       expandSidebar: "Agrandir la barre latérale",
@@ -4743,6 +4747,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       account: "账户",
       tools: "工具",
       subscription: "订阅",
+      upgrade: "升级",
       startNewChat: "新建对话",
       collapseSidebar: "收起侧边栏 (Ctrl+B)",
       expandSidebar: "展开侧边栏",

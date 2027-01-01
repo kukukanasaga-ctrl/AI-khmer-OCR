@@ -9,6 +9,7 @@ import {
   Lightbulb,
   Newspaper,
   Plus,
+  Sparkles,
   X,
 } from "lucide-react";
 import type { RootState } from "../store";
@@ -179,9 +180,18 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
       />
       <SastraWaveBackground />
 
-      {/* Floating top-right account button, no topbar */}
-      <nav className="absolute right-3 top-3 z-20 flex items-center text-sm font-medium text-stone-600 dark:text-zinc-300 sm:right-4 sm:top-4">
-        <ProfileAvatarButton className="h-8 w-8 text-[11px]" />
+      {/* Compact account actions beside the profile */}
+      <nav className="absolute right-3 top-3 z-20 flex items-center gap-2 text-sm font-medium text-stone-600 dark:text-zinc-300 sm:right-4 sm:top-4">
+        <button
+          type="button"
+          onClick={() => setSubscriptionOpen(true)}
+          aria-label={t.nav.upgrade}
+          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-[#C9A45C]/45 bg-[#FFF9ED]/80 px-2.5 text-xs font-semibold text-stone-700 shadow-sm backdrop-blur-md transition hover:border-[#D4AF37]/70 hover:bg-[#F3EAD8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 dark:border-[#D4AF37]/35 dark:bg-[#161513]/85 dark:text-[#F3D789] dark:hover:bg-[#D4AF37]/10 sm:h-9 sm:px-3"
+        >
+          <Sparkles className="h-3.5 w-3.5 text-amber-700 dark:text-amber-300" aria-hidden="true" />
+          {t.nav.upgrade}
+        </button>
+        <ProfileAvatarButton className="h-8 w-8 text-[11px]" showNotificationsTrigger />
       </nav>
 
       {/* Center hero */}
