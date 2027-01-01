@@ -734,7 +734,7 @@
 }
 
 .welcome-sastra-logo .sastra-emblem {
-  height: 1.25rem;
+  height: 1.5rem;
 }
 
 .welcome-sastra-logo .sastra-wordmark {
@@ -952,7 +952,7 @@
 }
 
 .welcome-sastra-logo .sastra-letter {
-  background-image: linear-gradient(180deg, #f7e6a6 0%, #e0b953 52%, #c69847 100%);
+  background-image: linear-gradient(180deg, #b88732 0%, #d4a647 52%, #8f6221 100%);
 }
 
 .dark .welcome-sastra-logo .sastra-letter {

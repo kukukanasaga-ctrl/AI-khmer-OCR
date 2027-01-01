@@ -333,7 +333,7 @@ export default function ChatInput({
       className={cn(
         "shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 cursor-pointer",
         isHome
-          ? "flex h-8 w-8 bg-black/[0.04] text-stone-600 hover:bg-black/[0.08] hover:text-stone-900 dark:bg-white/[0.08] dark:text-zinc-300 dark:hover:bg-white/[0.13] dark:hover:text-white"
+          ? "flex h-8 w-8 bg-black/[0.04] text-stone-600 hover:bg-black/[0.08] hover:text-stone-900 dark:bg-white/[0.08] dark:text-zinc-300 dark:hover:bg-white/[0.13] dark:hover:text-white sm:h-9 sm:w-9 md:h-10 md:w-10"
           : "flex h-9 w-9 bg-black/[0.04] text-stone-600 hover:bg-black/[0.08] hover:text-stone-900 dark:bg-white/[0.08] dark:text-zinc-300 dark:hover:bg-white/[0.13] dark:hover:text-white",
       )}
       title={t.input.mentionTitle}
@@ -342,7 +342,7 @@ export default function ChatInput({
       aria-expanded={plusMenuOpen}
       data-plus-menu-trigger
     >
-      <Plus className={isHome ? "h-4 w-4" : "h-5 w-5"} aria-hidden="true" />
+      <Plus className={isHome ? "h-4 w-4 sm:h-[18px] sm:w-[18px] md:h-5 md:w-5" : "h-5 w-5"} aria-hidden="true" />
     </button>
   );
 
@@ -375,7 +375,7 @@ export default function ChatInput({
       className={cn(
         "chat-copy min-w-0 flex-1 resize-none bg-transparent px-1 py-1.5 leading-[1.55] text-stone-900 dark:text-[#F5F3EA] placeholder:text-stone-500 dark:placeholder:text-[#A3AA9E] focus:outline-none scrollbar-thin",
         isHome
-          ? "text-[13px] placeholder:text-stone-500 dark:placeholder:text-zinc-400"
+          ? "text-[14px] placeholder:text-stone-600 dark:placeholder:text-zinc-300 sm:text-[15px] md:text-base"
           : "chat-placeholder-anim text-[15.5px] sm:text-base",
       )}
     />
@@ -430,12 +430,12 @@ export default function ChatInput({
       onClick={() => fileRef.current?.click()}
       className={cn(
         "flex shrink-0 items-center justify-center rounded-full text-stone-500 transition-colors hover:bg-black/[0.06] hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 dark:text-zinc-300 dark:hover:bg-white/[0.08] dark:hover:text-white cursor-pointer",
-        isHome ? "h-8 w-8" : "h-9 w-9",
+        isHome ? "h-8 w-8 sm:h-9 sm:w-9 md:h-10 md:w-10" : "h-9 w-9",
       )}
       title={t.input.attachImages}
       aria-label={t.input.attachImages}
     >
-      <Paperclip className={isHome ? "h-4 w-4" : "h-[18px] w-[18px]"} />
+      <Paperclip className={isHome ? "h-4 w-4 sm:h-[18px] sm:w-[18px] md:h-5 md:w-5" : "h-[18px] w-[18px]"} />
     </button>
   );
 
@@ -445,7 +445,7 @@ export default function ChatInput({
       onClick={speech.listening ? speech.stop : speech.start}
       className={cn(
         "flex shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 cursor-pointer",
-        isHome ? "h-8 w-8" : "h-9 w-9",
+        isHome ? "h-8 w-8 sm:h-9 sm:w-9 md:h-10 md:w-10" : "h-9 w-9",
         speech.listening
           ? "animate-pulse bg-rose-500/15 text-rose-500 dark:text-rose-400"
           : "text-stone-500 hover:bg-black/[0.06] hover:text-stone-900 dark:text-zinc-300 dark:hover:bg-white/[0.08] dark:hover:text-white",
@@ -454,9 +454,9 @@ export default function ChatInput({
       aria-label={speech.listening ? t.input.stopListening : t.input.voiceInput}
     >
       {speech.listening ? (
-        <MicOff className={isHome ? "h-4 w-4" : "h-[18px] w-[18px]"} />
+        <MicOff className={isHome ? "h-4 w-4 sm:h-[18px] sm:w-[18px] md:h-5 md:w-5" : "h-[18px] w-[18px]"} />
       ) : (
-        <Mic className={isHome ? "h-4 w-4" : "h-[18px] w-[18px]"} />
+        <Mic className={isHome ? "h-4 w-4 sm:h-[18px] sm:w-[18px] md:h-5 md:w-5" : "h-[18px] w-[18px]"} />
       )}
     </button>
   );
@@ -467,7 +467,7 @@ export default function ChatInput({
       onClick={onStop}
       className={cn(
         "amber-cta flex items-center justify-center rounded-full transition-[filter,transform] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface cursor-pointer",
-        isHome ? "h-8 w-8" : "h-9 w-9",
+        isHome ? "h-8 w-8 sm:h-9 sm:w-9 md:h-10 md:w-10" : "h-9 w-9",
       )}
       title={t.input.stopGenerating}
       aria-label={t.input.stopGenerating}
@@ -480,8 +480,8 @@ export default function ChatInput({
       onClick={handleSubmit}
       disabled={!value.trim() && attachments.length === 0}
       className={cn(
-        "flex h-8 items-center justify-center rounded-full transition-[filter,transform,background-color,color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface cursor-pointer",
-        isHome ? "w-8 px-0" : "h-9 w-9",
+        "flex h-8 items-center justify-center rounded-full transition-[filter,transform,background-color,color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface cursor-pointer sm:h-9 md:h-10",
+        isHome ? "w-8 px-0 sm:w-9 md:w-10" : "h-9 w-9",
         value.trim() || attachments.length > 0
           ? isHome
             ? "bg-[#D4A75A]/90 text-[#231A0B] hover:bg-[#C29345] active:scale-95"
@@ -590,7 +590,7 @@ export default function ChatInput({
             "group relative flex flex-col transition-[border-color,box-shadow,background-color]",
             isHome
               ? cn(
-                  "border border-[#E5D7C1] bg-white/90 px-3 py-1 shadow-[0_8px_30px_rgba(180,140,80,0.10)] backdrop-blur-md focus-within:border-[#D4A75A] focus-within:shadow-[0_10px_34px_rgba(180,140,80,0.16)] dark:border-[#D4AF37]/30 dark:bg-[#161513]/80 dark:shadow-[0_8px_30px_rgba(0,0,0,0.22)] dark:focus-within:border-[#D4AF37]/60 dark:focus-within:shadow-[0_0_0_1px_rgba(212,175,55,0.12),0_10px_34px_rgba(212,175,55,0.12)]",
+                  "border border-[#C9A45C]/55 bg-white/90 px-3 py-1.5 shadow-[0_8px_30px_rgba(180,140,80,0.14)] backdrop-blur-md focus-within:border-[#D4A75A] focus-within:shadow-[0_10px_34px_rgba(180,140,80,0.22)] dark:border-[#D4AF37]/40 dark:bg-[#161513]/85 dark:shadow-[0_8px_30px_rgba(0,0,0,0.3)] dark:focus-within:border-[#D4AF37]/70 dark:focus-within:shadow-[0_0_0_1px_rgba(212,175,55,0.14),0_10px_34px_rgba(212,175,55,0.16)]",
                   attachments.length > 0 ? "rounded-[28px]" : "rounded-[9999px]",
                 )
               : "rgb-border rounded-[24px] border border-stone-200/90 bg-white px-1 py-1 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_10px_30px_-12px_rgba(16,24,40,0.16)] focus-within:border-stone-300 focus-within:shadow-[0_1px_2px_rgba(16,24,40,0.05),0_16px_38px_-16px_rgba(16,24,40,0.22)] dark:border-white/10 dark:bg-[#18181B] dark:focus-within:border-white/20",

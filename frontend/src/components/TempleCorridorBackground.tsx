@@ -55,7 +55,7 @@ export default memo(function TempleCorridorBackground() {
       <svg
         viewBox="0 0 1440 900"
         preserveAspectRatio="xMidYMid slice"
-        className="temple-corridor-art absolute inset-0 h-full w-full opacity-[0.16] dark:opacity-100"
+        className="temple-corridor-art absolute inset-0 h-full w-full opacity-[0.24] dark:opacity-100"
         fill="none"
       >
         <defs>
@@ -105,10 +105,10 @@ export default memo(function TempleCorridorBackground() {
         <ellipse cx="720" cy="556" rx="430" ry="280" fill="url(#temple-floor-glow)" />
       </svg>
       <div
-        className="absolute inset-0 bg-[radial-gradient(ellipse_48%_62%_at_50%_46%,rgba(212,175,55,0.08)_0%,rgba(7,8,8,0.14)_62%,rgba(5,6,7,0.38)_100%)] dark:bg-[radial-gradient(ellipse_48%_62%_at_50%_46%,rgba(18,16,12,0.14)_0%,rgba(7,8,8,0.24)_62%,rgba(5,6,7,0.56)_100%)]"
+        className="absolute inset-0 bg-[radial-gradient(ellipse_48%_62%_at_50%_46%,rgba(255,249,235,0.34)_0%,rgba(243,237,226,0.06)_62%,rgba(99,77,44,0.16)_100%)] dark:bg-[radial-gradient(ellipse_48%_62%_at_50%_46%,rgba(18,16,12,0.14)_0%,rgba(7,8,8,0.24)_62%,rgba(5,6,7,0.56)_100%)]"
       />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_25%_48%_at_0%_58%,rgba(196,151,82,0.08),transparent_85%),radial-gradient(ellipse_25%_48%_at_100%_58%,rgba(196,151,82,0.08),transparent_85%)] dark:bg-[radial-gradient(ellipse_25%_48%_at_0%_58%,rgba(196,151,82,0.18),transparent_85%),radial-gradient(ellipse_25%_48%_at_100%_58%,rgba(196,151,82,0.18),transparent_85%)]" />
-      <div className="absolute inset-0 bg-gradient-to-b from-black/5 via-transparent to-black/20 dark:from-black/15 dark:to-black/40" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#fff8eb]/10 via-transparent to-[#625033]/10 dark:from-black/15 dark:to-black/40" />
     </div>
   );
 });

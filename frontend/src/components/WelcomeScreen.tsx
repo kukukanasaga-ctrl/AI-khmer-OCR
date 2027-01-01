@@ -159,14 +159,14 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
   ];
 
   return (
-    <div className="relative flex min-h-full w-full flex-col overflow-x-hidden bg-[#FAF8F5] dark:bg-[#0B0D0A]">
+    <div className="relative flex min-h-full w-full flex-col overflow-x-hidden bg-[#F3EDE2] dark:bg-[#0B0D0A]">
       {/* Warm golden aura behind the hero */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0 dark:hidden"
         style={{
           background:
-            "radial-gradient(circle at 50% 44%, rgba(242, 194, 114, 0.25) 0%, rgba(250, 248, 245, 0) 62%)",
+            "radial-gradient(circle at 50% 44%, rgba(242, 194, 114, 0.3) 0%, rgba(243, 237, 226, 0) 62%)",
         }}
       />
       <div
@@ -181,69 +181,69 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
 
       {/* Floating top-right account button, no topbar */}
       <nav className="absolute right-3 top-3 z-20 flex items-center text-sm font-medium text-stone-600 dark:text-zinc-300 sm:right-4 sm:top-4">
-        <ProfileAvatarButton className="h-7 w-7 text-[10px]" />
+        <ProfileAvatarButton className="h-8 w-8 text-[11px]" />
       </nav>
 
       {/* Center hero */}
-      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-[36rem] flex-col items-center justify-center px-4 pb-16 pt-24 md:w-[min(42vw,36rem)]">
+      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-[40rem] flex-col items-center justify-center px-4 pb-16 pt-24 md:w-[min(max(40vw,30rem),40rem)]">
         <div className="relative flex items-center justify-center">
           <span
             aria-hidden="true"
-            className="absolute h-16 w-28 rounded-full bg-amber-400/20 blur-3xl dark:bg-amber-400/10"
+            className="absolute h-24 w-48 rounded-full bg-amber-400/20 blur-3xl dark:bg-amber-400/10"
           />
           <SastraLogo className="welcome-sastra-logo relative" />
         </div>
-        {composer && <div className="mt-5 w-full">{composer}</div>}
+        {composer && <div className="mt-6 w-full">{composer}</div>}
 
         {/* Quick-action pills */}
-        <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5">
+        <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2">
           {quickActions.map(({ id, label, icon: Icon, run }) => (
             <button
               key={id}
               type="button"
               onClick={run}
-              className="inline-flex items-center gap-1 rounded-full border border-[#C9A45C]/30 bg-[#FAF6EE]/80 px-2.5 py-1 text-[10px] font-medium text-stone-700 backdrop-blur-sm transition hover:bg-[#F3EAD8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 dark:border-[#D4AF37]/25 dark:bg-black/25 dark:text-zinc-200 dark:hover:bg-white/[0.08] cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#C9A45C]/40 bg-[#FFFDF8]/80 px-3 py-1.5 text-xs font-medium text-stone-700 shadow-sm backdrop-blur-sm transition hover:bg-[#F3EAD8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 dark:border-[#D4AF37]/30 dark:bg-black/35 dark:text-zinc-100 dark:hover:bg-white/[0.08] cursor-pointer"
             >
-              <Icon className="h-3 w-3 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+              <Icon className="h-3.5 w-3.5 text-amber-700 dark:text-amber-300" aria-hidden="true" />
               {label}
             </button>
           ))}
         </div>
 
         {/* Pinned shortcuts + Add shortcut */}
-        <div ref={shortcutRootRef} className="relative mt-4 flex flex-col items-center">
-          <div className="flex flex-wrap items-start justify-center gap-x-0 gap-y-4">
+        <div ref={shortcutRootRef} className="relative mt-5 flex flex-col items-center">
+          <div className="flex flex-wrap items-start justify-center gap-x-0 gap-y-5 sm:gap-x-1 md:gap-x-2">
             {pinnedShortcuts.map((id) => {
               const { label, icon: Icon, pro } = shortcutMeta[id];
               return (
-                <div key={id} className="flex w-[54px] flex-col items-center">
+                <div key={id} className="flex w-[54px] flex-col items-center sm:w-[58px] md:w-16">
                   <div className="relative">
                     <button
                       type="button"
                       onClick={() => runShortcut(id)}
                       aria-label={label}
                       title={label}
-                      className="flex h-10 w-10 items-center justify-center rounded-full border border-[#C9A45C]/70 bg-[radial-gradient(circle_at_30%_25%,#FFF9EE,#EFE0C2)] text-[#B48A3C] shadow-[0_0_0_3px_rgba(212,167,90,0.10),0_4px_14px_rgba(184,146,88,0.18)] transition hover:border-[#D4A75A] hover:shadow-[0_0_0_4px_rgba(212,167,90,0.18),0_6px_18px_rgba(184,146,88,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 dark:border-[#C9A45C]/60 dark:bg-[radial-gradient(circle_at_30%_25%,#3B3420,#211D12)] dark:text-[#E7C27A] dark:shadow-[0_0_0_3px_rgba(212,167,90,0.08),0_0_18px_rgba(212,167,90,0.2)] dark:hover:border-[#E7C27A]/80 dark:hover:shadow-[0_0_0_4px_rgba(212,167,90,0.14),0_0_22px_rgba(212,167,90,0.32)] cursor-pointer"
+                      className="flex h-10 w-10 items-center justify-center rounded-full border border-[#C9A45C]/70 bg-[radial-gradient(circle_at_30%_25%,#FFF9EE,#EFE0C2)] text-[#B48A3C] shadow-[0_0_0_3px_rgba(212,167,90,0.10),0_4px_14px_rgba(184,146,88,0.18)] transition hover:border-[#D4A75A] hover:shadow-[0_0_0_4px_rgba(212,167,90,0.18),0_6px_18px_rgba(184,146,88,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 dark:border-[#C9A45C]/60 dark:bg-[radial-gradient(circle_at_30%_25%,#3B3420,#211D12)] dark:text-[#E7C27A] dark:shadow-[0_0_0_3px_rgba(212,167,90,0.08),0_0_18px_rgba(212,167,90,0.2)] dark:hover:border-[#E7C27A]/80 dark:hover:shadow-[0_0_0_4px_rgba(212,167,90,0.14),0_0_22px_rgba(212,167,90,0.32)] cursor-pointer sm:h-11 sm:w-11 md:h-12 md:w-12"
                     >
-                      <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+                      <Icon className="h-[18px] w-[18px] sm:h-5 sm:w-5" aria-hidden="true" />
                     </button>
                     {pro && (
                       <span
                         aria-hidden="true"
-                        className="absolute -right-3 -top-1 rounded-full border border-[#F5E3B8] bg-gradient-to-b from-[#F3D592] to-[#DFAF5A] px-1.5 py-[2px] text-[8px] font-bold leading-none tracking-[0.08em] text-[#3B2A0C] shadow-[0_2px_6px_rgba(184,146,88,0.45)]"
+                        className="absolute -right-3 -top-1 rounded-full border border-[#F5E3B8] bg-gradient-to-b from-[#F3D592] to-[#DFAF5A] px-1.5 py-[2px] text-[8px] font-bold leading-none tracking-[0.08em] text-[#3B2A0C] shadow-[0_2px_6px_rgba(184,146,88,0.45)] sm:text-[9px]"
                       >
                         PRO
                       </span>
                     )}
                   </div>
-                  <span className="mt-1.5 max-w-full whitespace-nowrap text-center text-[8px] font-medium text-stone-600 dark:text-zinc-300">
+                  <span className="mt-2 max-w-full whitespace-nowrap text-center text-[9px] font-medium text-stone-700 dark:text-zinc-200 sm:text-[10px]">
                     {label}
                   </span>
                 </div>
               );
             })}
 
-            <div className="flex w-[54px] flex-col items-center">
+            <div className="flex w-[54px] flex-col items-center sm:w-[58px] md:w-16">
               <button
                 type="button"
                 onClick={() => setShortcutPickerOpen((open) => !open)}
@@ -251,11 +251,11 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
                 title={t.welcome.addShortcut}
                 aria-haspopup="dialog"
                 aria-expanded={shortcutPickerOpen}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-dashed border-[#C9A45C]/60 bg-transparent text-[#B48A3C] transition hover:border-[#D4A75A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 dark:border-[#C9A45C]/40 dark:text-[#E7C27A] dark:hover:border-[#E7C27A]/70 cursor-pointer"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-dashed border-[#C9A45C]/60 bg-transparent text-[#B48A3C] transition hover:border-[#D4A75A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 dark:border-[#C9A45C]/40 dark:text-[#E7C27A] dark:hover:border-[#E7C27A]/70 cursor-pointer sm:h-11 sm:w-11 md:h-12 md:w-12"
               >
-                <Plus className="h-[18px] w-[18px]" aria-hidden="true" />
+                <Plus className="h-[18px] w-[18px] sm:h-5 sm:w-5" aria-hidden="true" />
               </button>
-              <span className="mt-1.5 whitespace-nowrap text-center text-[8px] font-medium text-stone-600 dark:text-zinc-300">
+              <span className="mt-2 whitespace-nowrap text-center text-[9px] font-medium text-stone-700 dark:text-zinc-200 sm:text-[10px]">
                 {t.welcome.addShortcut}
               </span>
             </div>
