@@ -46,7 +46,6 @@ import { cn, formatConversationDate } from "../../lib/utils";
 import { fmt, navigate } from "../../lib/route";
 import { API_BASE, authHeaders } from "../../config/api";
 import { GenerateDocModal } from "../../components/GenerateDocModal";
-import AppLauncher from "../../components/AppLauncher";
 import {
   apiErrorMessage,
   useCreateFolderMutation,
@@ -414,9 +413,6 @@ export default function FilesView({ folderId }: { folderId?: string }) {
           <FolderFiles key={current.id} folder={current} />
         ) : (
           <div className="relative flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
-            <div className="absolute left-4 top-4 z-10">
-              <AppLauncher />
-            </div>
             <FolderOpen className="h-10 w-10 text-amber-700/70 dark:text-[#DFB646]/60" aria-hidden="true" />
             <h1 className="font-heading text-xl font-semibold text-stone-900 dark:text-[#F5F3EA]">{t.files.navMyFiles}</h1>
             <p className="max-w-md font-khmer text-[15px] leading-relaxed text-stone-600 dark:text-[#A3AA9E]">{t.files.folderNotFound}</p>
@@ -532,8 +528,6 @@ function Breadcrumb({ folder, label }: { folder?: WorkspaceFolder; label?: strin
   const current = folder?.name ?? label;
   return (
     <div className="mb-3 flex min-w-0 items-center">
-      {/* mr-3 offsets the back button's -ml-2. */}
-      <AppLauncher className="mr-3" />
       <nav aria-label={t.files.breadcrumb} className="flex min-w-0 items-center gap-1.5 text-[13px] text-stone-600 dark:text-[#A3AA9E]">
         <button
           type="button"
@@ -1336,7 +1330,6 @@ function FilesHome({ folders, loading }: { folders: WorkspaceFolder[]; loading: 
         {/* ── Top bar: title + search + actions ── */}
         <header className="flex items-center justify-between gap-3 sm:flex-wrap">
           <div className="flex min-w-0 items-center gap-2.5">
-            <AppLauncher />
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gold/15 text-amber-700 dark:text-gold">
               <FileText className="h-5 w-5" />
             </div>

@@ -16,7 +16,6 @@ import { navigate } from "../lib/route";
 import { cn } from "../lib/utils";
 import { setMode } from "../features/modes/modesSlice";
 import { loadNickname } from "../features/personalization/personalization";
-import AppLauncher from "./AppLauncher";
 import ProfileAvatarButton from "./ProfileAvatarButton";
 
 interface WelcomeScreenProps {
@@ -171,7 +170,6 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
             {link.label}
           </a>
         ))}
-        <AppLauncher className="ml-1" menuAlign="right" plain />
         <ProfileAvatarButton className="ml-1" />
       </nav>
 

@@ -28,7 +28,6 @@ import { toast } from "react-hot-toast";
 import { API_BASE, authHeaders } from "../../config/api";
 import type { Locale } from "../../i18n/translations";
 import { useTranslation } from "../../i18n/useTranslation";
-import AppLauncher from "../../components/AppLauncher";
 import { navigate } from "../../lib/route";
 import { cn } from "../../lib/utils";
 
@@ -1332,8 +1331,6 @@ export default function NewsPanel() {
           {/* ── Top Bar: Title + Search ── */}
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
-              {/* This page has its own header, so it carries its own app launcher. */}
-              <AppLauncher />
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gold/15 text-amber-700 dark:text-gold">
                 <Newspaper className="h-5 w-5" />
               </div>

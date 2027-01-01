@@ -13,7 +13,6 @@ import heroImage from "../../assets/background/angkor-wat-sanctuary.webp";
 import { cn } from "../../lib/utils";
 import { fmt, navigate } from "../../lib/route";
 import { useTranslation } from "../../i18n/useTranslation";
-import AppLauncher from "../../components/AppLauncher";
 import { useGetMajorQuery, useListMajorsQuery, useListTopicsQuery, type LessonLanguage, type Major, type RoadmapNode } from "./learningApi";
 import { continueLesson, isLesson, label, lessonsAfter, pathTo } from "./roadmap";
 import { lessonsThisWeek, readDone, readGoal, readRecent, saveGoal } from "./progress";
@@ -175,7 +174,6 @@ export function MajorsHome() {
     <div className="h-full min-h-0 overflow-y-auto bg-basalt scrollbar-thin">
       <div className="mx-auto w-full max-w-[1440px] px-4 pb-10 sm:px-6 lg:px-8">
         <header className="sticky top-0 z-20 -mx-4 flex flex-wrap items-center gap-3 border-b border-black/5 bg-basalt/90 px-4 py-4 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 dark:border-white/[0.06]">
-          <AppLauncher />
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-500/30 bg-gradient-to-br from-amber-500/20 to-amber-700/5 text-amber-600 dark:text-amber-400">
             <GraduationCap className="h-5 w-5" aria-hidden="true" />
           </div>
