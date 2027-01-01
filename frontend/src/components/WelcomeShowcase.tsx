@@ -6,6 +6,7 @@ import { useTranslation } from "../i18n/useTranslation";
 import { navigate } from "../lib/route";
 import { cn } from "../lib/utils";
 import { useListAllFilesQuery } from "../features/workspace/workspaceApi";
+import { Thumb } from "../features/workspace/DocThumb";
 import type { WorkspaceFile } from "../features/workspace/types";
 import { useListMajorsQuery, type Major } from "../features/learning/learningApi";
 import { majorThumbnail } from "../features/learning/thumbnail";
@@ -47,16 +48,6 @@ type HomeStory = {
   image_url?: string;
   language?: string;
 };
-
-function hash(text: string): number {
-  let n = 0;
-  for (const ch of text) n = (n * 31 + ch.charCodeAt(0)) >>> 0;
-  return n;
-}
-
-function docImage(file: WorkspaceFile): string {
-  return CARD_IMAGES[hash(file.id) % CARD_IMAGES.length];
-}
 
 function fileTypeLabel(mime: string, name: string): string {
   if (mime === "application/pdf") return "PDF";
@@ -156,13 +147,9 @@ function DocCard({ file, locale }: { file: WorkspaceFile; locale: string }) {
   return (
     <button type="button" onClick={() => navigate({ name: "files" })} className={CARD_CLASS}>
       <div className="relative aspect-[16/9] shrink-0 overflow-hidden bg-raised">
-        <img
-          src={docImage(file)}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-        />
+        <div className="h-full w-full transition-transform duration-500 group-hover:scale-105">
+          <Thumb file={file} fit="cover" className="h-full w-full" />
+        </div>
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-black/25" aria-hidden="true" />
         <span className="absolute left-3 top-3 inline-flex items-center rounded-md border border-gold/50 bg-black/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-200 backdrop-blur-sm">
           {fileTypeLabel(file.mime_type, file.name)}

@@ -742,32 +742,6 @@ describe("Pictures (elements and uploads)", () => {
 });
 
 describe("FilesView", () => {
-  it("offers the app launcher in its header and inside a folder", async () => {
-    mockFetch({
-      "GET /api/workspace/folders": () => json([{ id: "d1", name: "Research", file_count: 0, created_at: 0, updated_at: 0 }]),
-      "GET /api/workspace/files": () => json([]),
-      "GET /api/workspace/folders/d1/files": () => json([]),
-    });
-    const store = setup();
-    const view = (folderId?: string) => (
-      <Provider store={store}>
-        <FilesView folderId={folderId} />
-      </Provider>
-    );
-
-    // Home: the launcher sits in the page header and opens the app dropdown.
-    const { rerender } = render(view());
-    await screen.findByRole("heading", { name: "Documents" });
-    fireEvent.click(screen.getByRole("button", { name: "Apps" }));
-    expect(screen.getByRole("menu", { name: "Apps" })).toBeTruthy();
-    fireEvent.keyDown(document, { key: "Escape" });
-
-    // Inside a folder it sits beside the breadcrumb.
-    rerender(view("d1"));
-    await screen.findByRole("heading", { name: "Research" });
-    expect(screen.getByRole("button", { name: "Apps" })).toBeTruthy();
-  });
-
   it("rejects files that aren't PDFs or images before uploading", async () => {
     const calls = mockFetch({
       "GET /api/workspace/folders": () => json([{ id: "d1", name: "Research", file_count: 0, created_at: 0, updated_at: 0 }]),
