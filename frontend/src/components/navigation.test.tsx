@@ -30,39 +30,15 @@ describe("WelcomeScreen", () => {
       </Provider>,
     );
 
-  it("shows the logo and clean top-right navigation without a greeting", () => {
+  it("shows the logo and the account button with no top navigation links", () => {
     const { container } = renderWelcome();
     expect(screen.queryByRole("list")).toBeNull();
     expect(screen.queryByRole("heading")).toBeNull();
     expect(container.querySelector(".sastra-logo")).toBeTruthy();
 
     const nav = screen.getByRole("navigation");
-    for (const name of ["Documents", "Learning", "News"]) {
-      expect(within(nav).getByRole("link", { name })).toBeTruthy();
-    }
+    expect(within(nav).queryAllByRole("link")).toHaveLength(0);
     expect(within(nav).getByRole("button", { name: "User Account" })).toBeTruthy();
-  });
-
-  it("hides the News link for guests", () => {
-    const guest: UserProfile = { ...member, id: "guest-1", role: "guest", name: "Guest" };
-    const store = makeStore();
-    store.dispatch(setResponseLanguage("en"));
-    store.dispatch(setAuthCredentials({ user: guest, token: "guest", isGuest: true }));
-    renderWelcome(store);
-    const nav = screen.getByRole("navigation");
-    expect(within(nav).queryByRole("link", { name: "News" })).toBeNull();
-    expect(within(nav).getByRole("link", { name: "Documents" })).toBeTruthy();
-  });
-
-  it("opens each app from the top-right text links", () => {
-    renderWelcome();
-    const nav = screen.getByRole("navigation");
-    fireEvent.click(within(nav).getByRole("link", { name: "Documents" }));
-    expect(window.location.hash).toBe("#/files");
-    fireEvent.click(within(nav).getByRole("link", { name: "Learning" }));
-    expect(window.location.hash).toBe("#/learn");
-    fireEvent.click(within(nav).getByRole("link", { name: "News" }));
-    expect(window.location.hash).toBe("#/news");
   });
 
   it("opens the account page from the avatar, and sign-in for guests", () => {

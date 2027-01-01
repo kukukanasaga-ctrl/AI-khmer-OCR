@@ -139,12 +139,6 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
     },
   ];
 
-  const navLinks: { key: string; label: string; to: Parameters<typeof navigate>[0] }[] = [
-    { key: "files", label: t.files.navMyFiles, to: { name: "files" } },
-    { key: "learn", label: t.nav.learning, to: { name: "learn" } },
-    ...(canSeeNews ? [{ key: "news", label: t.nav.news, to: { name: "news" } as const }] : []),
-  ];
-
   return (
     <div className="relative flex min-h-full w-full flex-col overflow-x-hidden bg-[#FAF8F5] dark:bg-[#0B0D0A]">
       {/* Warm golden aura behind the hero */}
@@ -166,22 +160,8 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
       />
       <HeritageBackground />
 
-      {/* Floating top-right navigation, no topbar */}
-      <nav className="absolute right-4 top-4 z-20 flex items-center gap-4 text-sm font-medium text-stone-600 dark:text-zinc-300 sm:right-6 sm:top-5 sm:gap-6">
-        {navLinks.map((link) => (
-          <a
-            key={link.key}
-            href={`#/${link.key}`}
-            onClick={(e) => {
-              e.preventDefault();
-              navigate(link.to);
-            }}
-            className="text-[13px] font-medium text-stone-600 transition-colors hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 dark:text-zinc-300 dark:hover:text-white sm:text-sm"
-
-          >
-            {link.label}
-          </a>
-        ))}
+      {/* Floating top-right account button, no topbar */}
+      <nav className="absolute right-4 top-4 z-20 flex items-center text-sm font-medium text-stone-600 dark:text-zinc-300 sm:right-6 sm:top-5">
         <ProfileAvatarButton className="h-8 w-8 text-[11px]" />
       </nav>
 
