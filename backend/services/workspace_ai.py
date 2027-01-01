@@ -25,7 +25,7 @@ from google.genai import types
 
 from config import settings
 from services import workspace_files
-from services.gemini_config import build_generate_config
+from services.gemini_config import VISION_FALLBACK_MODELS, build_generate_config
 from services.workspace_content import (
     ALIGNS,
     BLOCK_TYPES,
@@ -462,19 +462,24 @@ async def transcribe_in_bands(
 def attempt_plan() -> List[tuple]:
     """The models to try for one page, in order, each with its time limit.
 
-    When TRANSCRIPTION_MODEL is a stronger (and often busier) model than
-    GEMINI_MODEL, a page that fails or is too slow on it is retried once on
-    GEMINI_MODEL, so a busy or misconfigured model never makes an upload fail.
-    With a single model, the page is simply retried once. Through Coarena, the same goes for
-    COARENA_TRANSCRIPTION_MODEL and COARENA_MODEL.
+    On Gemini, tries TRANSCRIPTION_MODEL, then GEMINI_MODEL, then the same
+    vision fallback models chat uses (VISION_FALLBACK_MODELS), so a model
+    that is busy, misconfigured, or out of daily quota falls back cleanly
+    to another model with remaining quota. Through Coarena, tries
+    COARENA_TRANSCRIPTION_MODEL then COARENA_MODEL (or retries the single
+    configured model once).
     """
     if settings.transcribes_with_coarena:
         primary, fallback = settings.coarena_transcription_model_name, settings.coarena_model
-    else:
-        primary, fallback = settings.transcription_model_name, settings.gemini_model
-    if fallback and fallback != primary:
-        return [(primary, PRIMARY_TIMEOUT_SECONDS), (fallback, PAGE_TIMEOUT_SECONDS)]
-    return [(primary, PAGE_TIMEOUT_SECONDS), (primary, PAGE_TIMEOUT_SECONDS)]
+        if fallback and fallback != primary:
+            return [(primary, PRIMARY_TIMEOUT_SECONDS), (fallback, PAGE_TIMEOUT_SECONDS)]
+        return [(primary, PAGE_TIMEOUT_SECONDS), (primary, PAGE_TIMEOUT_SECONDS)]
+
+    primary, fallback = settings.transcription_model_name, settings.gemini_model
+    models = list(dict.fromkeys(m for m in (primary, fallback, *VISION_FALLBACK_MODELS) if m))
+    if len(models) == 1:
+        return [(models[0], PAGE_TIMEOUT_SECONDS), (models[0], PAGE_TIMEOUT_SECONDS)]
+    return [(models[0], PRIMARY_TIMEOUT_SECONDS), *((m, PAGE_TIMEOUT_SECONDS) for m in models[1:])]
 
 
 async def _transcribe_with_retry(part: PagePart, page_no: int, page_total: int) -> Dict[str, Any]:

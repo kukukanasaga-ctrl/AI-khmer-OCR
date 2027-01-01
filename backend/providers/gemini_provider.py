@@ -11,7 +11,7 @@ from google.genai import types
 from config import settings
 from providers.base import BaseProvider
 from prompts.builder import prompt_builder
-from services.gemini_config import DEFAULT_GEMINI_MODEL, build_generate_config, is_rate_limited
+from services.gemini_config import DEFAULT_GEMINI_MODEL, VISION_FALLBACK_MODELS, build_generate_config, is_rate_limited
 from services.tool_runner import run_with_tools
 
 logger = logging.getLogger("cambo.providers.gemini")
@@ -64,7 +64,7 @@ class GeminiProvider(BaseProvider):
         # Images, and the tutor's lessons (written once, then kept for every learner), need the
         # strongest fallbacks; chat falls back to the light models first, which have more free quota.
         if has_images or mode == "learn":
-            models = [self._model, "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemma-4-31b-it"]
+            models = [self._model, *VISION_FALLBACK_MODELS]
         else:
             models = [self._model, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemma-4-31b-it", "gemini-3.6-flash", "gemini-3.8-flash"]
         return list(dict.fromkeys(models))

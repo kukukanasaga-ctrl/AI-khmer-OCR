@@ -16,6 +16,12 @@ LIGHTWEIGHT_FALLBACK_MODELS = (
     "gemini-3.6-flash",
     "gemini-3.8-flash",
 )
+VISION_FALLBACK_MODELS = (
+    "gemini-3.8-flash",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash-lite",
+    "gemma-4-31b-it",
+)
 RATE_LIMIT_MARKERS = (
     "429", "resource_exhausted", "quota", "rate limit", "ratelimit",
     "too many requests", "overloaded", "high demand", "unavailable",

@@ -343,7 +343,7 @@ def test_busy_ai_service_marks_file_failed_after_one_retry(client):
     assert f["file"]["status"] == "failed"
     assert f["file"]["error"] == "Transcription failed: the AI service is busy, try again."
     assert f["file"]["progress"] is None and f["content"] is None
-    assert len(client.fake.calls) == 2  # tried, retried once, gave up
+    assert len(client.fake.calls) == len(workspace_ai.attempt_plan())  # tried every model in the fallback plan, gave up
 
     # A transient failure is retried and the file still succeeds.
     client.fake.calls.clear()
@@ -381,10 +381,10 @@ def _daily_quota_error(retry_delay="28352s"):
 
 
 @pytest.mark.parametrize("models, tried", [
-    # Quotas are per model, so the other model is still worth one try...
-    (("gemini-strong", "gemini-light"), ["gemini-strong", "gemini-light"]),
-    # ...but the same model a few seconds later is not.
-    (("gemini-light", "gemini-light"), ["gemini-light"]),
+    # Quotas are per model, so every distinct model in the fallback chain is tried once...
+    (("gemini-strong", "gemini-light"), ["gemini-strong", "gemini-light", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemma-4-31b-it"]),
+    # ...without repeating the primary model when it matches the default model.
+    (("gemini-light", "gemini-light"), ["gemini-light", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemma-4-31b-it"]),
 ])
 def test_a_used_up_daily_quota_says_when_to_come_back(client, monkeypatch, models, tried):
     _setup_models(monkeypatch, *models)
@@ -397,6 +397,19 @@ def test_a_used_up_daily_quota_says_when_to_come_back(client, monkeypatch, model
     assert f["file"]["status"] == "failed"
     assert f["file"]["error"] == "Transcription failed: the daily AI quota is used up. Try again in about 8 hours."
     assert [c["model"] for c in client.fake.calls] == tried
+
+
+def test_daily_quota_on_primary_model_falls_back_to_vision_models(client, monkeypatch):
+    _setup_models(monkeypatch, "gemini-light", "gemini-light")
+    _, h = _user("alice@example.com")
+    folder = _folder(client, h)
+    client.fake.fail_with = _daily_quota_error()
+    client.fake.fail_times = 1  # primary is out of daily quota; first vision fallback succeeds
+    fid = _upload(client, h, folder["id"], _png()).json()["id"]
+
+    f = client.get(f"{API}/files/{fid}", headers=h).json()
+    assert f["file"]["status"] == "ready"
+    assert [c["model"] for c in client.fake.calls] == ["gemini-light", "gemini-3.8-flash"]
 
 
 def test_one_failing_pdf_page_fails_the_file(client, monkeypatch):
@@ -415,7 +428,7 @@ def test_one_failing_pdf_page_fails_the_file(client, monkeypatch):
     f = client.get(f"{API}/files/{fid}", headers=h).json()["file"]
     assert f["status"] == "failed" and f["progress"] is None
     assert f["error"] == "Transcription failed: the AI returned an unreadable result for page 2."
-    assert calls.count(2) == 2  # the failing page was retried once
+    assert calls.count(2) == len(workspace_ai.attempt_plan())  # the failing page tried every model in the plan
 
 
 def test_missing_api_key_fails_with_clear_message(client, monkeypatch):
