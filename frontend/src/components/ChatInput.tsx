@@ -578,7 +578,10 @@ export default function ChatInput({
           className={cn(
             "group relative flex flex-col transition-[border-color,box-shadow,background-color]",
             isHome
-              ? "rounded-[9999px] border border-stone-200/90 bg-white px-2 py-1.5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_10px_28px_-10px_rgba(16,24,40,0.14)] focus-within:border-stone-300 focus-within:shadow-[0_1px_2px_rgba(16,24,40,0.05),0_14px_32px_-12px_rgba(16,24,40,0.2)] dark:border-white/10 dark:bg-[#18181B] dark:focus-within:border-white/20"
+              ? cn(
+                  "border border-stone-200/90 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04),0_10px_28px_-10px_rgba(16,24,40,0.14)] focus-within:border-stone-300 focus-within:shadow-[0_1px_2px_rgba(16,24,40,0.05),0_14px_32px_-12px_rgba(16,24,40,0.2)] dark:border-white/10 dark:bg-[#18181B] dark:focus-within:border-white/20",
+                  attachments.length > 0 ? "rounded-[28px] px-2 py-2" : "rounded-[9999px] px-2 py-1.5",
+                )
               : "rounded-[24px] border border-stone-200/90 bg-white px-1 py-1 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_10px_30px_-12px_rgba(16,24,40,0.16)] focus-within:border-stone-300 focus-within:shadow-[0_1px_2px_rgba(16,24,40,0.05),0_16px_38px_-16px_rgba(16,24,40,0.22)] dark:border-white/10 dark:bg-[#18181B] dark:focus-within:border-white/20",
             dragOver && "border-amber-500 ring-2 ring-amber-500/40 bg-amber-500/10",
           )}
@@ -587,7 +590,7 @@ export default function ChatInput({
             <div
               className={cn(
                 "absolute inset-2 z-30 flex items-center justify-center border border-dashed border-gold/70 bg-surface/95 text-sm font-semibold text-amber-800 dark:text-gold backdrop-blur-md pointer-events-none",
-                isHome ? "rounded-full" : "rounded-[20px]",
+                isHome && attachments.length === 0 ? "rounded-full" : "rounded-[20px]",
               )}
             >
               <Paperclip className="mr-2 h-4 w-4" />
@@ -624,7 +627,7 @@ export default function ChatInput({
 
           {/* Image Attachments Tray */}
           {attachments.length > 0 && (
-            <div className="mb-2 flex flex-wrap gap-2 pt-0.5 z-10 px-1">
+            <div className={cn("z-10 flex flex-wrap gap-2 px-1", isHome ? "mb-1.5 pt-0.5" : "mb-2 pt-0.5")}>
               {attachments.map((att) => (
                 <div
                   key={att.id}
