@@ -71,9 +71,9 @@ describe("ChatSidebar", () => {
     setup();
 
     expect(screen.getByText("Sastra AI")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "New thread" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Search threads" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Add notebook" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "New conversation" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Search conversations" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Add document" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Khmer Empire" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Translate this Khmer phrase" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Settings" })).toBeTruthy();
@@ -88,7 +88,7 @@ describe("ChatSidebar", () => {
     fireEvent.click(screen.getByRole("button", { name: /Collapse sidebar/ }));
     expect(onCollapse).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(screen.getByRole("button", { name: "New thread" }));
+    fireEvent.click(screen.getByRole("button", { name: "New conversation" }));
     expect(onNewChat).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole("button", { name: "Translate this Khmer phrase" }));
@@ -100,8 +100,8 @@ describe("ChatSidebar", () => {
   it("filters recent threads with the search field", () => {
     setup();
 
-    fireEvent.click(screen.getByRole("button", { name: "Search threads" }));
-    const search = screen.getByRole("searchbox", { name: "Search threads" });
+    fireEvent.click(screen.getByRole("button", { name: "Search conversations" }));
+    const search = screen.getByRole("searchbox", { name: "Search conversations" });
     fireEvent.change(search, { target: { value: "Angkor" } });
 
     expect(screen.getByRole("button", { name: "Explain Angkor Wat history" })).toBeTruthy();
@@ -111,7 +111,7 @@ describe("ChatSidebar", () => {
   it("renames and deletes a saved thread from its menu", () => {
     const { store } = setup();
 
-    fireEvent.click(screen.getByRole("button", { name: "Thread actions: Translate this Khmer phrase" }));
+    fireEvent.click(screen.getByRole("button", { name: "Conversation actions: Translate this Khmer phrase" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Rename" }));
     const input = screen.getByRole("textbox", { name: "Rename" });
     fireEvent.change(input, { target: { value: "Khmer translation" } });
@@ -119,7 +119,7 @@ describe("ChatSidebar", () => {
 
     expect(store.getState().conversations.list.some((c) => c.title === "Khmer translation")).toBe(true);
 
-    fireEvent.click(screen.getByRole("button", { name: "Thread actions: Khmer translation" }));
+    fireEvent.click(screen.getByRole("button", { name: "Conversation actions: Khmer translation" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
     expect(store.getState().conversations.list.some((c) => c.title === "Khmer translation")).toBe(false);
   });
