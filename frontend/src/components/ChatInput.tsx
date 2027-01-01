@@ -21,7 +21,7 @@ import type { WorkspaceFile } from "../features/workspace/types";
 import { fmt } from "../lib/route";
 import type { RootState } from "../store";
 import { setMode } from "../features/modes/modesSlice";
-import { getLangLabel, useSpeechRecognition } from "../hooks/useSpeechRecognition";
+import { useSpeechRecognition } from "../hooks/useSpeechRecognition";
 
 const MAX_LENGTH = 4000;
 // One line of 16px text plus padding; the box grows up to INPUT_MAX_HEIGHT, then scrolls.
@@ -426,18 +426,6 @@ export default function ChatInput({
     </button>
   );
 
-  const languageButton = (
-    <button
-      type="button"
-      onClick={speech.toggleLang}
-      className="inline-flex h-9 shrink-0 items-center justify-center rounded-full px-2 font-khmer text-[11px] font-semibold text-stone-500 transition-colors hover:bg-black/[0.06] hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 dark:text-zinc-300 dark:hover:bg-white/[0.08] dark:hover:text-white cursor-pointer"
-      title={`${t.input.voiceLanguage}: ${getLangLabel(speech.lang)}`}
-      aria-label={`${t.input.voiceLanguage}: ${getLangLabel(speech.lang)}`}
-    >
-      {getLangLabel(speech.lang)}
-    </button>
-  );
-
   const micButton = (
     <button
       type="button"
@@ -662,7 +650,6 @@ export default function ChatInput({
               <div className="flex shrink-0 items-center gap-1">
                 {fileInput}
                 {attachButton}
-                {languageButton}
                 {micButton}
                 {sendButton}
               </div>
@@ -683,7 +670,6 @@ export default function ChatInput({
                   {quickModeToggles}
                 </div>
                 <div className="ml-auto flex shrink-0 items-center gap-0.5">
-                  {languageButton}
                   {micButton}
                   {sendButton}
                 </div>

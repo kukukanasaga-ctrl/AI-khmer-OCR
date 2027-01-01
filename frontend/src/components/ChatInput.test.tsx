@@ -52,7 +52,7 @@ describe("ChatInput", () => {
     expect(store.getState().chat.useTools).toBe(!initiallyEnabled);
   });
 
-  it("renders the clean home pill with paperclip, language toggle, mic and send arrow", () => {
+  it("renders the clean home pill with paperclip, mic and send arrow", () => {
     const store = makeStore();
     store.dispatch(setResponseLanguage("en"));
     render(
@@ -66,7 +66,7 @@ describe("ChatInput", () => {
     expect(box?.className).toContain("bg-white");
     expect(box?.className).not.toContain("border-amber-500/50");
     expect(screen.getByRole("button", { name: "Attach images" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /^Voice language:/ })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Voice language:/ })).toBeNull();
     expect(screen.getByRole("button", { name: "Voice input" })).toBeTruthy();
     const send = screen.getByRole("button", { name: "Send message (Enter)" });
     expect(send.className).toContain("rounded-full");
