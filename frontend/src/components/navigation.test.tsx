@@ -82,11 +82,12 @@ describe("WelcomeScreen", () => {
     expect(guestStore.getState().auth.authModalOpen).toBe(true);
   });
 
-  it("hides decorative images from screen readers", () => {
+  it("shows the code-drawn Sastra logo and hides it from screen readers", () => {
     const { container } = renderWelcome();
-    const imgs = [...container.querySelectorAll("img")];
-    expect(imgs.length).toBeGreaterThan(0);
-    expect(imgs.every((img) => img.getAttribute("alt") === "")).toBe(true);
+    const logo = container.querySelector(".sastra-logo");
+    expect(logo).toBeTruthy();
+    expect(logo?.getAttribute("aria-hidden")).toBe("true");
+    expect(container.querySelectorAll("img").length).toBe(0);
   });
 
   it("puts the composer on the empty state when one is given", () => {

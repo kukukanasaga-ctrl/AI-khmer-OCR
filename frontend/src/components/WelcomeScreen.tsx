@@ -17,6 +17,7 @@ import { cn } from "../lib/utils";
 import { setMode } from "../features/modes/modesSlice";
 import { loadNickname } from "../features/personalization/personalization";
 import ProfileAvatarButton from "./ProfileAvatarButton";
+import SastraLogo from "./SastraLogo";
 
 interface WelcomeScreenProps {
   /** The composer, rendered here so the empty state is the place you start typing. */
@@ -175,16 +176,12 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
 
       {/* Center hero */}
       <div className="relative z-10 mx-auto flex w-full max-w-[52rem] flex-1 flex-col items-center justify-center px-4 pb-[12vh] pt-24 sm:px-6">
-        <div className="relative flex h-16 w-16 items-center justify-center">
+        <div className="relative flex items-center justify-center">
           <span
             aria-hidden="true"
-            className="absolute inset-0 rounded-full bg-amber-400/25 blur-2xl"
+            className="absolute h-24 w-40 rounded-full bg-amber-400/20 blur-3xl"
           />
-          <img
-            src="/images/khmer-assets/khmer-medallion-lotus-4.webp"
-            alt=""
-            className="relative h-14 w-14 object-contain drop-shadow-[0_6px_18px_rgba(245,158,11,0.35)]"
-          />
+          <SastraLogo className="relative" />
         </div>
         <h1 className="mt-4 text-center font-heading text-[28px] font-bold leading-snug tracking-tight text-stone-900 dark:text-white dark:drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)] sm:text-[34px]">
           {t.welcome.greeting}

@@ -720,6 +720,75 @@
   .sastra-thinking-dot { animation: none; opacity: 0.75; }
 }
 
+/* ═══════════════ SASTRA WORDMARK (WelcomeScreen hero) ═══════════════ */
+.sastra-logo {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sastra-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  font-size: clamp(28px, 5vw, 40px);
+  line-height: 1;
+  letter-spacing: 0.12em;
+  padding-left: 0.12em; /* balance the trailing letter-spacing */
+}
+
+.sastra-letter {
+  display: inline-block;
+  background-image: linear-gradient(
+    180deg,
+    #fbf1c0 0%,
+    #f0cf72 28%,
+    #d9a531 52%,
+    #a97211 72%,
+    #e8c566 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: sastra-letter-load 3s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation-delay: calc(var(--i, 0) * 0.11s);
+  will-change: transform, opacity;
+}
+
+.sastra-emblem {
+  animation: sastra-emblem-load 3s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes sastra-letter-load {
+  0% { opacity: 0; transform: translateY(0.5em) scale(0.92); }
+  16% { opacity: 1; transform: translateY(0) scale(1); }
+  78% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-0.12em) scale(1); }
+}
+
+@keyframes sastra-emblem-load {
+  0% { opacity: 0; transform: translateY(6px) scale(0.92); }
+  14% { opacity: 1; transform: translateY(0) scale(1); }
+  80% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-2px) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sastra-letter {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .sastra-emblem {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
 /* Words the OCR wasn't sure it read correctly (see features/workspace/editor/uncertain.ts). */
 ::highlight(ocr-uncertain) {
   background-color: rgba(250, 204, 21, 0.45);
