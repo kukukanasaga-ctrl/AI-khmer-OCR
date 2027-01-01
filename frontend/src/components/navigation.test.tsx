@@ -30,11 +30,11 @@ describe("WelcomeScreen", () => {
       </Provider>,
     );
 
-  it("shows the emblem, greeting, and clean top-right navigation", () => {
-    renderWelcome();
+  it("shows the logo and clean top-right navigation without a greeting", () => {
+    const { container } = renderWelcome();
     expect(screen.queryByRole("list")).toBeNull();
-    const greeting = screen.getByRole("heading", { name: "Hello, Dara" });
-    expect(within(greeting).getByText("Dara").className).toContain("text-amber-500");
+    expect(screen.queryByRole("heading")).toBeNull();
+    expect(container.querySelector(".sastra-logo")).toBeTruthy();
 
     const nav = screen.getByRole("navigation");
     for (const name of ["Documents", "Learning", "News"]) {

@@ -15,7 +15,6 @@ import { useTranslation } from "../i18n/useTranslation";
 import { navigate } from "../lib/route";
 import { cn } from "../lib/utils";
 import { setMode } from "../features/modes/modesSlice";
-import { loadNickname } from "../features/personalization/personalization";
 import ProfileAvatarButton from "./ProfileAvatarButton";
 import SastraLogo from "./SastraLogo";
 
@@ -50,9 +49,7 @@ function emitDraft(text: string) {
 export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
   const dispatch = useDispatch();
   const { t } = useTranslation();
-  const user = useSelector((s: RootState) => s.auth.user);
   const { isAuthenticated, isGuest } = useSelector((s: RootState) => s.auth);
-  const firstName = loadNickname() || user?.name?.split(" ")[0];
   const canSeeNews = isAuthenticated && !isGuest;
 
   const [shortcuts, setShortcuts] = useState<ShortcutId[]>(loadShortcuts);
@@ -183,16 +180,7 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
           />
           <SastraLogo className="relative" />
         </div>
-        <h1 className="mt-4 text-center font-heading text-[28px] font-bold leading-snug tracking-tight text-stone-900 dark:text-white dark:drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)] sm:text-[34px]">
-          {t.welcome.greeting}
-          {firstName && (
-            <>
-              , <span className="text-amber-500">{firstName}</span>
-            </>
-          )}
-        </h1>
-
-        {composer && <div className="mt-7 w-full sm:mt-8">{composer}</div>}
+        {composer && <div className="mt-6 w-full sm:mt-7">{composer}</div>}
 
         {/* Quick-action chips */}
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
