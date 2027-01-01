@@ -564,7 +564,7 @@ export default function ChatInput({
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
           className={cn(
-            "group relative flex flex-col transition-[border-color,box-shadow,background-color]",
+            "rgb-border group relative flex flex-col transition-[border-color,box-shadow,background-color]",
             isHome
               ? cn(
                   "border border-stone-200/90 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04),0_10px_28px_-10px_rgba(16,24,40,0.14)] focus-within:border-stone-300 focus-within:shadow-[0_1px_2px_rgba(16,24,40,0.05),0_14px_32px_-12px_rgba(16,24,40,0.2)] dark:border-white/10 dark:bg-[#18181B] dark:focus-within:border-white/20",

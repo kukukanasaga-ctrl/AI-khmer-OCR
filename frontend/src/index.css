@@ -789,6 +789,46 @@
   }
 }
 
+/* ═══════════════ RGB RING AROUND THE CHAT INPUT ═══════════════ */
+.rgb-border::before {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from 0deg,
+    #ff3b30,
+    #ff9500,
+    #ffcc00,
+    #34c759,
+    #00c7be,
+    #007aff,
+    #5856d6,
+    #af52de,
+    #ff2d95,
+    #ff3b30
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: rgb-border-cycle 4s linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes rgb-border-cycle {
+  from { filter: hue-rotate(0deg); }
+  to { filter: hue-rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rgb-border::before {
+    animation: none !important;
+  }
+}
+
 /* Words the OCR wasn't sure it read correctly (see features/workspace/editor/uncertain.ts). */
 ::highlight(ocr-uncertain) {
   background-color: rgba(250, 204, 21, 0.45);
