@@ -2591,7 +2591,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       viewInFiles: "View in My files",
     },
     input: {
-      placeholder: "Ask Sastra AI anything…",
+      placeholder: "Ask Sastra AI anything...",
       shortcuts: "Enter to send · Shift + Enter for new line · Type / for shortcuts · @ to add a document, news or a lesson",
       shortcutsHelp: "↑ ↓ navigate · Enter select · Esc close",
       attachImages: "Attach images",

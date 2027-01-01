@@ -17,6 +17,7 @@ import { cn } from "../lib/utils";
 import { setMode } from "../features/modes/modesSlice";
 import ProfileAvatarButton from "./ProfileAvatarButton";
 import SastraLogo from "./SastraLogo";
+import HeritageBackground from "./HeritageBackground";
 
 interface WelcomeScreenProps {
   /** The composer, rendered here so the empty state is the place you start typing. */
@@ -30,7 +31,10 @@ const ALL_SHORTCUTS: readonly ShortcutId[] = ["files", "learn", "news", "images"
 
 function loadShortcuts(): ShortcutId[] {
   try {
-    const parsed = JSON.parse(localStorage.getItem(SHORTCUT_STORAGE_KEY) || "[]");
+    const stored = localStorage.getItem(SHORTCUT_STORAGE_KEY);
+    // First visit: show the full row of shortcuts, as the home canvas expects.
+    if (stored === null) return [...ALL_SHORTCUTS];
+    const parsed = JSON.parse(stored);
     if (!Array.isArray(parsed)) return [];
     return parsed.filter((id): id is ShortcutId => ALL_SHORTCUTS.includes(id as ShortcutId));
   } catch {
@@ -142,19 +146,20 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
   ];
 
   return (
-    <div className="relative flex min-h-full w-full flex-col overflow-x-hidden bg-white dark:bg-[#0B0D0A]">
-      {/* Very subtle warm ambient light behind the hero */}
+    <div className="relative flex min-h-full w-full flex-col overflow-x-hidden bg-[#FAF8F5]">
+      {/* Warm golden aura behind the hero */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute inset-0 z-0"
         style={{
           background:
-            "radial-gradient(60% 46% at 50% 28%, rgba(245,158,11,0.13) 0%, rgba(251,191,36,0.055) 38%, rgba(255,255,255,0) 72%)",
+            "radial-gradient(circle at 50% 42%, rgba(245, 198, 120, 0.24) 0%, rgba(250, 248, 245, 0) 60%)",
         }}
       />
+      <HeritageBackground />
 
-      {/* Top-right navigation */}
-      <nav className="absolute inset-x-0 top-0 z-30 flex items-center justify-end gap-0.5 px-3 py-3 sm:gap-1.5 sm:px-6 sm:py-4">
+      {/* Floating top-right navigation, no topbar */}
+      <nav className="absolute right-4 top-4 z-30 flex items-center gap-4 text-sm text-stone-600 sm:right-6 sm:top-5 sm:gap-6">
         {navLinks.map((link) => (
           <a
             key={link.key}
@@ -163,12 +168,12 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
               e.preventDefault();
               navigate(link.to);
             }}
-            className="rounded-full px-2.5 py-1.5 text-[13px] font-medium text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 dark:text-zinc-300 dark:hover:bg-white/[0.06] dark:hover:text-white sm:px-3 sm:text-sm"
+            className="text-[13px] font-medium text-stone-600 transition-colors hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 sm:text-sm"
           >
             {link.label}
           </a>
         ))}
-        <ProfileAvatarButton className="ml-1" />
+        <ProfileAvatarButton className="h-8 w-8 text-[11px]" />
       </nav>
 
       {/* Center hero */}
@@ -182,45 +187,45 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
         </div>
         {composer && <div className="mt-6 w-full sm:mt-7">{composer}</div>}
 
-        {/* Quick-action chips */}
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+        {/* Quick-action pills */}
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
           {quickActions.map(({ id, label, icon: Icon, run }) => (
             <button
               key={id}
               type="button"
               onClick={run}
-              className="inline-flex items-center gap-2 rounded-full border border-stone-200/80 bg-[#FBF6EC] px-4 py-2 text-[13px] font-medium text-stone-700 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-colors hover:border-amber-200 hover:bg-[#F8F1E2] hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 dark:border-white/10 dark:bg-white/[0.05] dark:text-zinc-200 dark:hover:bg-white/[0.09] dark:hover:text-white cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#E6D8C3] bg-[#FAF6EE]/90 px-3.5 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:bg-[#F3EAD8] hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 cursor-pointer"
             >
-              <Icon className="h-4 w-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+              <Icon className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
               {label}
             </button>
           ))}
         </div>
 
         {/* Pinned shortcuts + Add shortcut */}
-        <div ref={shortcutRootRef} className="relative mt-8 flex flex-col items-center">
-          <div className="flex flex-wrap items-start justify-center gap-4">
+        <div ref={shortcutRootRef} className="relative mt-6 flex flex-col items-center">
+          <div className="flex flex-wrap items-start justify-center gap-5">
             {pinnedShortcuts.map((id) => {
               const { label, icon: Icon } = shortcutMeta[id];
               return (
-                <div key={id} className="flex w-[74px] flex-col items-center gap-1.5">
+                <div key={id} className="flex w-[74px] flex-col items-center">
                   <button
                     type="button"
                     onClick={() => runShortcut(id)}
                     aria-label={label}
                     title={label}
-                    className="flex h-12 w-12 items-center justify-center rounded-full border border-stone-200/90 bg-white text-stone-600 shadow-[0_1px_3px_rgba(16,24,40,0.06)] transition-all hover:-translate-y-0.5 hover:border-amber-300 hover:text-amber-700 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 dark:border-white/10 dark:bg-white/[0.05] dark:text-zinc-300 dark:hover:border-amber-400/50 dark:hover:text-amber-300 cursor-pointer"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-stone-200/80 bg-white/90 text-stone-600 shadow-xs transition-all hover:-translate-y-0.5 hover:border-amber-300 hover:text-amber-700 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 cursor-pointer"
                   >
-                    <Icon className="h-5 w-5" aria-hidden="true" />
+                    <Icon className="h-4 w-4" aria-hidden="true" />
                   </button>
-                  <span className="max-w-full truncate text-center text-[11px] text-stone-600 dark:text-zinc-400">
+                  <span className="mt-1.5 max-w-full truncate text-center text-[11px] text-stone-500">
                     {label}
                   </span>
                 </div>
               );
             })}
 
-            <div className="flex w-[74px] flex-col items-center gap-1.5">
+            <div className="flex w-[74px] flex-col items-center">
               <button
                 type="button"
                 onClick={() => setShortcutPickerOpen((open) => !open)}
@@ -228,11 +233,11 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
                 title={t.welcome.addShortcut}
                 aria-haspopup="dialog"
                 aria-expanded={shortcutPickerOpen}
-                className="flex h-12 w-12 items-center justify-center rounded-full border border-dashed border-stone-300 bg-white/70 text-stone-500 transition-colors hover:border-amber-400 hover:bg-white hover:text-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 dark:border-white/20 dark:bg-white/[0.03] dark:text-zinc-400 dark:hover:border-amber-400/60 dark:hover:text-amber-300 cursor-pointer"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-dashed border-stone-300 bg-white/90 text-stone-500 transition-colors hover:border-amber-400 hover:bg-white hover:text-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 cursor-pointer"
               >
-                <Plus className="h-5 w-5" aria-hidden="true" />
+                <Plus className="h-4 w-4" aria-hidden="true" />
               </button>
-              <span className="text-center text-[11px] text-stone-500 dark:text-zinc-500">
+              <span className="mt-1.5 text-center text-[11px] text-stone-500">
                 {t.welcome.addShortcut}
               </span>
             </div>

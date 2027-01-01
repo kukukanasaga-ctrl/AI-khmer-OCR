@@ -66,7 +66,7 @@ function show() {
       <ChatInput onSend={onSend} onStop={vi.fn()} disabled={false} isStreaming={false} />
     </Provider>,
   );
-  const box = screen.getByRole("textbox", { name: "Ask Sastra AI anything…" }) as HTMLTextAreaElement;
+  const box = screen.getByRole("textbox", { name: "Ask Sastra AI anything..." }) as HTMLTextAreaElement;
   const type = (value: string) => fireEvent.change(box, { target: { value } });
   return { store, onSend, box, type };
 }

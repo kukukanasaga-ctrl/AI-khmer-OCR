@@ -102,10 +102,11 @@ describe("WelcomeScreen", () => {
     window.addEventListener("cambo-draft", onDraft);
     try {
       renderWelcome(store);
-      fireEvent.click(screen.getByRole("button", { name: "Create images" }));
+      // The quick-action pill comes before the matching shortcut circle in the DOM.
+      fireEvent.click(screen.getAllByRole("button", { name: "Create images" })[0]);
       expect(store.getState().modes.current).toBe("image");
       fireEvent.click(screen.getByRole("button", { name: "Ask about files" }));
-      fireEvent.click(screen.getByRole("button", { name: "Brainstorm" }));
+      fireEvent.click(screen.getAllByRole("button", { name: "Brainstorm" })[0]);
       expect(drafts).toEqual([
         "Create an image of ",
         "@",
@@ -119,21 +120,25 @@ describe("WelcomeScreen", () => {
   it("pins and unpins shortcuts from the Add shortcut button", () => {
     const store = setup();
     renderWelcome(store);
+    // First visit: all shortcuts are pinned.
+    expect(screen.getByRole("button", { name: "Documents" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "News" })).toBeTruthy();
+
     fireEvent.click(screen.getByRole("button", { name: "Add shortcut" }));
     const dialog = screen.getByRole("dialog", { name: "Add shortcut" });
     const docs = within(dialog).getByRole("menuitemcheckbox", { name: "Documents" });
-    expect(docs.getAttribute("aria-checked")).toBe("false");
+    expect(docs.getAttribute("aria-checked")).toBe("true");
     fireEvent.click(docs);
-    expect(within(dialog).getByRole("menuitemcheckbox", { name: "Documents" }).getAttribute("aria-checked")).toBe("true");
+    expect(within(dialog).getByRole("menuitemcheckbox", { name: "Documents" }).getAttribute("aria-checked")).toBe("false");
     fireEvent.click(within(dialog).getByRole("menuitemcheckbox", { name: "News" }));
-    expect(within(dialog).getByRole("menuitemcheckbox", { name: "News" }).getAttribute("aria-checked")).toBe("true");
+    expect(within(dialog).getByRole("menuitemcheckbox", { name: "News" }).getAttribute("aria-checked")).toBe("false");
 
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("dialog", { name: "Add shortcut" })).toBeNull();
-    // Pinned shortcuts join the row below the chips and persist for next time.
-    expect(screen.getByRole("button", { name: "Documents" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "News" })).toBeTruthy();
-    expect(JSON.parse(localStorage.getItem("sastra_home_shortcuts") || "[]")).toEqual(["files", "news"]);
+    // Unpinned shortcuts leave the row and the choice persists for next time.
+    expect(screen.queryByRole("button", { name: "Documents" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "News" })).toBeNull();
+    expect(JSON.parse(localStorage.getItem("sastra_home_shortcuts") || "[]")).toEqual(["learn", "images", "brainstorm"]);
   });
 });
 

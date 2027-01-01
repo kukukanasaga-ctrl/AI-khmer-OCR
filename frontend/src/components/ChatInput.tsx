@@ -567,8 +567,8 @@ export default function ChatInput({
             "rgb-border group relative flex flex-col transition-[border-color,box-shadow,background-color]",
             isHome
               ? cn(
-                  "border border-stone-200/90 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04),0_10px_28px_-10px_rgba(16,24,40,0.14)] focus-within:border-stone-300 focus-within:shadow-[0_1px_2px_rgba(16,24,40,0.05),0_14px_32px_-12px_rgba(16,24,40,0.2)] dark:border-white/10 dark:bg-[#18181B] dark:focus-within:border-white/20",
-                  attachments.length > 0 ? "rounded-[28px] px-2 py-2" : "rounded-[9999px] px-2 py-1.5",
+                  "border border-stone-200/80 bg-white/95 px-4 py-2.5 shadow-[0_4px_24px_rgba(180,140,80,0.08)] focus-within:border-stone-300 focus-within:shadow-[0_6px_28px_rgba(180,140,80,0.14)] dark:border-white/10 dark:bg-[#18181B] dark:focus-within:border-white/20",
+                  attachments.length > 0 ? "rounded-[28px]" : "rounded-[9999px]",
                 )
               : "rounded-[24px] border border-stone-200/90 bg-white px-1 py-1 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_10px_30px_-12px_rgba(16,24,40,0.16)] focus-within:border-stone-300 focus-within:shadow-[0_1px_2px_rgba(16,24,40,0.05),0_16px_38px_-16px_rgba(16,24,40,0.22)] dark:border-white/10 dark:bg-[#18181B] dark:focus-within:border-white/20",
             dragOver && "border-amber-500 ring-2 ring-amber-500/40 bg-amber-500/10",
@@ -642,7 +642,7 @@ export default function ChatInput({
 
           {isHome ? (
             /* Clean home pill: one row */
-            <div className="relative z-10 flex w-full min-w-0 items-center gap-1.5">
+            <div className="relative z-10 flex w-full min-w-0 items-center gap-2 sm:gap-3">
               {plusButton}
               {composerTextarea}
               {charCount}
