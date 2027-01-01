@@ -22,7 +22,16 @@ export type Route =
   | { name: "subscription" }
   | { name: "settings"; tab?: SettingsTab };
 
-const SETTINGS_TABS: readonly SettingsTab[] = ["general", "appearance", "provider", "account", "privacy", "subscription"];
+const SETTINGS_TABS: readonly SettingsTab[] = [
+  "general",
+  "appearance",
+  "provider",
+  "account",
+  "privacy",
+  "subscription",
+  "personalization",
+  "connected-apps",
+];
 const isSettingsTab = (v: string | undefined): v is SettingsTab => !!v && (SETTINGS_TABS as readonly string[]).includes(v);
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;

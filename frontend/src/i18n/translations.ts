@@ -87,11 +87,9 @@ export interface TranslationSchema {
     noConversationsMatch: string;
     learning: string;
     searchConversations: string;
-    manageSharedLinks: string;
     chatHistory: string;
     personalization: string;
     connectedApps: string;
-    manageWatermarking: string;
     allSettings: string;
   };
   /** The Learning page: majors, their roadmap as a mind map, and AI lessons. */
@@ -866,6 +864,19 @@ export interface TranslationSchema {
       confirmClearCount: string;
       serverBulletMessages: string;
       serverBulletDocuments: string;
+      descPersonalization: string;
+      descConnectedApps: string;
+      nickname: string;
+      nicknameDesc: string;
+      customInstructions: string;
+      customInstructionsDesc: string;
+      customInstructionsPlaceholder: string;
+      save: string;
+      saved: string;
+      clearInstructions: string;
+      appsIntro: string;
+      appsAvailable: string;
+      comingSoon: string;
     };
   };
   directory: {
@@ -1174,11 +1185,9 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       learning: "ការសិក្សា",
       clearAll: "លុបទាំងអស់",
       searchConversations: "ស្វែងរកការសន្ទនា",
-      manageSharedLinks: "គ្រប់គ្រងតំណសាធារណៈដែលបានចែករំលែក",
       chatHistory: "ប្រវត្តិសន្ទនា",
       personalization: "ការប្ដូរតាមបំណង",
       connectedApps: "កម្មវិធីដែលបានភ្ជាប់",
-      manageWatermarking: "គ្រប់គ្រងស្លាកទឹកសម្គាល់មេឌៀ",
       allSettings: "ការកំណត់ទាំងអស់",
     },
     learning: {
@@ -2040,6 +2049,19 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
         confirmClearCount: "តើអ្នកប្រាកដជាចង់លុបការសន្ទនាទាំង {n} នេះទេ?",
         serverBulletMessages: "សារដែលអ្នកផ្ញើត្រូវបានរក្សាទុកនៅលើម៉ាស៊ីនមេ Sastra AI ដើម្បីឱ្យការសន្ទនារបស់អ្នកអាចត្រឡប់មកវិញបាន។",
         serverBulletDocuments: "ឯកសារដែលអ្នកផ្ទុកឡើងគឺឯកជន — មានតែអ្នក និងអ្នកគ្រប់គ្រង Sastra AI ប៉ុណ្ណោះដែលអាចមើលឃើញ។",
+        descPersonalization: "ឈ្មោះ និងការណែនាំផ្ទាល់ខ្លួនសម្រាប់ Sastra AI",
+        descConnectedApps: "ភ្ជាប់ Sastra AI ទៅកម្មវិធីដែលអ្នកប្រើ",
+        nickname: "ឈ្មោះហៅ",
+        nicknameDesc: "ឈ្មោះដែល Sastra AI ហៅអ្នក។ ទុកទទេ ដើម្បីប្រើឈ្មោះគណនីរបស់អ្នក។",
+        customInstructions: "ការណែនាំផ្ទាល់ខ្លួន",
+        customInstructionsDesc: "ប្រាប់ Sastra AI ពីរបៀបឆ្លើយតបទៅអ្នក។ ការណែនាំនេះត្រូវបានបន្ថែមទៅរាល់ការសន្ទនា។",
+        customInstructionsPlaceholder: "ឧទាហរណ៍៖ ឆ្លើយខ្លីៗ និងប្រើភាសាខ្មែរងាយស្រួល។",
+        save: "រក្សាទុក",
+        saved: "បានរក្សាទុកការប្ដូរតាមបំណង",
+        clearInstructions: "សម្អាត",
+        appsIntro: "កម្មវិធីដែលបានភ្ជាប់អនុញ្ញាតឱ្យ Sastra AI អាន និងសរសេរទិន្នន័យក្នុងឧបករណ៍ដែលអ្នកប្រើ។ អ្នកជ្រើសរើសអ្វីដែលកម្មវិធីនីមួយៗអាចចូលមើល។",
+        appsAvailable: "កម្មវិធីដែលមាន",
+        comingSoon: "នឹងមកដល់ឆាប់ៗ",
       },
     },
     directory: {
@@ -2352,11 +2374,9 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       learning: "Learning",
       clearAll: "Clear All",
       searchConversations: "Search conversations",
-      manageSharedLinks: "Manage shared public links",
       chatHistory: "Chat history",
       personalization: "Personalization",
       connectedApps: "Connected apps",
-      manageWatermarking: "Manage media watermarking",
       allSettings: "All settings",
     },
     learning: {
@@ -3218,6 +3238,19 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
         confirmClearCount: "Are you sure you want to delete all {n} conversations?",
         serverBulletMessages: "Messages you send are stored on the Sastra AI server so your conversations can be restored.",
         serverBulletDocuments: "Documents you upload are private — only you and the Sastra AI administrators can see them.",
+        descPersonalization: "Your name and custom instructions for Sastra AI",
+        descConnectedApps: "Connect Sastra AI to the apps you use",
+        nickname: "Nickname",
+        nicknameDesc: "What Sastra AI calls you. Leave empty to use your account name.",
+        customInstructions: "Custom instructions",
+        customInstructionsDesc: "Tell Sastra AI how to answer you. These instructions are added to every chat.",
+        customInstructionsPlaceholder: "For example: Answer briefly and use simple Khmer.",
+        save: "Save",
+        saved: "Personalization saved",
+        clearInstructions: "Clear",
+        appsIntro: "Connected apps let Sastra AI read and write data in the tools you use. You choose what each app can access.",
+        appsAvailable: "Available apps",
+        comingSoon: "Coming soon",
       },
     },
     directory: {
@@ -3530,11 +3563,9 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       learning: "Apprentissage",
       clearAll: "Tout effacer",
       searchConversations: "Rechercher des conversations",
-      manageSharedLinks: "Gérer les liens publics partagés",
       chatHistory: "Historique des discussions",
       personalization: "Personnalisation",
       connectedApps: "Applications connectées",
-      manageWatermarking: "Gérer le filigrane des médias",
       allSettings: "Tous les paramètres",
     },
     learning: {
@@ -4396,6 +4427,19 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
         confirmClearCount: "Voulez-vous vraiment supprimer les {n} discussions ?",
         serverBulletMessages: "Les messages que vous envoyez sont enregistrés sur le serveur Sastra AI afin que vos discussions puissent être restaurées.",
         serverBulletDocuments: "Les documents que vous importez sont privés — seuls vous et les administrateurs Sastra AI pouvez les voir.",
+        descPersonalization: "Votre nom et vos instructions personnalisées pour Sastra AI",
+        descConnectedApps: "Connectez Sastra AI aux applications que vous utilisez",
+        nickname: "Surnom",
+        nicknameDesc: "Le nom que Sastra AI utilise pour vous. Laissez vide pour utiliser le nom de votre compte.",
+        customInstructions: "Instructions personnalisées",
+        customInstructionsDesc: "Dites à Sastra AI comment vous répondre. Ces instructions sont ajoutées à chaque discussion.",
+        customInstructionsPlaceholder: "Par exemple : Réponds brièvement et en khmer simple.",
+        save: "Enregistrer",
+        saved: "Personnalisation enregistrée",
+        clearInstructions: "Effacer",
+        appsIntro: "Les applications connectées permettent à Sastra AI de lire et d'écrire des données dans vos outils. Vous choisissez ce que chaque application peut utiliser.",
+        appsAvailable: "Applications disponibles",
+        comingSoon: "Bientôt disponible",
       },
     },
     directory: {
@@ -4708,11 +4752,9 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       learning: "学习",
       clearAll: "清空所有记录",
       searchConversations: "搜索对话",
-      manageSharedLinks: "管理共享公开链接",
       chatHistory: "聊天记录",
       personalization: "个性化",
       connectedApps: "已连接的应用",
-      manageWatermarking: "管理媒体水印",
       allSettings: "所有设置",
     },
     learning: {
@@ -5574,6 +5616,19 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
         confirmClearCount: "确定要删除全部 {n} 个对话吗？",
         serverBulletMessages: "你发送的消息会保存在 Sastra AI 服务器上，以便恢复你的对话。",
         serverBulletDocuments: "你上传的文档是私密的——只有你和 Sastra AI 管理员可以查看。",
+        descPersonalization: "你的称呼和给 Sastra AI 的自定义指令",
+        descConnectedApps: "将 Sastra AI 连接到你使用的应用",
+        nickname: "称呼",
+        nicknameDesc: "Sastra AI 如何称呼你。留空则使用账户名称。",
+        customInstructions: "自定义指令",
+        customInstructionsDesc: "告诉 Sastra AI 如何回复你。这些指令会添加到每次对话中。",
+        customInstructionsPlaceholder: "例如：回答简短，并使用简单的高棉语。",
+        save: "保存",
+        saved: "个性化设置已保存",
+        clearInstructions: "清除",
+        appsIntro: "连接的应用允许 Sastra AI 读取和写入你所用工具中的数据。由你决定每个应用可访问的内容。",
+        appsAvailable: "可用应用",
+        comingSoon: "即将推出",
       },
     },
     directory: {

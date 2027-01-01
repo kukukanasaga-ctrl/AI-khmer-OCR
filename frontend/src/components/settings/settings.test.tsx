@@ -122,7 +122,7 @@ describe("SettingsPage", () => {
     expect(screen.getByText(/only you and the Sastra AI administrators can see them/)).toBeTruthy();
   });
 
-  it("shows all six tabs in a frameless sticky rail, including Subscription", () => {
+  it("shows all eight tabs in a frameless sticky rail, including Subscription", () => {
     render(
       <Provider store={setup()}>
         <SettingsPage />
@@ -131,11 +131,13 @@ describe("SettingsPage", () => {
 
     const tablist = screen.getByRole("tablist", { name: "Settings" });
     const tabs = within(tablist).getAllByRole("tab");
-    expect(tabs).toHaveLength(6);
+    expect(tabs).toHaveLength(8);
     expect(tabs.map((tab) => tab.textContent)).toEqual([
       "General",
       "Appearance",
       "AI Models",
+      "Personalization",
+      "Connected apps",
       "Account",
       "Privacy",
       "Subscription",
@@ -288,6 +290,40 @@ describe("AI Models settings", () => {
     fireEvent.click(concise);
     expect(concise.getAttribute("aria-checked")).toBe("true");
     expect(localStorage.getItem("sastra_response_style")).toBe("concise");
+  });
+});
+
+describe("Personalization and Connected apps settings", () => {
+  it("saves the nickname and custom instructions for later chats", () => {
+    render(
+      <Provider store={setup()}>
+        <SettingsPage tab="personalization" />
+      </Provider>,
+    );
+
+    const save = screen.getByRole("button", { name: "Save" }) as HTMLButtonElement;
+    expect(save.disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText("Nickname"), { target: { value: "Dara" } });
+    fireEvent.change(screen.getByLabelText("Custom instructions"), {
+      target: { value: "Answer briefly." },
+    });
+    expect(save.disabled).toBe(false);
+    fireEvent.click(save);
+    expect(localStorage.getItem("sastra_nickname")).toBe("Dara");
+    expect(localStorage.getItem("sastra_custom_instructions")).toBe("Answer briefly.");
+  });
+
+  it("lists the connected-apps page under its own address", () => {
+    render(
+      <Provider store={setup()}>
+        <SettingsPage tab="connected-apps" />
+      </Provider>,
+    );
+
+    expect(screen.getByRole("heading", { name: "Connected apps" })).toBeTruthy();
+    expect(screen.getByText("Google Drive")).toBeTruthy();
+    expect(screen.getByText("GitHub")).toBeTruthy();
+    expect(screen.getAllByText("Coming soon").length).toBeGreaterThanOrEqual(1);
   });
 });
 

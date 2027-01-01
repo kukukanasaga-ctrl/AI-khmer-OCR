@@ -41,6 +41,11 @@ class ChatRequest(BaseModel):
     provider: Optional[str] = Field(default=None)
     model: Optional[str] = Field(default=None, description="Specific model identifier to execute (e.g. gemma4:latest, gemma3:4b, deepseek-coder:6.7b).")
     response_language: Optional[str] = Field(default="en", description="Reply language: auto (match the user's message), km (Khmer), en (English), fr (French), zh (Chinese).")
+    custom_instructions: Optional[str] = Field(
+        default=None,
+        max_length=4000,
+        description="The user's own standing instructions (Settings > Personalization), added to the model's copy of the message.",
+    )
     # Attachments
     image_urls: List[str] = Field(
         default_factory=list,

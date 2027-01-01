@@ -15,6 +15,7 @@ import { useTranslation } from "../i18n/useTranslation";
 import { navigate } from "../lib/route";
 import { cn } from "../lib/utils";
 import { setMode } from "../features/modes/modesSlice";
+import { loadNickname } from "../features/personalization/personalization";
 import AppLauncher from "./AppLauncher";
 import ProfileAvatarButton from "./ProfileAvatarButton";
 
@@ -51,7 +52,7 @@ export default memo(function WelcomeScreen({ composer }: WelcomeScreenProps) {
   const { t } = useTranslation();
   const user = useSelector((s: RootState) => s.auth.user);
   const { isAuthenticated, isGuest } = useSelector((s: RootState) => s.auth);
-  const firstName = user?.name?.split(" ")[0];
+  const firstName = loadNickname() || user?.name?.split(" ")[0];
   const canSeeNews = isAuthenticated && !isGuest;
 
   const [shortcuts, setShortcuts] = useState<ShortcutId[]>(loadShortcuts);

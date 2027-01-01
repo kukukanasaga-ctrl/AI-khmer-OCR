@@ -5,9 +5,11 @@ import {
   Cpu,
   CreditCard,
   Palette,
+  Puzzle,
   ShieldCheck,
   SlidersHorizontal,
   User as UserIcon,
+  UserCog,
 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { setAuthModalOpen, updateUserProfile } from "../features/auth/authSlice";
@@ -23,6 +25,8 @@ import { GeneralTab } from "./settings/GeneralTab";
 import { AppearanceTab } from "./settings/AppearanceTab";
 import { ProviderTab } from "./settings/ProviderTab";
 import { PrivacyTab } from "./settings/PrivacyTab";
+import { PersonalizationTab } from "./settings/PersonalizationTab";
+import { ConnectedAppsTab } from "./settings/ConnectedAppsTab";
 import SubscriptionPage from "../features/subscription/SubscriptionPage";
 
 export type { SettingsTab } from "./settings/types";
@@ -91,6 +95,18 @@ export default memo(function SettingsPage({ tab = "general" }: { tab?: SettingsT
     { id: "general", label: t.settings.prefs.tabGeneral, icon: SlidersHorizontal, description: t.settings.prefs.descGeneral },
     { id: "appearance", label: t.settings.tabs.appearance, icon: Palette, description: t.settings.prefs.descAppearance },
     { id: "provider", label: t.settings.tabs.models, icon: Cpu, description: t.settings.prefs.descModels },
+    {
+      id: "personalization",
+      label: t.nav.personalization,
+      icon: UserCog,
+      description: t.settings.prefs.descPersonalization,
+    },
+    {
+      id: "connected-apps",
+      label: t.nav.connectedApps,
+      icon: Puzzle,
+      description: t.settings.prefs.descConnectedApps,
+    },
     { id: "account", label: t.settings.prefs.tabAccount, icon: UserIcon, description: t.settings.prefs.descAccount },
     { id: "privacy", label: t.settings.prefs.tabPrivacy, icon: ShieldCheck, description: t.settings.prefs.descPrivacy },
     {
@@ -203,6 +219,8 @@ export default memo(function SettingsPage({ tab = "general" }: { tab?: SettingsT
             {activeTab === "appearance" && <AppearanceTab />}
             {activeTab === "provider" && <ProviderTab />}
             {activeTab === "privacy" && <PrivacyTab />}
+            {activeTab === "personalization" && <PersonalizationTab />}
+            {activeTab === "connected-apps" && <ConnectedAppsTab />}
             {activeTab === "subscription" && <SubscriptionPage embedded />}
           </div>
         </div>

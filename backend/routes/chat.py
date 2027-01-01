@@ -103,6 +103,15 @@ def _attachment_note(names: tuple) -> Optional[str]:
     return "[Attached to this message: " + ", ".join(f"«{n}»" for n in names) + "]"
 
 
+def _personalization_note(instructions: Optional[str]) -> Optional[str]:
+    """The user's standing instructions (Settings > Personalization). Like the attachment note,
+    it goes on the model's copy of the message only — never saved, never shown."""
+    text = (instructions or "").strip()
+    if not text:
+        return None
+    return "[The user's standing instructions: " + text + "]"
+
+
 async def _workspace_context(file_ids: list, user: dict, attached_now: list = (), question: str = "") -> WorkspaceContext:
     """The full text of the user's own Files documents named in the request.
 
@@ -242,6 +251,12 @@ async def chat_stream(req: ChatRequest, user: dict = Depends(require_user)):
 
             full_answer = []
             sanitizer = StreamingScriptSanitizer(req.message)
+            model_note = " ".join(
+                part for part in (
+                    _attachment_note(workspace.attached_names + mentioned.attached_names),
+                    _personalization_note(req.custom_instructions),
+                ) if part
+            ) or None
             async for chunk in provider_manager.ask_stream(
                 req.message,
                 history=history,
@@ -254,7 +269,7 @@ async def chat_stream(req: ChatRequest, user: dict = Depends(require_user)):
                 rag_context=workspace_text or None,
                 use_tools=req.use_tools,
                 response_language=reply_language,
-                attachment_note=_attachment_note(workspace.attached_names + mentioned.attached_names),
+                attachment_note=model_note,
             ):
                 if isinstance(chunk, dict):
                     # Tool calls and citations for a turn that answered without streaming.

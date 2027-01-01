@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Globe, History, Puzzle, Settings, Sparkle, UserCog } from "lucide-react";
+import { History, Puzzle, Settings, UserCog } from "lucide-react";
 import type { SettingsTab } from "../settings/types";
 import { navigate } from "../../lib/route";
 import { useTranslation } from "../../i18n/useTranslation";
@@ -8,22 +8,18 @@ import { cn } from "../../lib/utils";
 interface MenuItem {
   id: string;
   labelKey:
-    | "manageSharedLinks"
     | "chatHistory"
     | "personalization"
     | "connectedApps"
-    | "manageWatermarking"
     | "allSettings";
   icon: typeof Settings;
   tab: SettingsTab;
 }
 
 const PRIMARY_ITEMS: MenuItem[] = [
-  { id: "shared-links", labelKey: "manageSharedLinks", icon: Globe, tab: "privacy" },
   { id: "chat-history", labelKey: "chatHistory", icon: History, tab: "privacy" },
-  { id: "personalization", labelKey: "personalization", icon: UserCog, tab: "general" },
-  { id: "connected-apps", labelKey: "connectedApps", icon: Puzzle, tab: "provider" },
-  { id: "media-watermarking", labelKey: "manageWatermarking", icon: Sparkle, tab: "appearance" },
+  { id: "personalization", labelKey: "personalization", icon: UserCog, tab: "personalization" },
+  { id: "connected-apps", labelKey: "connectedApps", icon: Puzzle, tab: "connected-apps" },
 ];
 
 const ALL_SETTINGS_ITEM: MenuItem = {

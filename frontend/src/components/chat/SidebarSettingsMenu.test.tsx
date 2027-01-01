@@ -45,19 +45,24 @@ describe("SidebarSettingsMenu", () => {
     setup();
     fireEvent.click(screen.getByRole("button", { name: "Settings" }));
 
-    expect(screen.getByRole("menuitem", { name: "Manage shared public links" })).toBeTruthy();
     expect(screen.getByRole("menuitem", { name: "Chat history" })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: "Personalization" })).toBeTruthy();
     expect(screen.getByRole("menuitem", { name: "Connected apps" })).toBeTruthy();
-    expect(screen.getByRole("menuitem", { name: "Manage media watermarking" })).toBeTruthy();
     expect(screen.getByRole("separator")).toBeTruthy();
+    expect(screen.queryByRole("menuitem", { name: /shared public links/i })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: /watermarking/i })).toBeNull();
 
-    fireEvent.click(screen.getByRole("menuitem", { name: "Manage shared public links" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Chat history" }));
     expect(window.location.hash).toBe("#/settings/privacy");
     expect(screen.queryByRole("menu", { name: "Settings" })).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Personalization" }));
+    expect(window.location.hash).toBe("#/settings/personalization");
+
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Connected apps" }));
-    expect(window.location.hash).toBe("#/settings/provider");
+    expect(window.location.hash).toBe("#/settings/connected-apps");
 
     fireEvent.click(screen.getByRole("button", { name: "Settings" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "All settings" }));

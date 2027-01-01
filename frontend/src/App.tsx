@@ -45,6 +45,7 @@ import Dock from "./components/dock/Dock";
 import CommandPalette from "./components/CommandPalette";
 import { LazyAuthModal } from "./components/LazyPanels";
 import { logout } from "./features/auth/authSlice";
+import { loadCustomInstructions } from "./features/personalization/personalization";
 
 import { getFontById } from "./data/fonts";
 import type { AppDispatch, RootState } from "./store";
@@ -340,6 +341,7 @@ export default function App() {
             mode: currentMode,
             // "auto" = reply in the language the user wrote in (the backend matches it).
             response_language: requestReplyLanguage,
+            custom_instructions: loadCustomInstructions() || undefined,
             regenerate: opts?.regenerate || undefined,
           }),
         });
