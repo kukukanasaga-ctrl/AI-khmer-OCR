@@ -253,6 +253,8 @@ export interface TranslationSchema {
     directory: string;
     docs: string;
     notifications: string;
+    language: string;
+    displayLanguage: string;
     account: string;
     profile: string;
     settingsAndModels: string;
@@ -1370,6 +1372,8 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       directory: "បញ្ជីឈ្មោះធុរកិច្ច",
       docs: "ឯកសារ",
       notifications: "ការជូនដំណឹង",
+      language: "ភាសា",
+      displayLanguage: "ភាសាបង្ហាញ",
       account: "គណនីអ្នកប្រើប្រាស់",
       profile: "ព័ត៌មានគណនី",
       settingsAndModels: "ការកំណត់ & ម៉ាស៊ីន AI",
@@ -2559,6 +2563,8 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       directory: "Directory",
       docs: "Documents",
       notifications: "Notifications",
+      language: "Language",
+      displayLanguage: "Display language",
       account: "User Account",
       profile: "User Profile",
       settingsAndModels: "Settings & AI Models",
@@ -3748,6 +3754,8 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       directory: "Annuaire",
       docs: "Documents",
       notifications: "Notifications",
+      language: "Langue",
+      displayLanguage: "Langue d'affichage",
       account: "Compte utilisateur",
       profile: "Profil utilisateur",
       settingsAndModels: "Paramètres et Modèles IA",
@@ -4937,6 +4945,8 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       directory: "机构名录",
       docs: "参考文档",
       notifications: "系统通知",
+      language: "语言",
+      displayLanguage: "显示语言",
       account: "用户账户",
       profile: "个人资料",
       settingsAndModels: "系统设置与 AI 模型",
