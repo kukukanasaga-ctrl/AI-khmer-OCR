@@ -400,6 +400,8 @@ async def telegram_webhook(
     else:
         final_status = decision
         answer = "Payment approved. Pro access is active." if decision == "approved" else "Payment rejected. Pro access was not granted."
+        if result.get("email_status") != "sent":
+            answer += " Email notification was not delivered."
 
     await call_telegram_api(
         "answerCallbackQuery",

@@ -4,12 +4,13 @@ import io
 import json
 import re
 import time
+import uuid
 from typing import Optional
 from urllib.parse import urlparse
 
 import httpx
 from PIL import Image, UnidentifiedImageError
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from config import settings
 
@@ -239,6 +240,23 @@ class ManualPaymentRepository:
             for row in rows
         ]
 
+    async def count_submissions_by_status(self) -> dict[str, int]:
+        from database.models import ManualPaymentDB
+
+        counts = {"pending": 0, "approved": 0, "rejected": 0}
+        async with self.session_maker() as session:
+            rows = (
+                await session.execute(
+                    select(ManualPaymentDB.status, func.count())
+                    .group_by(ManualPaymentDB.status)
+                )
+            ).all()
+        for status, count in rows:
+            if status in counts:
+                counts[status] = int(count)
+        counts["all"] = sum(counts.values())
+        return counts
+
     async def get_screenshot(self, submission_id: str) -> Optional[tuple[str, bytes, str]]:
         from database.models import ManualPaymentDB
 
@@ -256,8 +274,10 @@ class ManualPaymentRepository:
         reviewer_id: str,
         note: str,
     ) -> Optional[dict]:
-        from database.models import ManualPaymentDB, UserDB
+        from database.models import ManualPaymentDB, UserDB, UserNotificationDB
 
+        review_result = None
+        email_payload = None
         async with self.session_maker() as session:
             async with session.begin():
                 payment = (
@@ -268,21 +288,63 @@ class ManualPaymentRepository:
                     )
                 ).scalar_one_or_none()
                 if payment is None:
-                    return None
-                if payment.status != "pending":
-                    return {"conflict": True, "status": payment.status}
-                payment.status = decision
-                payment.reviewed_at = time.time()
-                payment.reviewer_id = reviewer_id
-                payment.review_note = note[:500]
-                if decision == "approved":
+                    review_result = None
+                elif payment.status != "pending":
+                    review_result = {"conflict": True, "status": payment.status}
+                else:
                     user = await session.get(UserDB, payment.user_id)
                     if user is None:
                         raise ValueError("The payment owner account no longer exists.")
-                    user.plan = payment.plan_id
-                    user.subscription_status = "active"
-                    user.subscription_expires_at = time.time() + 30 * 24 * 3600
-            return {"id": submission_id, "status": decision}
+                    reviewed_at = time.time()
+                    review_note = note.strip()[:500]
+                    title = (
+                        "Pro payment approved"
+                        if decision == "approved"
+                        else "Pro payment not approved"
+                    )
+                    body = (
+                        "Your Pro subscription is active for 30 days."
+                        if decision == "approved"
+                        else "Your Pro subscription was not activated."
+                    )
+                    if decision == "rejected" and review_note:
+                        body = f"{body} Review note: {review_note}"
+                    session.add(UserNotificationDB(
+                        id=str(uuid.uuid4()),
+                        user_id=payment.user_id,
+                        kind=f"payment_{decision}",
+                        title=title,
+                        body=body,
+                        related_id=payment.id,
+                        created_at=reviewed_at,
+                    ))
+                    payment.status = decision
+                    payment.reviewed_at = reviewed_at
+                    payment.reviewer_id = reviewer_id
+                    payment.review_note = review_note
+                    if decision == "approved":
+                        user.plan = payment.plan_id
+                        user.subscription_status = "active"
+                        user.subscription_expires_at = reviewed_at + 30 * 24 * 3600
+                    review_result = {"id": payment.id, "status": decision}
+                    email_payload = {
+                        "recipient": user.email,
+                        "name": user.name,
+                        "decision": decision,
+                        "plan_name": payment.plan_id.title(),
+                        "amount": payment.amount,
+                        "currency": payment.currency,
+                        "review_note": review_note if decision == "rejected" else "",
+                    }
+        if review_result is None or review_result.get("conflict"):
+            return review_result
+        if email_payload is None:
+            raise RuntimeError("Payment review completed without an email payload.")
+
+        from services.email_service import send_payment_decision_email
+
+        review_result["email_status"] = await send_payment_decision_email(**email_payload)
+        return review_result
 
 
 async def notify_admin(

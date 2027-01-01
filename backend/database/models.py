@@ -236,6 +236,24 @@ class ManualPaymentDB(Base):
     review_note = Column(String(500), nullable=False, default="")
 
 
+class UserNotificationDB(Base):
+    """Persistent in-app notification for a specific account."""
+    __tablename__ = "user_notifications"
+
+    id = Column(String(36), primary_key=True)
+    user_id = Column(String(64), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    kind = Column(String(32), nullable=False)
+    title = Column(String(200), nullable=False)
+    body = Column(Text, nullable=False)
+    related_id = Column(String(64), nullable=True)
+    created_at = Column(Float, default=time.time, nullable=False)
+    read_at = Column(Float, nullable=True)
+
+    __table_args__ = (
+        Index("ix_user_notifications_owner_time", "user_id", "created_at"),
+    )
+
+
 class WorkspaceFolderDB(Base):
     """A folder in the Files workspace.
 

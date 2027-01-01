@@ -473,6 +473,11 @@ async def get_manual_payments(
     )
 
 
+@router.get("/payments/counts")
+async def get_manual_payment_counts(_: dict = Depends(_require_admin)):
+    return await manual_payment_repo.count_submissions_by_status()
+
+
 @router.get("/payments/export.csv")
 async def export_manual_payments(
     from_ts: Optional[float] = None,

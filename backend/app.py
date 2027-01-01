@@ -20,6 +20,7 @@ from routes import (
     health,
     learning,
     news,
+    notifications,
     ocr,
     subscription,
     tools,
@@ -162,6 +163,7 @@ app.include_router(tools.router)
 app.include_router(agent.router)
 app.include_router(workspace.router)
 app.include_router(news.router)
+app.include_router(notifications.router)
 app.include_router(subscription.router)
 app.include_router(demo.router)
 app.include_router(learning.router)

@@ -30,6 +30,7 @@ import { PersonalizationTab } from "./settings/PersonalizationTab";
 import { ConnectedAppsTab } from "./settings/ConnectedAppsTab";
 import SubscriptionPage from "../features/subscription/SubscriptionPage";
 import PaymentReviewTab from "../features/subscription/PaymentReviewTab";
+import { useGetManualPaymentCountsQuery } from "../features/subscription/adminPaymentsApi";
 
 export type { SettingsTab } from "./settings/types";
 
@@ -128,6 +129,9 @@ export default memo(function SettingsPage({ tab = "general" }: { tab?: SettingsT
   ];
   const current = tabs.find((x) => x.id === activeTab) ?? tabs[0];
   const HeaderIcon = current.icon;
+  const { data: paymentCounts } = useGetManualPaymentCountsQuery(undefined, {
+    skip: activeTab !== "payment-review" || user?.role !== "admin",
+  });
 
   return (
     // h-full, not flex-1: the wrapper App puts this in isn't a flex container, so only an
@@ -191,18 +195,36 @@ export default memo(function SettingsPage({ tab = "general" }: { tab?: SettingsT
           className="min-w-0 w-full max-w-3xl flex-1"
         >
           {/* Dynamic header */}
-          <header className="flex items-center gap-3.5 pb-5 sm:pb-6">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#EFE4CF] bg-[#FBF6EC] text-[#d97706] dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400">
-              <HeaderIcon className="h-5 w-5" aria-hidden="true" />
+          <header className="flex flex-wrap items-center justify-between gap-3.5 pb-5 sm:pb-6">
+            <div className="flex min-w-0 items-center gap-3.5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#EFE4CF] bg-[#FBF6EC] text-[#d97706] dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400">
+                <HeaderIcon className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div className="min-w-0">
+                <h1 className="font-heading text-xl font-bold text-stone-900 break-words dark:text-zinc-50">
+                  {current.label}
+                </h1>
+                <p className="mt-0.5 font-khmer text-[12.5px] text-stone-500 break-words dark:text-zinc-400">
+                  {current.description}
+                </p>
+              </div>
             </div>
-            <div className="min-w-0">
-              <h1 className="font-heading text-xl font-bold text-stone-900 break-words dark:text-zinc-50">
-                {current.label}
-              </h1>
-              <p className="mt-0.5 font-khmer text-[12.5px] text-stone-500 break-words dark:text-zinc-400">
-                {current.description}
-              </p>
-            </div>
+            {activeTab === "payment-review" && user?.role === "admin" && (
+              <div className="flex shrink-0 items-center gap-2 text-[11px] sm:text-xs">
+                <span className="inline-flex items-center gap-2 rounded-lg border border-line-strong bg-surface/70 px-3 py-1.5 text-muted-foreground">
+                  Pending:
+                  <span className="rounded-full bg-amber-500/15 px-1.5 py-0.5 font-semibold text-amber-700 dark:text-amber-300">
+                    {paymentCounts?.pending ?? "—"}
+                  </span>
+                </span>
+                <span className="inline-flex items-center gap-2 rounded-lg border border-line-strong bg-surface/70 px-3 py-1.5 text-muted-foreground">
+                  Approved:
+                  <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.5 font-semibold text-emerald-700 dark:text-emerald-300">
+                    {paymentCounts?.approved ?? "—"}
+                  </span>
+                </span>
+              </div>
+            )}
           </header>
 
           <div className="space-y-5">
@@ -232,7 +254,7 @@ export default memo(function SettingsPage({ tab = "general" }: { tab?: SettingsT
             {activeTab === "personalization" && <PersonalizationTab />}
             {activeTab === "connected-apps" && <ConnectedAppsTab />}
             {activeTab === "subscription" && <SubscriptionPage embedded />}
-            {activeTab === "payment-review" && user?.role === "admin" && <PaymentReviewTab />}
+            {activeTab === "payment-review" && user?.role === "admin" && <PaymentReviewTab counts={paymentCounts} />}
           </div>
         </div>
       </div>

@@ -27,6 +27,13 @@ export interface PaymentFilter {
   offset?: number;
 }
 
+export interface PaymentCounts {
+  pending: number;
+  approved: number;
+  rejected: number;
+  all: number;
+}
+
 export const adminPaymentsApi = createApi({
   reducerPath: "adminPaymentsApi",
   baseQuery: fetchBaseQuery({
@@ -40,6 +47,10 @@ export const adminPaymentsApi = createApi({
   endpoints: (builder) => ({
     getManualPayments: builder.query<ManualPayment[], PaymentFilter>({
       query: (filter) => ({ url: "", params: filter }),
+      providesTags: ["ManualPayments"],
+    }),
+    getManualPaymentCounts: builder.query<PaymentCounts, void>({
+      query: () => "/counts",
       providesTags: ["ManualPayments"],
     }),
     getPaymentQrStatus: builder.query<{
@@ -62,7 +73,7 @@ export const adminPaymentsApi = createApi({
       query: () => ({ url: "/telegram-webhook", method: "POST" }),
     }),
     reviewManualPayment: builder.mutation<
-      { id: string; status: "approved" | "rejected" },
+      { id: string; status: "approved" | "rejected"; email_status: "sent" | "failed" | "not_configured" },
       { id: string; decision: "approved" | "rejected"; note: string }
     >({
       query: ({ id, ...body }) => ({ url: `/${id}/decision`, method: "POST", body }),
@@ -73,6 +84,7 @@ export const adminPaymentsApi = createApi({
 
 export const {
   useGetManualPaymentsQuery,
+  useGetManualPaymentCountsQuery,
   useGetPaymentQrStatusQuery,
   useUploadPaymentQrMutation,
   useConfigureTelegramWebhookMutation,

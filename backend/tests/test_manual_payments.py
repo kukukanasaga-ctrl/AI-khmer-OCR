@@ -2,6 +2,7 @@ import asyncio
 import csv
 import io
 import json
+import smtplib
 
 import pytest
 from fastapi.testclient import TestClient
@@ -10,7 +11,9 @@ from PIL import Image
 import app as app_module
 from config import settings
 from services import auth_service
+from services import email_service
 from services.manual_payments import notify_admin, payment_repo
+from services.notification_service import notification_repo
 
 
 def _image_bytes() -> bytes:
@@ -33,6 +36,7 @@ def manual_client(db, monkeypatch, quiet_telemetry):
     session_maker, _engine = db
     monkeypatch.setattr(auth_service, "JWT_SECRET", "test-secret")
     monkeypatch.setattr(payment_repo, "_session_maker", session_maker)
+    monkeypatch.setattr(notification_repo, "_session_maker", session_maker)
     monkeypatch.setattr(settings, "telegram_bot_token", "test-bot-token")
     monkeypatch.setattr(settings, "telegram_admin_chat_id", "12345")
     monkeypatch.setattr(settings, "telegram_admin_user_ids", "")
@@ -98,6 +102,9 @@ def test_manual_payment_requires_qr_and_notifies_admin(manual_client):
     me = client.get("/api/auth/me", headers=buyer).json()
     assert me["plan"] == "pro"
     assert me["subscription_status"] == "active"
+    counts = client.get("/api/admin/payments/counts", headers=admin)
+    assert counts.status_code == 200, counts.text
+    assert counts.json() == {"pending": 0, "approved": 1, "rejected": 0, "all": 1}
 
     duplicate = client.post(
         f"/api/admin/payments/{payment['id']}/decision",
@@ -105,6 +112,122 @@ def test_manual_payment_requires_qr_and_notifies_admin(manual_client):
         json={"decision": "rejected"},
     )
     assert duplicate.status_code == 409
+
+
+@pytest.mark.parametrize("decision", ["approved", "rejected"])
+def test_payment_review_saves_owner_notification_and_reports_email(
+    manual_client,
+    monkeypatch,
+    decision,
+):
+    client, _session_maker, _monkeypatch = manual_client
+    buyer = _register(client, "notified-buyer@example.com")
+    admin = _register(client, "notifier-admin@example.com")
+    admin_user = client.get("/api/auth/me", headers=admin).json()
+    asyncio.run(auth_service.user_repo.update_user(admin_user["id"], {"role": "admin"}))
+
+    async def notified(**_kwargs):
+        return True
+
+    email_calls = []
+
+    async def send_email(**kwargs):
+        email_calls.append(kwargs)
+        return "sent"
+
+    monkeypatch.setattr("services.manual_payments.notify_admin", notified)
+    monkeypatch.setattr("services.email_service.send_payment_decision_email", send_email)
+    png = _image_bytes()
+    uploaded_qr = client.put(
+        "/api/admin/payments/qr/pro",
+        headers=admin,
+        files={"file": ("pro.png", png, "image/png")},
+    )
+    assert uploaded_qr.status_code == 200, uploaded_qr.text
+    submitted = client.post(
+        "/api/subscription/manual/submissions",
+        headers=buyer,
+        data={"plan_id": "pro", "reference": "NOTIFY-123"},
+        files={"screenshot": ("receipt.png", png, "image/png")},
+    )
+    assert submitted.status_code == 200, submitted.text
+
+    response = client.post(
+        f"/api/admin/payments/{submitted.json()['id']}/decision",
+        headers=admin,
+        json={
+            "decision": decision,
+            "note": "Receipt reference does not match." if decision == "rejected" else "",
+        },
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["email_status"] == "sent"
+    assert email_calls[0]["recipient"] == "notified-buyer@example.com"
+    assert email_calls[0]["decision"] == decision
+
+    buyer_notifications = client.get("/api/notifications", headers=buyer)
+    assert buyer_notifications.status_code == 200, buyer_notifications.text
+    assert buyer_notifications.json()["unread_count"] == 1
+    notification = buyer_notifications.json()["notifications"][0]
+    assert notification["kind"] == f"payment_{decision}"
+    assert notification["related_id"] == submitted.json()["id"]
+    if decision == "approved":
+        assert "active for 30 days" in notification["body"]
+    else:
+        assert "not activated" in notification["body"]
+        assert "Receipt reference does not match" in email_calls[0]["review_note"]
+    assert client.get("/api/notifications", headers=admin).json()["notifications"] == []
+
+    not_owner = client.patch(
+        f"/api/notifications/{notification['id']}/read",
+        headers=admin,
+    )
+    assert not_owner.status_code == 404
+    marked_read = client.patch(
+        f"/api/notifications/{notification['id']}/read",
+        headers=buyer,
+    )
+    assert marked_read.status_code == 200
+    assert client.get("/api/notifications", headers=buyer).json()["unread_count"] == 0
+
+
+def test_smtp_delivery_reports_sent_or_failed(monkeypatch):
+    monkeypatch.setattr(settings, "smtp_host", "smtp.example.com")
+    monkeypatch.setattr(settings, "smtp_port", 587)
+    monkeypatch.setattr(settings, "smtp_username", "mailer")
+    monkeypatch.setattr(settings, "smtp_password", "password")
+    monkeypatch.setattr(settings, "smtp_from_email", "notifications@example.com")
+    monkeypatch.setattr(settings, "smtp_use_ssl", False)
+    sent_messages = []
+    monkeypatch.setattr(email_service, "_send_smtp_message", sent_messages.append)
+
+    status = asyncio.run(email_service.send_payment_decision_email(
+        recipient="buyer@example.com",
+        name="Test Buyer",
+        decision="approved",
+        plan_name="Pro",
+        amount=9,
+        currency="USD",
+        review_note="",
+    ))
+    assert status == "sent"
+    assert sent_messages[0]["To"] == "buyer@example.com"
+    assert "approved" in sent_messages[0].get_content()
+
+    def fail_delivery(_message):
+        raise smtplib.SMTPException("SMTP unavailable")
+
+    monkeypatch.setattr(email_service, "_send_smtp_message", fail_delivery)
+    status = asyncio.run(email_service.send_payment_decision_email(
+        recipient="buyer@example.com",
+        name="Test Buyer",
+        decision="rejected",
+        plan_name="Pro",
+        amount=9,
+        currency="USD",
+        review_note="Reference could not be verified.",
+    ))
+    assert status == "failed"
 
 
 def test_payment_screenshot_rejects_invalid_upload(manual_client):
@@ -233,6 +356,9 @@ def test_telegram_payment_decision_controls_pro_access(
     profile = client.get("/api/auth/me", headers=buyer).json()
     assert profile["plan"] == expected_plan
     assert profile["subscription_status"] == expected_subscription_status
+    user_notifications = client.get("/api/notifications", headers=buyer).json()
+    assert user_notifications["unread_count"] == 1
+    assert user_notifications["notifications"][0]["kind"] == f"payment_{expected_payment_status}"
 
 
 def test_telegram_webhook_requires_secret_and_approved_admin(manual_client, monkeypatch):
