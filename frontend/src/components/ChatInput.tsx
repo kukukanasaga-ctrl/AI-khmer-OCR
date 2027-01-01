@@ -367,7 +367,7 @@ export default function ChatInput({
       aria-activedescendant={mentionOpen ? mentionAria?.rowId : undefined}
       title={t.input.shortcuts}
       style={{ minHeight: `${INPUT_MIN_HEIGHT}px`, overflowY: "hidden" }}
-      className="chat-copy min-w-0 flex-1 resize-none bg-transparent px-1 py-1.5 text-[15.5px] leading-[1.55] text-stone-900 dark:text-[#F5F3EA] placeholder:text-stone-500 dark:placeholder:text-[#A3AA9E] focus:outline-none scrollbar-thin sm:text-base"
+      className="chat-copy chat-placeholder-anim min-w-0 flex-1 resize-none bg-transparent px-1 py-1.5 text-[15.5px] leading-[1.55] text-stone-900 dark:text-[#F5F3EA] placeholder:text-stone-500 dark:placeholder:text-[#A3AA9E] focus:outline-none scrollbar-thin sm:text-base"
     />
   );
 
