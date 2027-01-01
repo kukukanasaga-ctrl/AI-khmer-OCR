@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, type CSSProperties } from "react";
 
 /**
  * The home canvas: champagne-gold Khmer lotus mandalas with kbach scrollwork
@@ -111,20 +111,28 @@ function SideOrnament() {
         <FlameLeaf transform="translate(20 686) rotate(-50) scale(0.5)" />
       </g>
 
-      {/* Vertical circuit traces beside the mandala */}
-      <g stroke={GOLD} strokeWidth="1.25" opacity="0.55">
+      {/* Vertical circuit traces beside the mandala: RGB neon with a heartbeat pulse */}
+      <g stroke="url(#hb-rgb-line)" strokeWidth="1.4" opacity="0.45">
         <g transform="translate(0 30)">
           {TRACES.map((t, i) => (
-            <g key={`l${i}`}>
+            <g
+              key={`l${i}`}
+              className="hb-circuit"
+              style={{ "--hb-delay": `${i * 0.08}s` } as CSSProperties}
+            >
               <path d={t.d} />
-              <circle cx={t.x} cy={t.y} r="4" fill="#FAF8F5" />
+              <circle className="hb-node" cx={t.x} cy={t.y} r="4" fill="#FAF8F5" />
             </g>
           ))}
           <g transform="translate(0 900) scale(1 -1)">
             {TRACES.map((t, i) => (
-              <g key={`lb${i}`}>
+              <g
+                key={`lb${i}`}
+                className="hb-circuit"
+                style={{ "--hb-delay": `${i * 0.08}s` } as CSSProperties}
+              >
                 <path d={t.d} />
-                <circle cx={t.x} cy={t.y} r="4" fill="#FAF8F5" />
+                <circle className="hb-node" cx={t.x} cy={t.y} r="4" fill="#FAF8F5" />
               </g>
             ))}
           </g>
@@ -147,6 +155,13 @@ export default memo(function HeritageBackground() {
         fill="none"
       >
         <defs>
+          <linearGradient id="hb-rgb-line" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#FF7A8A" />
+            <stop offset="30%" stopColor="#FFC371" />
+            <stop offset="55%" stopColor="#86EFAC" />
+            <stop offset="78%" stopColor="#67E8F9" />
+            <stop offset="100%" stopColor="#A78BFA" />
+          </linearGradient>
           <linearGradient id="hb-fade-tr" x1="1" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#fff" stopOpacity="0.55" />
             <stop offset="1" stopColor="#fff" stopOpacity="0" />
